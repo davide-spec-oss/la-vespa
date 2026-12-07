@@ -1,0 +1,112 @@
+/* =========================================================
+   La Vespa - novita.css (pagina "Novità di stagione")
+   Apertura con la ruota delle pizze, "Una per una" (i sapori: colori che cambiano, pizza che gira),
+   nastro degli ingredienti. Contenuto e movimento in js/novita.js.
+   ========================================================= */
+
+/* ---------- Apertura: testo e ruota ---------- */
+.novita-testa { padding: var(--s6) 0 var(--sezione); overflow: hidden; }
+.novita-testa-griglia { display: grid; gap: var(--s7, 48px); align-items: center; }
+.novita-testa .display { margin-top: var(--s3); }
+.novita-testa .lede { margin-top: 20px; max-width: 34ch; }
+@media (min-width: 960px) {
+  .novita-testa-griglia { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--gutter); min-height: calc(100svh - var(--h-header) - 96px); }
+  .novita-testa-griglia > .novita-testo { grid-column: 1; grid-row: 1; }
+  .novita-testa-griglia > .ruota { grid-column: 2; grid-row: 1; }
+}
+
+/* la ruota: le pizze su un cerchio che gira piano; ogni foto gira al contrario e resta dritta.
+   --spinta (0–1, da js/novita.js sul computer) la inclina un poco mentre si scende. */
+.ruota { --spinta: 0; container-type: inline-size; position: relative; width: min(100%, 560px); aspect-ratio: 1; margin-inline: auto;
+  transform: rotate(calc(var(--spinta) * 24deg)) scale(calc(1 - var(--spinta) * .08)); }
+.ruota-giro { position: absolute; inset: 0; animation: ruota-gira 90s linear infinite; }
+.ruota-voce { --a: calc(var(--i) * 360deg / var(--n)); position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1;
+  translate: -50% -50%; transform: rotate(var(--a)) translateY(-113%) rotate(calc(-1 * var(--a))); }   /* 113% della foto = 34% della ruota */
+.ruota-disco { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--notte-2);
+  box-shadow: 0 0 0 1px var(--notte-filo); animation: ruota-gira 90s linear infinite reverse; }
+.ruota-disco img { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.25; }
+.ruota-centro { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 34%; aspect-ratio: 1; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+  background: var(--lime); color: var(--inchiostro); padding: 6%; overflow: hidden; }
+.ruota-occhiello { font: 600 var(--t-meta)/1.2 var(--f-sans); }
+.ruota-nome { font: 600 clamp(1rem, 5cqi, 1.75rem)/1.1 var(--f-serif); }
+@keyframes ruota-gira { to { rotate: 360deg; } }
+/* la ruota gira anche con "riduci movimento" (richiesta del cliente, 2026-12-07) */
+html.motion-spento .ruota-giro, html.motion-spento .ruota-disco { animation-play-state: paused; }
+
+/* ---------- Una per una: i sapori ----------
+   Ogni pizza ha una schermata. js/novita.js scrive --s-bg e --s-ink sulla sezione con i colori della pizza che
+   attraversa il centro dello schermo: registrate con @property, sfumano da un sapore all'altro (dove @property
+   non c'è, il cambio è netto). Sopra e sotto le pizze restano carta e inchiostro. */
+@property --s-bg { syntax: "<color>"; inherits: true; initial-value: #F4EFE6; }
+@property --s-ink { syntax: "<color>"; inherits: true; initial-value: #1C1A17; }
+.capitoli[data-tono] { --s-bg: var(--carta); --s-ink: var(--inchiostro);
+  --fg: var(--s-ink); --fg-2: color-mix(in srgb, var(--s-ink) 76%, var(--s-bg));
+  padding-block: var(--sezione); background: var(--s-bg); color: var(--s-ink); overflow-x: clip;
+  transition: --s-bg 700ms ease, --s-ink 700ms ease; }
+.capitoli.sapori-tinti { --bordo-ui: color-mix(in srgb, var(--s-ink) 42%, transparent); --hair: color-mix(in srgb, var(--s-ink) 18%, transparent); }
+.capitoli-testa .lede { max-width: 40ch; }
+.capitoli-testa .nota-anteprima { margin-top: var(--s4); max-width: 60ch; }
+.capitoli-vuoto { margin-top: var(--s6); font-size: var(--t-body); }
+.sapori { margin-top: var(--s6); }
+
+.sapore { display: grid; gap: var(--s5); align-content: center; min-height: 100vh; min-height: 100svh;
+  max-width: calc(var(--max) + 2 * var(--margine)); margin-inline: auto; padding: clamp(32px, 7vh, 88px) var(--margine); }
+/* --gig: corpo della parola gigante, calcolato perché occupi tutta la larghezza (--lettere da js/novita.js).
+   La parola sta in alto e la pizza le si appoggia sopra coprendone la metà bassa, come un marchio dietro al prodotto. */
+.sapore-scena { --gig: min(calc(108vw / (var(--lettere, 6) * .56)), 11rem);
+  position: relative; isolation: isolate; display: grid; place-items: center;
+  padding: calc(var(--gig) * .52) 0 clamp(20px, 6vw, 56px); }
+
+/* la parola gigante: esce dai lati e scivola con lo scroll (la sezione taglia ciò che sborda) */
+.sapore-gigante { position: absolute; inset: 0 0 auto; z-index: -2; margin: 0; display: flex; justify-content: center;
+  white-space: nowrap; pointer-events: none; user-select: none;
+  font: 700 var(--gig)/.82 var(--f-serif); letter-spacing: -.045em;
+  color: var(--tinta, color-mix(in srgb, var(--s-ink) 22%, var(--s-bg))); }
+.sapore-gigante span { display: block; will-change: transform; }
+
+/* la pizza: la foto vera ritagliata a disco, gira e respira con lo scroll */
+.sapore-pizza { position: relative; z-index: 1; margin: 0; width: min(78vw, 460px); aspect-ratio: 1; }
+.sapore-pizza .disco { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--carta-2); will-change: transform;
+  box-shadow: 0 34px 60px -24px color-mix(in srgb, var(--s-ink) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--s-ink) 10%, transparent); }
+.sapore-pizza .disco img { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.25; }
+
+/* i tondi con i dettagli della foto: nitidi davanti alla pizza, sfocati dietro */
+.sapore-lenti { position: absolute; inset: 0; pointer-events: none; }
+.lente { position: absolute; z-index: 2; width: var(--lato); height: var(--lato); border-radius: 50%;
+  background-repeat: no-repeat; background-size: 540%; background-position: var(--pos); will-change: transform;
+  box-shadow: 0 0 0 3px var(--s-bg), 0 16px 28px -12px color-mix(in srgb, var(--s-ink) 55%, transparent); }
+.lente--sfocata { z-index: 0; filter: blur(2px); }
+html.motion-spento .lente--sfocata { filter: none; opacity: .75; }
+
+.capitolo-testo { position: relative; z-index: 1; }
+.capitolo-n { display: flex; align-items: flex-start; gap: .3em; font: 600 var(--t-cifra)/.9 var(--f-serif);
+  font-variant-numeric: lining-nums tabular-nums; color: transparent; -webkit-text-stroke: 1px var(--fg); }
+.capitolo-n span { font: 600 var(--t-small)/1 var(--f-sans); color: var(--fg-2); -webkit-text-stroke: 0; padding-top: .4em; }
+.capitolo-nome { margin-top: var(--s3); font: 600 var(--t-h2)/1.05 var(--f-serif); letter-spacing: -.01em; text-wrap: balance; max-width: 16ch; }
+.capitolo-ingredienti { list-style: none; margin: var(--s5) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.capitolo-ingredienti li { padding: 6px 14px; border: 1px solid var(--bordo-ui); border-radius: 999px; font: 500 var(--t-small)/1.3 var(--f-sans); }
+.capitolo-ingredienti li.di-stagione { background: var(--lime); border-color: var(--lime); color: #1C1A17; }
+.capitolo-piede { margin-top: var(--s5); display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; font-size: var(--t-small); color: var(--fg-2); }
+.capitolo-piede .prezzo { font: 600 var(--t-h3)/1 var(--f-sans); color: var(--fg); font-variant-numeric: tabular-nums; }
+.capitolo-chiedi a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (min-width: 960px) {
+  .sapore { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: var(--gutter); align-items: center; }
+  .sapore:nth-child(even) .sapore-scena { order: 2; }
+  .sapore-pizza { width: min(40vw, 520px); }
+  .sapore-scena { --gig: min(calc(58vw / (var(--lettere, 6) * .56)), 16rem); }
+  .lente { width: calc(var(--lato) * 1.5); height: calc(var(--lato) * 1.5); }
+}
+
+/* ---------- Ingredienti di stagione: il nastro ---------- */
+.ingr-nastro { --marquee-gap: clamp(1.5rem, 3vw, 3rem); margin-block: var(--s7, 48px); padding-inline: var(--margine); }
+.ingr-nastro.in-moto { padding-inline: 0; }
+/* fermo: una riga sola da scorrere col dito (css/animazioni.css) */
+.ingr-nastro:not(.in-moto) { padding-inline: 0; }
+.ingr-nastro:not(.in-moto) .ingr-voce { font-size: clamp(2.25rem, 1.4rem + 3vw, 4rem); }
+.ingr-voce { white-space: nowrap; flex: none; }
+.ingr-voce { font: 600 clamp(3rem, 1.6rem + 6vw, 7.5rem)/1 var(--f-serif); letter-spacing: -.02em; color: var(--fg); }
+.ingr-voce--chiara { color: transparent; -webkit-text-stroke: 1.5px var(--fg); }
+.ingr-punto { flex: none; width: .9rem; height: .9rem; background: var(--lime); }
+@media (prefers-reduced-motion: reduce) { .ingr-voce--chiara { color: var(--fg); -webkit-text-stroke: 0; } }

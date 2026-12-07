@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <!-- sicurezza: il browser carica solo file di questo sito (più la mappa di Google, dopo il consenso) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="js/avvio.js?v=20261207b"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contatti e orari – La Vespa, pizzeria da asporto</title>
+  <meta name="description" content="Telefono, indirizzo, orari e costi di consegna della pizzeria La Vespa, Via Statue 147, Mottinello Nuovo. Chiuso il lunedì.">
+  <meta name="theme-color" content="#F4EFE6">
+  <link rel="icon" href="img/logo/icona-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/logo/icona-180.png">
+  <link rel="preload" href="font/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="font/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/caratteri.css?v=20261207b">
+  <link rel="stylesheet" href="css/base.css?v=20261207b">
+  <link rel="stylesheet" href="css/componenti.css?v=20261207b">
+  <link rel="stylesheet" href="css/contatti.css?v=20261207b">
+  <link rel="stylesheet" href="js/vendor/lenis.css?v=20261207b">
+  <link rel="stylesheet" href="css/animazioni.css?v=20261207b">
+</head>
+<body data-pagina="contatti">
+  <a class="salta" href="#contenuto">Vai al contenuto</a>
+  <div id="header"></div>
+
+  <main id="contenuto">
+    <!-- apertura: qui la fascetta lime apre la pagina (niente fascetta in fondo) -->
+    <section class="fascetta fascetta--apertura" data-tono="lime" aria-labelledby="titolo-contatti">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Contatti</span></p>
+        <h1 class="display" id="titolo-contatti" data-assesta>Chiama, al resto <em>pensiamo noi</em></h1>
+        <!-- il numero sale cifra per cifra al caricamento (data-split="chars"), i fili sopra e sotto si disegnano -->
+        <a class="numero-grande" href="tel:+390499440407" data-tel><span data-tel-testo data-adatta data-split="chars" data-split-subito data-split-delay="0.45">049 944 0407</span></a>
+        <div class="fascetta-piede" data-stagger>
+          <div><p>Ordini solo al telefono. Ritiro al banco o consegna a casa. <span data-chiuso></span>.</p><p class="stato" data-stato></p></div>
+          <a class="btn" href="tel:+390499440407" data-tel data-icon="phone">Chiama ora</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- recapiti: l'insegna da cercare, poi telefono, indirizzo, email, orari e consegna -->
+    <section class="recapiti sezione" data-tono="carta" aria-label="Recapiti, orari e consegna">
+      <div class="wrap griglia">
+        <div class="locale-foto" data-locale="insegna|Cerca l'insegna verde: è sulla strada, davanti al locale." data-sizes="(min-width: 1024px) 40vw, (min-width: 720px) 36vw, 100vw" data-svela data-zoom="1.14"></div>
+        <div class="recapiti-testo">
+          <h2 class="h3">Dove e come</h2>
+          <div class="righe" data-stagger>
+            <div class="r" data-icon="phone"><div><small>Telefono, per gli ordini</small><span><a class="link" href="tel:+390499440407" data-tel>Chiama per ordinare</a></span></div></div>
+            <div class="r" data-icon="pin"><div><small>Indirizzo</small><span data-info="indirizzo">Via Statue, 147</span>
+              <a class="link" data-mappa-link href="https://www.google.com/maps/search/?api=1&amp;query=Pizzeria%20La%20Vespa%2C%20Via%20Statue%20147%2C%20Mottinello%20Nuovo">Apri in Google Maps</a></div></div>
+            <div class="r" data-icon="mail"><div><small>Email, non per gli ordini</small><span data-info="email"></span></div></div>
+          </div>
+          <h2 class="h3">Orari</h2><div data-orari data-stagger=".riga"></div>
+          <h2 class="h3">Consegna a domicilio</h2><div data-consegna data-stagger=".riga"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- mappa di Google: si carica solo al clic (js/contatti.js), prima nessuna richiesta a Google -->
+    <section class="mappa-sezione" data-tono="carta" aria-labelledby="titolo-mappa">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Come arrivare</span></p>
+        <h2 class="titolo" id="titolo-mappa">Come <em>arrivare</em></h2>
+        <!-- la cornice si apre con lo scroll (--apri da js/contatti.js), il segnaposto entra scaglionato -->
+        <div class="mappa-cornice">
+          <div class="mappa-segnaposto" data-tono="foglio" data-stagger>
+            <p>La mappa è di Google: si carica solo se la apri. Aprendola, Google riceve il tuo indirizzo IP e può usare cookie propri
+              (<a class="link" href="privacy.html#cookie">informativa</a>). Puoi ritirare il consenso da "Preferenze cookie" in fondo alla pagina.</p>
+            <button class="btn btn--filo" type="button" data-mappa-carica>Mostra la mappa</button>
+            <a class="link" data-mappa-link href="https://www.google.com/maps/search/?api=1&amp;query=Pizzeria%20La%20Vespa%2C%20Via%20Statue%20147%2C%20Mottinello%20Nuovo">Apri in Google Maps</a>
+          </div>
+          <iframe id="mappa" class="mappa" title="Mappa della pizzeria La Vespa" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+  <script src="data/info.js"></script>
+  <script src="data/menu.js"></script>
+  <script src="data/foto.js"></script>
+  <script src="js/vendor/gsap.min.js?v=20261207b"></script>
+  <script src="js/vendor/ScrollTrigger.min.js?v=20261207b"></script>
+  <script src="js/vendor/SplitText.min.js?v=20261207b"></script>
+  <script src="js/vendor/lenis.min.js?v=20261207b"></script>
+  <script src="js/main.js?v=20261207b"></script>
+  <script src="js/consenso.js?v=20261207b"></script>
+  <script src="js/contatti.js?v=20261207b"></script>
+  <script src="js/motion.js?v=20261207b"></script>
+</body>
+</html>

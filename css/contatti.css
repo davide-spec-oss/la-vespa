@@ -1,0 +1,88 @@
+/* =========================================================
+   La Vespa - contatti.css (pagina "Contatti")
+   La fascetta lime apre la pagina (la fascetta e in base.css),
+   poi i recapiti con la tavola dell'insegna, poi la mappa di Google
+   che si carica solo al clic (js/contatti.js).
+   ========================================================= */
+
+/* =========================================================
+   Fascetta d'apertura: H1 + numero a misura di colonna
+   ========================================================= */
+.fascetta--apertura { padding-block: clamp(24px, 4vw, 56px) clamp(48px, 7vw, 104px); }
+.fascetta--apertura .display { max-width: 16ch; }
+/* lo stato resta Archivo 14px anche dentro .fascetta-piede p */
+.fascetta--apertura .fascetta-piede .stato { font-size: var(--t-small); }
+
+/* =========================================================
+   Recapiti: insegna (cols 1-5) e testo (cols 7-12)
+   ========================================================= */
+.recapiti .griglia { row-gap: var(--s7); align-items: start; }
+.recapiti .locale-foto { --ar: 3 / 4; --pos: 50% 40%; }
+@media (min-width: 720px) {
+  .recapiti .locale-foto { grid-column: 1 / 4; }
+  .recapiti-testo { grid-column: 5 / 9; }
+}
+@media (min-width: 1024px) {
+  .recapiti .locale-foto { grid-column: 1 / 6; }
+  .recapiti-testo { grid-column: 7 / 13; }
+}
+
+/* titoletti e contenuti: 16px sotto il titolo, 48px tra un blocco e l'altro */
+.recapiti-testo .h3 + * { margin-top: 16px; }
+.recapiti-testo > * + .h3 { margin-top: var(--s7); }
+
+/* righe: icona grafite, etichetta piccola, valore in Archivo 17px */
+.righe { display: grid; border-top: 1px solid var(--hair); }
+.righe .r { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: start;
+  padding: 14px 0; border-bottom: 1px solid var(--hair); }
+.righe .r > .icon { margin-top: 1px; color: var(--fg-3); }
+.righe .r > div { min-width: 0; }
+.righe small { display: block; font: 400 var(--t-small)/1.4 var(--f-sans); color: var(--fg-3); }
+.righe [data-info] { display: block; margin-top: 2px; font: 400 var(--t-body)/1.5 var(--f-sans); color: var(--fg); overflow-wrap: anywhere; }
+.righe [data-info] a { color: var(--fg); }
+@media (pointer: coarse) { .righe [data-info] a { display: inline-flex; align-items: center; min-height: 44px; } }
+.righe [data-info] .num { font-weight: 500; }
+.righe .link { font-size: var(--t-ui); }
+
+/* =========================================================
+   Mappa: cornice a misura fissa, segnaposto finche non si apre
+   ========================================================= */
+.mappa-sezione { padding-bottom: var(--sezione); }
+.mappa-cornice { --ar: 4 / 5; position: relative; margin-top: var(--s7); aspect-ratio: var(--ar); }
+@media (min-width: 720px)  { .mappa-cornice { --ar: 4 / 3; } }
+@media (min-width: 1024px) { .mappa-cornice { --ar: 16 / 7; } }
+/* filetto sopra la mappa (un'ombra interna sotto l'iframe non si vedrebbe) */
+.mappa-cornice::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--hair); pointer-events: none; }
+
+.mappa-segnaposto { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; padding: 24px; text-align: center; }
+.mappa-segnaposto p { max-width: 30ch; font: 400 1.125rem/1.5 var(--f-sans); color: var(--fg-2); }
+
+/* l'iframe: nessun filtro sulla mappa */
+.mappa { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: var(--bg-2); }
+.mappa[hidden] { display: none; }
+
+/* =========================================================
+   Movimento (js/contatti.js + agganci di js/motion.js).
+   Solo sotto html.motion: senza, la cornice e piena e la foto ferma.
+   ========================================================= */
+@media all {   /* anche con "riduci movimento" (js/motion.js: modo light) */
+  /* la cornice della mappa si apre dal centro mentre arriva (--apri da js/contatti.js): mai chiusa del tutto */
+  html.motion .mappa-cornice { --chiusa: calc(1 - var(--apri, 1));
+    clip-path: inset(calc(var(--chiusa) * 14%) calc(var(--chiusa) * 10%) round calc(var(--chiusa) * 12px)); }
+  /* l'insegna: lo zoom (data-zoom sulla cornice) passa all'immagine anche senza parallasse (telefono) */
+  .motion .locale-foto[data-zoom] .scatto-foto > img { scale: calc(var(--ps, 1) * var(--zoom, 1)); }
+  /* il numero diviso in cifre: niente a capo mentre sale */
+  .numero-grande [data-diviso] { white-space: nowrap; }
+}
+
+/* =========================================================
+   Colori forzati e stampa
+   ========================================================= */
+@media (forced-colors: active) {
+  .mappa-cornice::after { box-shadow: none; border: 1px solid CanvasText; }
+}
+@media print {
+  .mappa-sezione { display: none; }
+  .locale-foto .scatto-foto > img { scale: none !important; }
+}

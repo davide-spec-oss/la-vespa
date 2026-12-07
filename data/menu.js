@@ -1,0 +1,192 @@
+/* =========================================================
+   MENU – l'UNICO file da modificare per pizze, prezzi e stagione.
+   Fonte: "LISTINO corretto 2025 modifica prezzi.pdf"
+
+   Una pizza è una riga così:
+     { nome: "Margherita", prezzo: 5.50 },
+   Campi facoltativi:
+     ingredienti: ["pomodoro", "origano"]  → riga piccola sotto il nome
+     tag: ["vegetariana"] o ["piccante"]   → pallino colorato + filtro
+     stagionale: true                      → finisce anche in "Di stagione" in Home
+     foto: "img/pizze/nome-file.jpg"       → icona foto cliccabile nel menu
+
+   Per una pizza nuova: copiare una riga, cambiare nome e prezzo, salvare.
+   Per toglierla: cancellare la riga.
+   ========================================================= */
+window.MENU = {
+
+  /* ---- La stagione: cambia ogni qualche mese ---- */
+  stagione: {
+    nome: "Autunno e inverno",
+    // ingredienti di stagione che si possono aggiungere alle pizze (DA CONFERMARE con il titolare)
+    ingredienti: ["zucca", "radicchio", "finferli", "noci", "brie"],
+    nota: "Si aggiungono a qualsiasi pizza, con il supplemento indicato nei formati.",
+
+    // LE PIZZE DI STAGIONE: una riga per pizza. Compaiono in Home e in cima al Menu.
+    // Esempio:
+    //   { nome: "Zucca e pancetta", ingredienti: ["mozzarella", "zucca", "pancetta"], prezzo: 9.50, foto: "img/pizze/speck-zucca-rosmarino.jpg" },
+    // "foto" è facoltativa. Elenco vuoto = in Home compare l'invito a chiedere al telefono.
+    pizze: [
+    ]
+  },
+
+  categorie: [
+    {
+      id: "classiche",
+      nome: "Pizze classiche",
+      pizze: [
+        { nome: "Marinara", ingredienti: ["pomodoro", "origano", "aglio"], prezzo: 4.00, tag: ["vegetariana"] },
+        { nome: "Margherita", prezzo: 5.50, tag: ["vegetariana"] },
+        { nome: "Diavola", prezzo: 6.50, tag: ["piccante"] },
+        { nome: "Wurstel", prezzo: 6.50 },
+        { nome: "Acciughe", prezzo: 7.50 },
+        { nome: "Prosciutto funghi", prezzo: 7.50 },
+        { nome: "Crudo D.O.P.", prezzo: 7.50 },
+        { nome: "Porchetta trevigiana", prezzo: 7.50 },
+        { nome: "Salsiccia patate al forno", prezzo: 7.50 },
+        { nome: "Patate fritte", prezzo: 7.50, tag: ["vegetariana"] },
+        { nome: "Spinaci ricotta", prezzo: 7.50, tag: ["vegetariana"] },
+        { nome: "Quattro formaggi", prezzo: 8.50, tag: ["vegetariana"] },
+        { nome: "Verdure tris", prezzo: 8.50, tag: ["vegetariana"] },
+        { nome: "Gorgonzola speck I.G.P.", prezzo: 8.50 },
+        { nome: "Panna speck I.G.P.", prezzo: 8.50 },
+        { nome: "Asiago chiodini", prezzo: 8.50 },
+        { nome: "Salsiccia patate scamorza", prezzo: 8.50 },
+        { nome: "Stracchino rucola pomodorini", prezzo: 8.50, tag: ["vegetariana"] },
+        { nome: "Melanzane grana", prezzo: 8.50, tag: ["vegetariana"] },
+        { nome: "Brie pancetta stufata", prezzo: 8.50 },
+        { nome: "Asiago sopressa", prezzo: 8.50 },
+        { nome: "Asparagi gamberetti", prezzo: 8.50 },
+        { nome: "Capricciosa", prezzo: 9.00 },
+        { nome: "Tonno cipolla", prezzo: 9.00 },
+        { nome: "Pomodorini bufala", prezzo: 9.00, tag: ["vegetariana"] },
+        { nome: "Pomodorini rucola grana", prezzo: 9.50, tag: ["vegetariana"] },
+        { nome: "Quattro stagioni", prezzo: 10.00 },
+        { nome: "Porcini porchetta", prezzo: 10.00 },
+        { nome: "Vegetariana", prezzo: 10.50, tag: ["vegetariana"] },
+        { nome: "Bresaola rucola grana", prezzo: 10.50 },
+        { nome: "Sfilacci rucola grana", prezzo: 10.50 },
+        { nome: "Misto bosco", prezzo: 11.00 }
+      ]
+    },
+    {
+      id: "speciali",
+      nome: "Pizze speciali",
+      pizze: [
+        { nome: "Margherita con solo bufala", prezzo: 6.50, tag: ["vegetariana"] },
+        { nome: "Bufala acciughe origano", prezzo: 9.00 },
+        { nome: "Tonno philadelphia pomodorini", prezzo: 9.50 },
+        { nome: "Chiodini gorgonzola sopressa", prezzo: 9.50 },
+        { nome: "Prosciutto pomodori secchi gorgonzola", prezzo: 9.50 },
+        { nome: "Salamino peperoni zucchine cipolla", prezzo: 10.00 },
+        { nome: "Bufala salamino pomodori secchi olive", prezzo: 10.50 },
+        { nome: "Salamino brie carciofi olive", prezzo: 10.50 },
+        { nome: "Burrata rucola crudo D.O.P.", prezzo: 10.50 },
+        { nome: "Porcini lardo melanzane", prezzo: 11.00 },
+        { nome: "Porcini pecorino salamino cipolla", prezzo: 11.50 },
+        { nome: "Tonno cipolla pomodorini pesto", prezzo: 11.50 }
+      ]
+    },
+    {
+      id: "pesce",
+      nome: "Speciali con pesce",
+      pizze: [
+        { nome: "Insalata di mare", prezzo: 9.00 },
+        { nome: "Code di gambero cipolla porcini", prezzo: 12.50 },
+        { nome: "Burrata, code di gambero, pomodorini, pesto", prezzo: 13.00 }, // foto tolta: mostra asparagi, DA CONFERMARE
+        { nome: "Insalata di mare, code di gambero, salmone", prezzo: 14.00 }
+      ]
+    },
+    {
+      id: "calzoni",
+      nome: "Calzoni",
+      pizze: [
+        { nome: "Prosciutto funghi", prezzo: 7.50 },
+        { nome: "Salsiccia peperoni porchetta", prezzo: 9.50 },
+        { nome: "Prosciutto porcini gorgonzola", prezzo: 10.00 },
+        { nome: "Verdure tris grana", prezzo: 10.50, tag: ["vegetariana"] }
+      ]
+    },
+    {
+      id: "focacce",
+      nome: "Focacce",
+      pizze: [
+        { nome: "Olio rosmarino sale", prezzo: 3.00, tag: ["vegetariana"] },
+        { nome: "Olio rosmarino sale porchetta", prezzo: 4.50 },
+        { nome: "Olio pomodorini bufala origano", prezzo: 4.50, tag: ["vegetariana"] },
+        { nome: "Olio verdure tris", prezzo: 4.50, tag: ["vegetariana"] }
+      ]
+    },
+    {
+      id: "fritti",
+      nome: "Fritti",
+      pizze: [
+        { nome: "Patate fritte", prezzo: 3.50 },
+        { nome: "Crocchette di pollo", prezzo: 4.50 },
+        { nome: "Olive ascolane", prezzo: 4.50 },
+        { nome: "Verdure pastellate", prezzo: 4.50 },
+        { nome: "Jalapeños ripieni", prezzo: 4.50, tag: ["piccante"] }
+      ]
+    }
+  ],
+
+  /* ---- Formati (usati anche dalla pizza 3D) ---- */
+  formati: [
+    { id: "classica", nome: "Classica", cm: 33, persone: "", prezzo: "I prezzi del listino", aggiunte: "da 1,20 € a 3 €" },
+    { id: "battuta", nome: "Battuta", cm: 40, persone: "Consigliata per 2 persone", prezzo: "Da 8 € (margherita) a 21 €, secondo il gusto", aggiunte: "da 2,20 € a 5 €" },
+    { id: "famiglia", nome: "Famiglia", cm: 50, persone: "Consigliata per 3 persone", prezzo: "Da 12 € a 30 €, secondo il gusto", aggiunte: "da 3,20 € a 6 €" }
+  ],
+
+  impasti: [
+    { nome: "Classico", nota: "Farina 100% grano italiano, da un mulino locale", prezzo: 0 },
+    { nome: "100% integrale", nota: "Su richiesta", prezzo: 0 },          // supplemento DA CONFERMARE
+    { nome: "Semintegrale alla curcuma", nota: "Su richiesta", prezzo: 2.00 }
+  ],
+
+  consegna: [
+    { quando: "Da 1 a 5 pizze", prezzo: "1,30 € a pizza" },
+    { quando: "Da 5 pizze in su", prezzo: "6,50 € in tutto" }
+  ],
+
+  note: [
+    "Le varianti mezza e mezza hanno un supplemento di prezzo",
+    "Tutti i prodotti possono contenere allergeni: chiedi quando ordini",
+    "Nelle sere più piene i tempi di consegna possono allungarsi",
+    "Prodotti 100% made in Italy, prodotti stagionali e birre artigianali"
+  ],
+
+  /* ---- Da bere: sezione "Bibite e birre" della pagina Menu (js/bere.js) ----
+     Una bibita o una birra è una riga. Campi:
+       nome, formato ("Lattina 33 cl"), prezzo (in euro; null = non ancora scritto)
+       confermare: true  → si vede SOLO in anteprima, con il segno "da confermare".
+                           Quando il titolare conferma nome e prezzo, togliere "confermare: true".
+     Il disegno (non è una foto, non ha loghi): forma "lattina", "bottiglia" (1 litro) o "birra",
+       e i colori: corpo/vetro, etichetta, scritta, tappo, liquido. Per le birre "tinta" colora il fondo. */
+  bibite: [
+    { nome: "Coca-Cola", formato: "Lattina 33 cl", prezzo: null, confermare: true,          // prezzo DA CONFERMARE
+      forma: "lattina", corpo: "#C8202C", scritta: "#FFFFFF", sotto: "Gusto originale" },
+    { nome: "Coca-Cola Zero", formato: "Lattina 33 cl", prezzo: null, confermare: true,     // prezzo DA CONFERMARE
+      forma: "lattina", corpo: "#1D1B19", scritta: "#E0313B", sotto: "Zero zuccheri" },
+    { nome: "Fanta", formato: "Lattina 33 cl", prezzo: null, confermare: true,              // prezzo DA CONFERMARE
+      forma: "lattina", corpo: "#EE7F16", scritta: "#FFFFFF", sotto: "Aranciata" },
+    { nome: "Coca-Cola", formato: "Bottiglia da 1 litro", prezzo: null, confermare: true,   // prezzo DA CONFERMARE
+      forma: "bottiglia", corpo: "#E6ECEE", etichetta: "#C8202C", scritta: "#FFFFFF", tappo: "#C8202C", liquido: "#2A160C" }
+  ],
+
+  // Le birre scorrono una alla volta. Quali Zötler e quali Weizen ci sono, e i prezzi: DA CONFERMARE.
+  // gradi: numero (5.2) oppure null se non si sa. colore, gusto, con: tre righe brevi.
+  birre: [
+    { marca: "Zötler", nome: "Gold", stile: "Lager chiara", gradi: 5.2, formato: "50 cl", prezzo: null, confermare: true,  // DA CONFERMARE
+      colore: "Oro brillante", gusto: "Maltata e morbida, poco amara", con: "Margherita, diavola, fritti",
+      vetro: "#4A2A10", etichetta: "#F1E4C3", scritta: "#6B4A12", tappo: "#C9A23A", liquido: "#E0A53A", tinta: "#D49A2A" },
+    { marca: "Zötler", nome: "Pils", stile: "Pils", gradi: null, formato: "50 cl", prezzo: null, confermare: true,        // DA CONFERMARE
+      colore: "Giallo paglierino", gusto: "Secca e luppolata, finale amaro", con: "Capricciosa, salumi, fritti",
+      vetro: "#4A2A10", etichetta: "#EEF0E4", scritta: "#2F5233", tappo: "#2F5233", liquido: "#E8C25A", tinta: "#A3B24C" },
+    { marca: "", nome: "Weizen", stile: "Birra di frumento chiara, non filtrata", gradi: null, formato: "50 cl", prezzo: null, confermare: true,  // marca DA CONFERMARE
+      colore: "Giallo dorato, torbido", gusto: "Fruttata e morbida, molto frizzante", con: "Verdure, quattro formaggi",
+      vetro: "#4A2A10", etichetta: "#F5E6A6", scritta: "#28407A", tappo: "#28407A", liquido: "#E8B04A", tinta: "#E2AE3C" },
+    { marca: "", nome: "Weizen scura", stile: "Birra di frumento scura", gradi: null, formato: "50 cl", prezzo: null, confermare: true,       // c'è davvero? DA CONFERMARE
+      colore: "Ambrato scuro", gusto: "Caramello e pane tostato", con: "Porchetta, salsiccia, speck",
+      vetro: "#4A2A10", etichetta: "#3B2414", scritta: "#F1E1C2", tappo: "#8A5A2B", liquido: "#7A3C12", tinta: "#A65A24" }
+  ]
+};

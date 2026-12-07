@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <!-- sicurezza: il browser carica solo file di questo sito (più la mappa di Google, dopo il consenso) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="js/avvio.js?v=20261207b"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Novità di stagione – La Vespa, pizzeria da asporto</title>
+  <meta name="description" content="Le pizze di stagione della Vespa, pizzeria da asporto in Via Statue 147 a Mottinello Nuovo: ingredienti del periodo e prodotti del territorio. Si ordinano al telefono.">
+  <meta name="theme-color" content="#F4EFE6">
+  <link rel="icon" href="img/logo/icona-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/logo/icona-180.png">
+  <link rel="preload" href="font/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="font/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/caratteri.css?v=20261207b">
+  <link rel="stylesheet" href="css/base.css?v=20261207b">
+  <link rel="stylesheet" href="css/componenti.css?v=20261207b">
+  <link rel="stylesheet" href="css/novita.css?v=20261207b">
+  <link rel="stylesheet" href="js/vendor/lenis.css?v=20261207b">
+  <link rel="stylesheet" href="css/animazioni.css?v=20261207b">
+</head>
+<body data-pagina="novita">
+  <a class="salta" href="#contenuto">Vai al contenuto</a>
+  <div id="header"></div>
+
+  <main id="contenuto">
+    <!-- apertura: la ruota delle pizze di stagione (js/novita.js la riempie con le foto "stagione: true" di data/foto.js
+         e con le pizze di data/menu.js → stagione.pizze che hanno una foto). Gira piano da sola; ferma con "riduci movimento". -->
+    <section class="novita-testa" data-tono="notte" aria-labelledby="titolo-novita">
+      <div class="wrap novita-testa-griglia">
+        <div class="novita-testo">
+          <p class="testatina"><span class="n"></span><span class="nome">Novità</span></p>
+          <p class="occhiello" data-stagione-nome>Autunno e inverno</p>
+          <h1 class="display" id="titolo-novita">Le pizze <em>di stagione</em></h1>
+          <p class="lede">Prodotti del territorio, freschi e di stagione: cambiano con il periodo. Al telefono ti diciamo quelle di oggi.</p>
+          <div class="azioni">
+            <a class="btn" href="tel:+390499440407" data-tel data-icon="phone">Chiedile al telefono</a>
+            <a class="link" href="#capitoli" data-icon-dopo="arrow">Guardale una per una</a>
+          </div>
+        </div>
+        <div class="ruota" data-ruota aria-hidden="true">
+          <div class="ruota-giro" data-ruota-giro></div>
+          <div class="ruota-centro"><span class="ruota-occhiello">Di stagione</span><span class="ruota-nome" data-stagione-nome>Autunno e inverno</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- una per una, "sapori": ogni pizza di stagione ha la sua schermata; scendendo la sezione cambia colore
+         (radicchio, zucca, funghi…), il nome dell'ingrediente scorre gigante dietro, la pizza gira e i dettagli
+         della foto vera fluttuano a velocità diverse. Contenuto e movimento da js/novita.js. -->
+    <section class="capitoli" id="capitoli" data-tono="carta" aria-labelledby="titolo-capitoli">
+      <div class="wrap capitoli-testa">
+        <p class="testatina"><span class="n"></span><span class="nome">Una per una</span></p>
+        <h2 class="titolo" id="titolo-capitoli">Dal banco, <em>in questo periodo</em></h2>
+        <p class="lede" data-capitoli-lede>Le pizze con gli ingredienti del periodo, fotografate al banco di Via Statue.</p>
+        <p class="nota-anteprima" data-capitoli-nota hidden></p>
+      </div>
+      <div class="sapori" data-capitoli></div>
+    </section>
+
+    <!-- ingredienti di stagione (data/menu.js → stagione.ingredienti e nota): il nastro scorre, fermo e a capo senza movimento -->
+    <section class="ingr-stagione sezione" data-tono="carta-2" aria-labelledby="titolo-ingr">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Ingredienti di stagione</span></p>
+        <h2 class="titolo" id="titolo-ingr">Gli ingredienti <em>del periodo</em></h2>
+        <p class="lede" data-stagione-nota>Si aggiungono a qualsiasi pizza, con il supplemento indicato nei formati.</p>
+      </div>
+      <div class="ingr-nastro" data-marquee="40" data-marquee-pausa aria-label="Ingredienti di stagione">
+        <div class="marquee-riga" data-ingr-nastro></div>
+      </div>
+      <div class="wrap"><a class="link" href="menu.html" data-icon-dopo="arrow">Formati e supplementi nel listino</a></div>
+    </section>
+
+    <!-- la fascetta lime di chiusura: titolo, orari e un solo pulsante -->
+    <section class="fascetta fascetta--chiusura" data-tono="lime" aria-labelledby="titolo-fascetta">
+      <div class="wrap">
+        <div class="fascetta-testa"><p class="occhiello">Si ordina solo al telefono</p><p class="stato" data-stato></p></div>
+        <div class="fascetta-corpo">
+          <h2 class="titolo" id="titolo-fascetta">Chiedile <em data-quando="minuscolo">stasera</em>.</h2>
+          <div class="fascetta-chiama">
+            <p><span data-apertura>Da martedì a venerdì dalle 18:00, sabato e domenica dalle 17:30</span> · <span data-chiuso="minuscolo">chiuso solo il lunedì</span>. Ritiro al banco in <span data-info="via">Via Statue, 147</span>, oppure consegna a casa.</p>
+            <a class="btn" href="tel:+390499440407" data-tel data-icon="phone">Chiama per ordinare</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- orari, consegna, indirizzo -->
+    <section class="info-tre" data-tono="carta-2" aria-label="Orari, consegna e indirizzo">
+      <div class="wrap" data-stagger>
+        <div><h2 class="h3">Orari</h2><div data-orari></div></div>
+        <div><h2 class="h3">Consegna a domicilio</h2><div data-consegna></div></div>
+        <div><h2 class="h3">Dove</h2><p data-info="indirizzo">Via Statue, 147</p><a class="link" href="contatti.html">Come arrivare</a></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+  <script src="data/info.js"></script>
+  <script src="data/menu.js"></script>
+  <script src="data/foto.js"></script>
+  <script src="js/vendor/gsap.min.js?v=20261207b"></script>
+  <script src="js/vendor/ScrollTrigger.min.js?v=20261207b"></script>
+  <script src="js/vendor/SplitText.min.js?v=20261207b"></script>
+  <script src="js/vendor/lenis.min.js?v=20261207b"></script>
+  <script src="js/main.js?v=20261207b"></script>
+  <script src="js/consenso.js?v=20261207b"></script>
+  <script src="js/novita.js?v=20261207b"></script>
+  <script src="js/motion.js?v=20261207b"></script>
+</body>
+</html>

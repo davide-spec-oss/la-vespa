@@ -1,0 +1,181 @@
+/* =========================================================
+   Animazioni (js/motion.js, GSAP + ScrollTrigger + SplitText + Lenis).
+   Si carica dopo il CSS della pagina (e dopo js/vendor/lenis.css).
+   Tutti gli stati nascosti stanno sotto html.motion, che motion.js aggiunge solo nei modi
+   "full" (html.motion-full: computer con mouse) e "light" (html.motion-telefono): senza JS,
+   senza GSAP o con "riduci movimento" tutto e visibile e fermo.
+   Le classi .visto (entrato a schermo) e .fatto (animazione finita) le mette motion.js.
+   Agganci (attributi): data-split, data-stagger, data-parallax, data-zoom, data-magnetic,
+   data-spotlight, data-marquee, data-counter, data-pin, data-horizontal (vedi js/motion.js).
+   ========================================================= */
+
+/* ---------- Lenis: lo scroll morbido lo fa Lenis, non il CSS ---------- */
+html.lenis, html.lenis-smooth { scroll-behavior: auto !important; }
+/* con GSAP sempre "auto": ScrollTrigger misura male con lo scroll smooth del CSS (le ancore le fa motion.js) */
+html.scroll-gsap { scroll-behavior: auto; }
+
+/* ---------- Header: si stringe e si nasconde scendendo, torna salendo (motion.js) ---------- */
+.header { transition: transform 520ms var(--ease-uscita), background-color var(--d-ui) var(--ease); }
+.header .logo { transform-origin: left center; transition: transform 420ms var(--ease-uscita); }
+html.header-stretto .header .logo { transform: scale(.9); }
+html.header-via .header { transform: translateY(calc(-100% - 1px)); }
+/* Menu: la barra delle categorie sale con l'header */
+.barra { transition: transform 520ms var(--ease-uscita); }
+html.header-via .barra { transform: translateY(calc(-1 * var(--h-header))); }
+@media (prefers-reduced-motion: reduce) {
+  html.header-via .header, html.header-via .barra { transform: none; }
+  html.header-stretto .header .logo { transform: none; }
+}
+
+/* ---------- Nastro infinito [data-marquee]: fermo finche motion.js non lo muove ----------
+   Fermo (riduci movimento, risparmio energetico, senza GSAP): una riga sola che si scorre col dito.
+   Prima andava a capo e con parole grandi diventava un mucchio di righe. */
+[data-marquee] { overflow: hidden; }
+.marquee-riga { display: flex; flex-wrap: nowrap; align-items: center; column-gap: var(--marquee-gap, 2.5rem); }
+[data-marquee]:not(.in-moto) .marquee-riga { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding: 4px var(--margine); scroll-padding-inline: var(--margine); }
+[data-marquee]:not(.in-moto) .marquee-riga::-webkit-scrollbar { display: none; }
+[data-marquee]:not(.in-moto) .marquee-riga > * { flex: none; white-space: nowrap; }
+[data-marquee]:not(.in-moto) .marquee-riga[aria-hidden] { display: none; }
+[data-marquee].in-moto .marquee-binario { display: flex; width: max-content; column-gap: var(--marquee-gap, 2.5rem); will-change: transform; }
+[data-marquee].in-moto .marquee-riga { flex-wrap: nowrap; flex: none; white-space: nowrap; }
+
+/* ---------- Galleria orizzontale [data-horizontal]: scroll nativo con snap, fissata solo in "full" ---------- */
+[data-horizontal] { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; }
+[data-horizontal] > :first-child > * { scroll-snap-align: start; }
+[data-horizontal] > :first-child { display: flex; width: max-content; }
+.motion-full [data-horizontal].in-moto { overflow: hidden; scroll-snap-type: none; }
+.motion-full [data-horizontal].in-moto > :first-child { will-change: transform; }
+
+@media all {   /* anche con "riduci movimento" (js/motion.js: modo light) */
+
+  /* ---------- 1. Titoli divisi (SplitText, solo "full"): righe che salgono da una maschera ----------
+     La maschera e allargata con padding e margini negativi: accenti, discendenti e corsivi non si tagliano. */
+  .riga-split-mask { padding: .02em .1em .16em; margin: -.02em -.1em -.16em; }
+  .riga-split, .parola-split, .lettera-split { will-change: transform; }
+  /* un titolo dentro un [data-rivela] entra con le sue righe, non con la dissolvenza del blocco */
+  .motion [data-rivela] > [data-diviso] { opacity: 1; transform: none; }
+  /* l'entrata al caricamento la fa GSAP (fromTo da 0 a 1): il CSS non la tiene nascosta */
+  html.motion [data-entra] { opacity: 1; }
+
+  /* ---------- 2. Tavole: la foto si scopre dal basso e si assesta, poi la didascalia ---------- */
+  html.motion [data-tavola] .scatto-foto { transition: clip-path 1000ms var(--ease-pagina); transition-delay: calc(var(--n, 0) * 90ms); }
+  html.motion [data-tavola] .scatto-foto img { transition: transform 1400ms var(--ease-uscita); transition-delay: calc(var(--n, 0) * 90ms); }
+  html.motion [data-tavola] .cap { transition: opacity 600ms var(--ease-uscita), transform 700ms var(--ease-uscita);
+    transition-delay: calc(450ms + var(--n, 0) * 90ms); }
+  html.motion [data-tavola]:not(.visto) .scatto-foto { clip-path: inset(100% 0 0 0); }
+  html.motion [data-tavola]:not(.visto) .scatto-foto img { transform: scale(1.08); }
+  html.motion [data-tavola]:not(.visto) .cap { opacity: 0; transform: translateX(-12px); }
+  html.motion [data-tavola].visto .scatto-foto { clip-path: inset(0); }
+  html.motion [data-tavola].visto .scatto-foto img { transform: none; }
+  html.motion [data-tavola].visto .cap { opacity: 1; transform: none; }
+  /* finita la comparsa: niente ritardi, l'hover risponde subito */
+  html.motion [data-tavola].fatto .scatto-foto, html.motion [data-tavola].fatto .scatto-foto img,
+  html.motion [data-tavola].fatto .cap { transition-delay: 0s; }
+  html.motion [data-tavola].fatto .scatto-foto img { transition-duration: 900ms; }
+  html.motion [data-tavola].fatto .cap { transition-duration: 400ms; }
+
+  /* ---------- 3. Parallasse e zoom: l'immagine scorre e si ingrandisce nella cornice ----------
+     Variabili animate da motion.js: --py, --ps (parallasse automatica), --zoom (data-zoom).
+     translate e scale sono proprieta separate da transform: non toccano comparse e hover. */
+  .motion :is([data-parallasse], [data-zoom]) > :is(img, video) { translate: 0 var(--py, 0px); scale: calc(var(--ps, 1) * var(--zoom, 1)); }
+  .motion :is(img, video)[data-zoom] { scale: var(--zoom, 1); }
+
+  /* ---------- 4. Listino: le voci entrano scaglionate ---------- */
+  .motion [data-entrata] { opacity: 0; transform: translateY(10px);
+    transition: opacity 560ms var(--ease-uscita), transform 560ms var(--ease-uscita); transition-delay: calc(var(--n, 0) * 35ms); }
+  .motion [data-entrata].visto { opacity: 1; transform: none; }
+  /* l'indicatore delle schede scivola con GSAP (Motion.indicatore): qui solo il colore delle etichette */
+  .motion .scheda { transition: color var(--d-ui) var(--ease); }
+
+  /* ---------- 7. Filetti che si tracciano da sinistra ----------
+     Il bordo vero diventa trasparente e un ::before (o ::after) lo ridisegna con scaleX. */
+  .motion .fascetta-testa[data-filo], .motion .categoria-testa[data-filo] { position: relative; border-top-color: transparent; }
+  .motion .numero-grande[data-filo] { position: relative; border-color: transparent; }
+  .motion .fascetta-testa[data-filo]::before, .motion .categoria-testa[data-filo]::before,
+  .motion .numero-grande[data-filo]::before, .motion .numero-grande[data-filo]::after {
+    content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--fg); pointer-events: none;
+    transform: scaleX(0); transform-origin: left; transition: transform 900ms var(--ease-uscita); }
+  .motion .numero-grande[data-filo]::after { top: auto; bottom: -1px; transition-delay: 180ms; }
+  .motion .categoria-testa[data-filo]::before { transition-delay: calc(var(--n, 0) * 35ms); }
+  .motion [data-filo].visto::before, .motion .numero-grande[data-filo].visto::after { transform: none; }
+  /* il doppio filetto in cima al foglio del listino si apre dal centro */
+  .motion .carta-menu[data-filo]::before { transform: scaleX(0); transform-origin: center; transition: transform 1100ms var(--ease-pagina); }
+  .motion .carta-menu[data-filo].visto::before { transform: none; }
+
+  /* ---------- 5. Hover e fuoco, solo con il mouse ---------- */
+  @media (hover: hover) and (pointer: fine) {
+    /* bottoni: il colore pieno entra da sinistra ed esce a destra */
+    .motion .btn { position: relative; isolation: isolate; overflow: hidden;
+      transition: color var(--d-ui) var(--ease), transform 120ms var(--ease); }
+    .motion .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--btn-bg-su); pointer-events: none;
+      transform: scaleX(0); transform-origin: right; transition: transform 420ms var(--ease-uscita); }
+    .motion .btn:hover, .motion .btn:focus-visible { background: var(--btn-bg); }
+    .motion .btn--filo:hover, .motion .btn--filo:focus-visible { background: transparent; color: var(--bg); }
+    .motion .btn--filo::before { background: var(--fg); }
+    .motion .btn:is(:hover, :focus-visible)::before { transform: none; transform-origin: left; }
+    .motion .btn .icon { transition: transform 320ms var(--ease-uscita); }
+    .motion .btn:is(:hover, :focus-visible) .icon { transform: rotate(-10deg); }
+
+    /* link di testo: un filo leggero fermo, quello pieno si disegna da sinistra */
+    .motion .link:has(> .link-testo) { text-decoration-line: none; }
+    .motion .link-testo { position: relative; }
+    .motion .link-testo::before, .motion .link-testo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px;
+      height: 1px; background: var(--puntini); pointer-events: none; }
+    .motion .link-testo::after { height: 2px; bottom: -4.5px; background: currentColor;
+      transform: scaleX(0); transform-origin: right; transition: transform 380ms var(--ease-uscita); }
+    .motion .link:is(:hover, :focus-visible) .link-testo::after { transform: none; transform-origin: left; }
+    /* frecce: una piccola spinta in avanti */
+    .motion .link .icon { transition: transform 320ms var(--ease-uscita); }
+    .motion .link:is(:hover, :focus-visible) .icon { transform: translateX(4px); }
+
+    /* pulsanti magnetici (data-magnetic / .btn grandi): seguono il cursore con translate (--mx, --my) */
+    .motion-full [data-magnetico] { translate: var(--mx, 0px) var(--my, 0px); }
+
+    /* luce che segue il cursore sulle sezioni notte (data-spotlight): --sx, --sy da motion.js */
+    .motion-full [data-luce] { --luce: 0; background-image: radial-gradient(560px circle at var(--sx, 50%) var(--sy, 50%),
+      rgb(140 198 62 / calc(var(--luce) * .13)), rgb(140 198 62 / 0) 70%); transition: --luce 500ms var(--ease); }
+    .motion-full [data-luce].luce-on { --luce: 1; }
+
+    /* tavole: zoom lento della foto, la didascalia scivola di poco */
+    html.motion [data-tavola].fatto:is(:hover, :focus-visible) .scatto-foto img { transform: scale(1.03); }
+    html.motion [data-tavola].fatto:is(:hover, :focus-visible) .cap { transform: translateX(4px); }
+  }
+}
+
+/* la luce si accende e si spegne con una transizione (dove @property c'e) */
+@property --luce { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* contrasto forzato: niente filetti disegnati con lo sfondo, tornano i bordi veri */
+@media (forced-colors: active) {
+  .motion [data-filo]::before, .motion .numero-grande[data-filo]::after, .motion .btn::before,
+  .motion .link-testo::before, .motion .link-testo::after { display: none; }
+  .motion .fascetta-testa[data-filo], .motion .categoria-testa[data-filo] { border-top-color: CanvasText; }
+  .motion .numero-grande[data-filo] { border-color: CanvasText; }
+  .motion .link:has(> .link-testo) { text-decoration-line: underline; }
+  .motion .carta-menu[data-filo]::before { display: block; transform: none; }
+  .motion-full [data-luce] { background-image: none; }
+}
+
+/* stampa: tutto al suo posto (base.css azzera gia opacity, transform e clip-path degli elementi) */
+@media print {
+  .motion [data-filo]::before, .motion .numero-grande[data-filo]::after, .motion .btn::before { display: none; }
+  .motion .carta-menu[data-filo]::before { display: block; transform: none !important; }
+  .motion .fascetta-testa[data-filo], .motion .categoria-testa[data-filo] { border-top-color: var(--fg) !important; }
+  .motion .numero-grande[data-filo] { border-color: var(--fg) !important; }
+  .motion :is([data-parallasse], [data-zoom]) > :is(img, video), .motion :is(img, video)[data-zoom] { translate: none !important; scale: none !important; }
+  .motion-full [data-magnetico] { translate: none !important; }
+  .motion-full [data-luce] { background-image: none !important; }
+  html.header-via .header, html.header-via .barra { transform: none !important; }
+  [data-marquee] .marquee-riga[aria-hidden] { display: none; }
+}
+
+/* ---------- Telefono ("light", .motion-telefono): titoli interi che salgono, foto in dissolvenza ---------- */
+@media all {   /* anche con "riduci movimento" (js/motion.js: modo light) */
+  .motion [data-sale], .motion [data-compare] { opacity: 0; transition: opacity 450ms ease-out, transform 550ms var(--ease-uscita); }
+  .motion [data-sale] { transform: translateY(14px); }
+  .motion [data-sale].visto, .motion [data-compare].visto { opacity: 1; transform: none; }
+  .motion-telefono [data-entrata] { transition-duration: 350ms !important; transition-delay: calc(var(--n, 0) * 30ms) !important; }
+}
+/* telefono: niente entrata al caricamento, chiamata e orari ci sono dal primo disegno (motion.js non la anima) */
+.motion-telefono [data-entra] { opacity: 1; }

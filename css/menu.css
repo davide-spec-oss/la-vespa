@@ -1,0 +1,320 @@
+/* =========================================================
+   La Vespa - menu.css
+   Pagina Menu: la testa con il riquadro per ordinare, la barra
+   fissa con le schede delle categorie e la ricerca, il foglio
+   del listino (carta-menu) con i puntini guida, la legenda,
+   le colonne Impasti / Consegna / Da sapere.
+   Formati, schede, fascetta, info-due, tabelle e glifi stanno
+   gia in base.css e componenti.css: qui non si ripetono.
+   ========================================================= */
+
+/* =========================================================
+   Testa: titolo (colonne 1-8) e riquadro per ordinare (9-12, in basso)
+   ========================================================= */
+.menu-testa { padding-block: 48px 32px; }
+.menu-testa > .griglia { row-gap: 40px; }
+.menu-testa-ordina { display: grid; justify-items: start; gap: 12px; padding-top: 12px; border-top: 1px solid var(--regola); }
+.menu-testa-ordina .occhiello { margin-bottom: 0; }
+/* niente numero stampato: il pulsante "Chiama e ordina" (il numero e nell'header e nel piede) */
+.menu-testa-ordina .btn { margin-top: 4px; }
+@media (max-width: 719px) { .menu-testa-ordina { justify-items: stretch; } .menu-testa-ordina .btn { min-height: 56px; } }
+@media (min-width: 1024px) {
+  .menu-testa-titolo { grid-column: 1 / 9; }
+  .menu-testa-ordina { grid-column: 9 / 13; align-self: end; }
+}
+
+/* =========================================================
+   Barra fissa sotto l'header: schede delle categorie + ricerca (4.10)
+   ========================================================= */
+.barra { position: sticky; top: var(--h-header); z-index: var(--z-barra-menu); padding-block: 8px;
+  background: var(--bg); border-bottom: 1px solid var(--hair); }
+.barra > .wrap { position: relative; display: flex; align-items: center; gap: 16px; }
+
+/* schede delle categorie: scorrono di lato, senza barra di scorrimento */
+.schede--menu { flex: 1 1 auto; min-width: 0; scroll-snap-type: x proximity; }
+.schede--menu .scheda { scroll-snap-align: start; }
+
+/* ricerca (dal tablet in su): campo con il solo filo sotto */
+.cerca { position: relative; display: block; flex: 0 1 280px; min-width: 0; }
+.cerca .icon { position: absolute; left: 0; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--fg-3); pointer-events: none; }
+.cerca input { display: block; width: 100%; height: 44px; margin: 0; padding: 0 0 0 28px;
+  border: 0; border-bottom: 1px solid var(--bordo-ui); border-radius: 0; background: transparent;
+  font: 400 16px/1.2 var(--f-sans); color: var(--fg); -webkit-appearance: none; appearance: none; }   /* 16px: niente zoom su iOS */
+.cerca input::placeholder { color: var(--fg-3); opacity: 1; }
+.cerca input::-webkit-search-decoration { -webkit-appearance: none; }
+.cerca input:focus { border-bottom-color: var(--fg); }
+
+/* la lente che apre la ricerca: solo sul telefono */
+.cerca-apri { display: none; }
+
+@media (max-width: 719px) {
+  /* le schede sfumano a destra: si capisce che scorrono (non e decorazione) */
+  .schede--menu { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); }
+  .schede--menu .scheda { font-stretch: 87.5%; }
+
+  .cerca-apri { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0;
+    border-radius: var(--r-controllo); background: transparent; box-shadow: inset 0 0 0 1px var(--bordo-ui);
+    color: var(--fg); cursor: pointer; }
+  .cerca-apri .icon { width: 18px; height: 18px; }
+
+  /* chiusa: il campo non c'e; aperta: copre la riga delle schede, a tutta larghezza */
+  .cerca { display: none; }
+  /* la lente resta a destra (diventa la X che chiude, js/menu.js) */
+  .barra.cerca-aperta .cerca { position: absolute; top: 0; bottom: 0; left: var(--margine); right: calc(var(--margine) + 44px + 12px);
+    display: flex; align-items: center; background: var(--bg); }
+}
+
+/* =========================================================
+   Il foglio del listino (4.10): l'unica ombra del sito
+   ========================================================= */
+.listino-sezione { padding-block: var(--s6) var(--s8); }
+.carta-menu { max-width:1120px; margin:0 auto; padding:clamp(24px,5vw,72px); background:var(--bg); border:1px solid var(--hair);
+  border-radius:var(--r-controllo); box-shadow: 0 1px 0 var(--filo), 0 24px 48px -32px rgba(28,26,23,.18); }
+.carta-menu::before { content:""; display:block; height:5px; border-block:1px solid var(--fg); }   /* doppio filetto */
+.carta-menu-testa { text-align:center; margin:12px 0 40px; font:500 var(--t-small) var(--f-sans); color:var(--fg-2); }
+@media (max-width: 719px) { .carta-menu { padding:0; border:0; box-shadow:none; background:transparent; } }
+
+/* la stagione in cima: barretta lime accanto al testo d'inchiostro */
+.stagione-box { margin-bottom: 48px; padding: 16px 20px; border-left: 3px solid var(--lime); }
+.stagione-nome { font: 600 1.1875rem/1.35 var(--f-sans); color: var(--fg); }
+.stagione-ingr { margin-top: 4px; font: 400 var(--t-ui)/1.5 var(--f-sans); color: var(--fg-2); }
+.stagione-box .nota { margin-top: 4px; }
+
+/* categorie: filetto d'inchiostro, titolo corsivo, conteggio a destra */
+.categoria + .categoria { margin-top: 56px; }
+.categoria-testa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px;
+  margin-bottom: 24px; padding-top: 12px; border-top: 1px solid var(--fg); }
+.categoria-testa h3 { font: italic 500 var(--t-categoria)/1.1 var(--f-serif); letter-spacing: -.01em; color: var(--fg); }
+.categoria-meta { font: 400 var(--t-small)/1.4 var(--f-sans); font-variant-numeric: lining-nums tabular-nums; color: var(--fg-3); }
+
+/* voci: una colonna, due dal computer in su con un filo in mezzo.
+   Nome Bodoni 20, prezzo Archivo 18 a cifre tabellari, ingredienti 16 in inchiostro-2 (8.41:1 su carta) */
+@media (min-width: 1024px) { .voci { columns: 2; column-gap: 64px; column-rule: 1px solid var(--hair); } }
+.voce { break-inside: avoid; padding: 12px 0; }
+.voce .riga { display: flex; align-items: baseline; gap: 8px; }
+.voce .nome { flex: 0 1 auto; min-width: 0; font: 600 1.125rem/1.35 var(--f-sans); color: var(--fg); }
+.voce .puntini { flex: 1 1 16px; height: 1em;
+  background: radial-gradient(circle at 1px 1px, var(--puntini) 1px, transparent 1.2px) 0 calc(100% - 5px) / 6px 3px repeat-x; }
+.voce .prezzo { flex: none; min-width: 5ch; font: 600 var(--t-body)/1.3 var(--f-sans); font-stretch: var(--stretto);
+  font-variant-numeric: lining-nums tabular-nums; color: var(--fg); text-align: right; white-space: nowrap; }
+.voce .ingr { max-width: 60ch; margin-top: 4px; font: 400 var(--t-ui)/1.5 var(--f-sans); color: var(--fg-2); }
+
+/* foto della voce: icona piccola, ma 44px da toccare (padding 13 e margini negativi) */
+.foto-btn { display: inline-grid; place-items: center; flex: none; align-self: center; padding: 13px; margin: -13px -9px;
+  border: 0; border-radius: var(--r-controllo); background: transparent; color: var(--fg-2); cursor: zoom-in;
+  transition: color var(--d-micro) var(--ease); }
+.foto-btn:hover { color: var(--fg); }
+.foto-btn .icon { width: 18px; height: 18px; }
+.foto-btn:focus-visible { outline-offset: -4px; }
+
+/* ricerca senza risultati */
+.vuoto { padding: 48px 0; text-align: center; font: 400 1.125rem/1.5 var(--f-sans); color: var(--fg-2); }
+
+/* legenda sotto il foglio */
+.legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 24px; margin-top: 24px;
+  font: 400 var(--t-small)/1.4 var(--f-sans); color: var(--fg-2); }
+.legenda > span { display: inline-flex; align-items: center; gap: 8px; }
+.legenda > [hidden] { display: none; }
+.legenda .icon { width: 18px; height: 18px; }
+
+/* =========================================================
+   Colonne Impasti / Consegna / Da sapere: filetti, niente scatole
+   (stessa geometria di .info-tre)
+   ========================================================= */
+.colonne-info > .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.colonne-info > .wrap > * { grid-column: auto; min-width: 0; }
+.colonne-info > .wrap > * + * { padding-top: 24px; border-top: 1px solid var(--hair); }
+.colonne-info .h3 { margin-bottom: 16px; font-size: 1.5rem; }
+.colonne-info .impasti { margin-top: 0; }
+/* subito dopo i formati (stessa carta): un margine solo, non due */
+.formati-sezione + .colonne-info { padding-top: 0; }
+@media (min-width: 1024px) {
+  .colonne-info > .wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .colonne-info > .wrap > * { padding-right: 32px; }
+  .colonne-info > .wrap > * + * { padding-top: 0; border-top: 0; padding-left: 32px; border-left: 1px solid var(--hair); }
+  .colonne-info > .wrap > :last-child { padding-right: 0; }
+}
+
+/* note "Da sapere": quadratino lime come punto elenco (decorativo, accanto al testo d'inchiostro) */
+.note { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font: 400 var(--t-ui)/1.5 var(--f-sans); color: var(--fg-2); }
+.note li { position: relative; padding-left: 18px; }
+.note li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; background: var(--punto); }
+
+/* =========================================================
+   Movimento (js/menu.js + js/motion.js). Gli stati nascosti stanno sotto html.motion:
+   senza JS, senza GSAP o con "riduci movimento" il listino e fermo e tutto visibile.
+   ========================================================= */
+/* la cifra del prezzo conta (data-counter): resta in riga con " euro" per gli screen reader */
+.prezzo-cifra { display: inline; }
+
+@media all {   /* anche con "riduci movimento" (js/motion.js: modo light) */
+  /* computer: le voci salgono un po' di piu e piu lente (il resto lo fa animazioni.css) */
+  html.motion-full .carta-menu [data-entrata] { transform: translateY(22px);
+    transition-duration: 720ms; transition-delay: calc(var(--n, 0) * 45ms); }
+  html.motion-full .carta-menu [data-entrata].visto { transform: none; }
+
+  /* computer: la testa della categoria resta sotto la barra finche le sue voci scorrono.
+     Quando l'header si nasconde la barra sale di --h-header: la testa si ferma piu in alto con lei
+     (si cambia top, non translate: le teste non ancora ferme non si spostano). */
+  html.motion-full .carta-menu .categoria-testa { position: sticky; top: calc(var(--h-header) + var(--h-barra, 61px)); z-index: 2;
+    background: var(--bg); padding-bottom: 12px; margin-bottom: 12px;
+    transition: opacity 720ms var(--ease-uscita) calc(var(--n, 0) * 45ms), transform 720ms var(--ease-uscita) calc(var(--n, 0) * 45ms),
+      box-shadow 200ms var(--ease) 0s; }
+  html.motion-full.header-via .carta-menu .categoria-testa { top: var(--h-barra, 61px); }
+  /* il filo lime sotto il titolo si disegna mentre la categoria scorre (--letto da js/menu.js) */
+  html.motion-full .carta-menu .categoria-testa::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: var(--lime); transform: scaleX(var(--letto, 0)); transform-origin: left; pointer-events: none; }
+  /* ferma in alto: un filo sottile la stacca dalle voci che le passano sotto */
+  html.motion-full .carta-menu .categoria-testa.in-cima { box-shadow: 0 1px 0 var(--hair); }
+}
+
+/* =========================================================
+   Da bere: bibite sullo scaffale, birre nella giostra (js/bere.js)
+   Fondo notte; la luce dietro le birre prende la tinta della birra davanti (--b-tinta,
+   animabile grazie a @property). I disegni sono SVG: la misura la dà il contenitore.
+   ========================================================= */
+@property --b-tinta { syntax: "<color>"; inherits: true; initial-value: #C99A3A; }
+.menu-testa-bere { margin-top: var(--s2); }
+.bere { padding-block: var(--sezione); overflow-x: clip; }
+.bere-testa { display: grid; gap: var(--s4); margin-bottom: var(--s7); }
+.bere-titolo { margin: 0 0 var(--s5); font: italic 500 var(--t-categoria)/1.1 var(--f-serif); color: var(--fg); }
+
+/* lo scaffale: quattro in fila anche sul telefono (la bottiglia da litro è più alta delle lattine) */
+.scaffale { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s5) var(--s2); align-items: end; }
+.bibita { display: grid; gap: 2px; min-width: 0; text-align: center; }
+.bibita-arte { position: relative; isolation: isolate; aspect-ratio: 120 / 280; margin-bottom: var(--s5); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.bibita-arte svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* la mensola: piano chiaro, bordo scuro, ombra sotto; i pezzi vicini si toccano e fanno una mensola sola */
+.bibita-arte::after { content: ""; position: absolute; left: -16%; right: -16%; bottom: -8px; height: 11px; z-index: -1;
+  background: linear-gradient(to bottom, #5A5247 0 3px, #2E2A24 3px); box-shadow: 0 16px 22px -12px rgba(0, 0, 0, .8); }
+.bibita-nome { font: 600 var(--t-small)/1.25 var(--f-sans); color: var(--fg); overflow-wrap: anywhere; }
+.bibita-formato { font: 400 var(--t-meta)/1.3 var(--f-sans); color: var(--fg-3); }
+.bibita-prezzo { margin-top: var(--s1); }
+.prezzo-bere { font: 600 1.25rem/1.2 var(--f-sans); font-stretch: var(--stretto); color: var(--fg); }
+.prezzo-chiedi { font: 500 var(--t-meta)/1.3 var(--f-sans); color: var(--fg-2); }
+.da-confermare { display: inline-block; padding: 2px 6px; border: 1px dashed var(--bordo-ui); border-radius: var(--r-controllo);
+  font: 500 var(--t-meta)/1.3 var(--f-sans); color: var(--fg-2); }
+
+/* le birre */
+.birre { position: relative; isolation: isolate; margin-top: var(--s9); transition: --b-tinta 800ms ease; }
+.birre::before { content: ""; position: absolute; inset: var(--s8) 0 auto; height: clamp(360px, 62vh, 560px); z-index: -1; pointer-events: none;
+  background: radial-gradient(58% 50% at 50% 46%, color-mix(in srgb, var(--b-tinta) 46%, transparent), transparent 74%); }
+.birre-testa { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--s4); }
+.birre-aiuto { display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--s5); font: 400 var(--t-meta)/1.4 var(--f-sans); color: var(--fg-3); }
+.birre-aiuto .icon { width: 18px; height: 18px; }
+
+.giostra { position: relative; }
+.giostra-pista { position: relative; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  scrollbar-width: none; padding: var(--s3) 9% var(--s4); outline-offset: -3px; }
+.giostra-pista::-webkit-scrollbar { display: none; }
+.birra { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always;
+  display: grid; justify-items: center; align-content: start; gap: var(--s5); }
+.birra-palco { width: 100%; height: clamp(280px, 44vh, 400px); display: flex; justify-content: center; align-items: center; perspective: 900px; }
+.birra-arte { height: 100%; min-width: 0; aspect-ratio: 140 / 290; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.birra-arte svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.birra-scheda { width: 100%; max-width: 30rem; display: grid; justify-items: center; gap: var(--s2); text-align: center; }
+.birra-marca { font: 600 1.125rem/1.3 var(--f-sans); color: var(--fg-2); }
+.birra-nome { margin: 0; font: italic 550 var(--t-h2)/1 var(--f-serif); letter-spacing: -.015em; color: var(--fg); text-wrap: balance; }
+.birra-stile { font: 400 var(--t-small)/1.45 var(--f-sans); color: var(--fg-2); text-wrap: balance; }
+.birra-note { width: 100%; margin: var(--s3) 0 0; border-top: 1px solid var(--hair); text-align: left; }
+.birra-note div { display: grid; grid-template-columns: 6.25rem 1fr; gap: var(--s3); padding: 10px 0; border-bottom: 1px solid var(--hair); }
+.birra-note dt { font: 500 var(--t-meta)/1.45 var(--f-sans); color: var(--fg-3); }
+.birra-note dd { margin: 0; font: 400 var(--t-small)/1.45 var(--f-sans); color: var(--fg); }
+.birra-prezzo { margin-top: var(--s3); }
+.birra-prezzo .prezzo-bere { font-size: var(--t-h3); }
+
+/* bollicine: salgono solo nella bottiglia davanti */
+.bolla { opacity: 0; }
+.birra.davanti .bolla { animation: bolla 2.8s linear infinite; animation-delay: calc(var(--i) * -.4s); }
+@keyframes bolla {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: .65; }
+  85% { opacity: .4; }
+  100% { transform: translateY(-190px); opacity: 0; }
+}
+html.motion-spento .bolla { animation: none !important; opacity: 0 !important; }
+
+.giostra-comandi { display: flex; align-items: center; justify-content: center; gap: var(--s2); margin-top: var(--s5); padding-inline: var(--margine); }
+.giostra-freccia { width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 1px solid var(--bordo-ui);
+  border-radius: var(--r-controllo); background: transparent; color: var(--fg); cursor: pointer;
+  transition: background-color var(--d-micro) var(--ease), opacity var(--d-micro) var(--ease); }
+.giostra-freccia:hover:not(:disabled) { background: var(--notte-3); }
+.giostra-freccia:disabled { opacity: .35; cursor: default; }
+.giostra-freccia .icon { width: 20px; height: 20px; }
+.giostra-punti { display: flex; }
+.giostra-punto { width: 26px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.giostra-punto::before { content: ""; width: 8px; height: 8px; border-radius: var(--r-controllo); background: var(--notte-bordo);
+  transition: width var(--d-ui) var(--ease), background-color var(--d-ui) var(--ease); }
+.giostra-punto[aria-current="true"]::before { width: 22px; background: var(--lime); }
+.giostra-conta { min-width: 5ch; font: 600 var(--t-meta)/1 var(--f-sans); font-stretch: var(--stretto); color: var(--fg-2); text-align: center; }
+
+/* il 3D vero (js/bere3d.js): quando parte, scaffale e giostra SVG si nascondono */
+.bere--3d [data-bere-bibite], .bere--3d [data-bere-birre] { display: none; }
+.bere3d { --b-tinta: #C99A3A; transition: --b-tinta 900ms ease; }
+.bere3d-palco { position: relative; isolation: isolate; overflow: hidden; height: clamp(460px, 68svh, 640px);
+  background:
+    radial-gradient(46% 52% at 50% 50%, color-mix(in srgb, var(--b-tinta) 58%, transparent), transparent 72%),
+    radial-gradient(90% 46% at 50% 100%, color-mix(in srgb, var(--b-tinta) 30%, transparent), transparent 70%); }
+.bere3d-tela { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab;
+  -webkit-tap-highlight-color: transparent; }
+.bere3d-tela:active { cursor: grabbing; }
+/* la parola gigante e sfocata dietro, il nome della voce davanti */
+.bere3d-parola { position: absolute; left: 50%; top: 47%; z-index: -1; margin: 0; translate: -50% -50%; white-space: nowrap;
+  pointer-events: none; user-select: none; font: italic 700 min(17rem, calc(165vw / var(--lettere, 6)))/.85 var(--f-serif);
+  letter-spacing: -.045em; color: color-mix(in srgb, var(--b-tinta) 55%, #fff); opacity: .2; filter: blur(2.5px); }
+.bere3d-freccia { position: absolute; top: 50%; z-index: 2; width: 48px; height: 48px; display: grid; place-items: center; padding: 0;
+  translate: 0 -50%; border: 1px solid var(--bordo-ui); border-radius: var(--r-controllo); color: var(--fg); cursor: pointer;
+  background: color-mix(in srgb, var(--notte) 55%, transparent); backdrop-filter: blur(6px);
+  transition: background-color var(--d-micro) var(--ease); }
+.bere3d-freccia:hover { background: var(--notte-3); }
+.bere3d-freccia .icon { width: 20px; height: 20px; }
+.bere3d-freccia[data-dir="-1"] { left: var(--margine); }
+.bere3d-freccia[data-dir="1"] { right: var(--margine); }
+.bere3d-comandi { display: flex; align-items: center; justify-content: center; gap: var(--s4); margin-top: var(--s3); }
+.bere3d-gruppi { display: flex; gap: var(--s2); }
+.bere3d-gruppo { min-height: 44px; padding: 0 var(--s4); border: 1px solid var(--bordo-ui); border-radius: var(--r-controllo);
+  background: transparent; color: var(--fg-2); font: 600 var(--t-ui)/1 var(--f-sans); cursor: pointer;
+  transition: background-color var(--d-micro) var(--ease), color var(--d-micro) var(--ease); }
+.bere3d-gruppo[aria-pressed="true"] { background: var(--notte-testo); border-color: var(--notte-testo); color: var(--notte); }
+.bere3d-scheda { max-width: 30rem; margin: var(--s5) auto 0; display: grid; justify-items: center; gap: var(--s2); text-align: center; }
+.bere3d-tipo { font: 600 1.125rem/1.3 var(--f-sans); color: var(--fg-2); }
+.bere3d-nome { margin: 0; font: italic 550 var(--t-h2)/1 var(--f-serif); letter-spacing: -.015em; color: var(--fg); text-wrap: balance; }
+.bere3d-aiuto { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: var(--s5);
+  font: 400 var(--t-meta)/1.4 var(--f-sans); color: var(--fg-3); }
+.bere3d-aiuto .icon { width: 18px; height: 18px; }
+@media (max-width: 599px) {
+  /* telefono: le frecce scendono in basso ai lati, la scena resta tutta per il dito */
+  .bere3d-freccia { top: auto; bottom: var(--s3); translate: none; }
+}
+
+.bere-piede { margin-top: var(--s7); }
+.bere-nota { max-width: 62ch; font: 400 var(--t-meta)/1.5 var(--f-sans); color: var(--fg-3); }
+
+@media (min-width: 600px) {
+  .giostra-pista { padding-inline: 22%; }
+}
+@media (min-width: 960px) {
+  .scaffale { max-width: 600px; gap: var(--s6); }
+  .giostra-pista { padding-inline: 32%; }
+  .birra-palco { height: 460px; }
+}
+
+/* =========================================================
+   Accessibilita: colori forzati e stampa
+   ========================================================= */
+@media (forced-colors: active) {
+  .cerca-apri { border: 1px solid ButtonText; }
+  .barra { border-bottom-color: CanvasText; }
+  .note li::before { forced-color-adjust: none; background: CanvasText; }
+  html.motion-full .carta-menu .categoria-testa::after { forced-color-adjust: none; background: CanvasText; }
+}
+@media print {
+  .barra { position: static; }
+  .cerca-apri, .cerca { display: none; }
+  .carta-menu { box-shadow: none; }
+  .categoria-testa { position: static !important; }
+  .categoria-testa::after { display: none !important; }
+}

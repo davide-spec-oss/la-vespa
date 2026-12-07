@@ -1,0 +1,24 @@
+/* =========================================================
+   La Vespa - privacy.css (pagina "Privacy e cookie"): testo lungo, leggibile prima di tutto sul telefono
+   ========================================================= */
+.legale { padding-top: var(--s6); }
+.legale .display { margin-top: var(--s3); font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem); }
+.legale .lede { margin-top: 16px; }
+.legale-data { margin-top: 12px; font: 400 var(--t-meta)/1.4 var(--f-sans); color: var(--fg-3); }
+.legale-indice { margin: var(--s6) 0; padding: 16px 0; border-block: 1px solid var(--hair); }
+.legale-indice ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; font: 500 var(--t-small)/1.4 var(--f-sans); }
+.legale-indice a { display: inline-block; padding: 6px 0; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.legale-testo h2 { margin: var(--s7) 0 12px; font: 600 var(--t-h3)/1.2 var(--f-serif); color: var(--fg); scroll-margin-top: calc(var(--h-header) + 16px); }
+.legale-testo h3 { margin: var(--s5) 0 6px; font: 600 var(--t-body)/1.3 var(--f-sans); color: var(--fg); }
+.legale-testo p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.legale-testo a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.legale-testo b { color: var(--fg); font-weight: 600; }
+.legale-testo .btn { margin-top: 8px; }
+/* tabella dei cookie: sul telefono scorre di lato dentro il suo riquadro, la pagina no */
+.legale-tabella { margin: 16px 0; overflow-x: auto; border: 1px solid var(--hair); }
+.legale-tabella:focus-visible { outline: 3px solid var(--fuoco); outline-offset: 2px; }
+.legale-tabella table { width: 100%; min-width: 520px; border-collapse: collapse; font: 400 var(--t-small)/1.45 var(--f-sans); }
+.legale-tabella th, .legale-tabella td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--hair); }
+.legale-tabella th { font-weight: 600; color: var(--fg); background: var(--bg-2); }
+.legale-tabella tr:last-child td { border-bottom: 0; }
+.legale-tabella code { font-size: .9em; }

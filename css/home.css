@@ -1,0 +1,338 @@
+/* =========================================================
+   La Vespa - home.css (solo index.html)
+   Impaginazione della Home: copertina, "Strato per strato" (il centrefold
+   su notte), come si ordina, il listino in cifre, di stagione, tre misure,
+   dal banco, il locale. Fascetta, info-tre, tavole, passi, formati,
+   gallerie e schede di stagione sono in base.css e componenti.css.
+   Legge solo i gettoni di tono (--bg, --fg, ...). Niente filtri, ombre o raggi.
+   ========================================================= */
+
+/* sezioni su carta una dopo l'altra: basta il filetto della testatina, non due margini pieni */
+.sezione[data-tono="carta"] + .sezione[data-tono="carta"] { padding-top: 0; }
+
+/* =========================================================
+   1. Copertina (LCP: nessuna opacita o clip-path sulla tavola)
+   ========================================================= */
+.copertina { padding: var(--s5) 0 var(--s8); }
+.tavola--copertina { --pos: 56% 50%; }   /* il forno: centrata sulle fiamme */
+/* il video (solo computer) entra in dissolvenza sopra la foto ferma */
+.tavola--copertina video { transition: opacity var(--d-video) var(--ease-uscita); }
+.copertina .dateline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px;
+  font: 500 var(--t-small)/1.4 var(--f-sans); color: var(--fg-2); }
+.copertina .dateline .stato { font-size: var(--t-small); }
+.tagline { font: 400 var(--t-small)/1.4 var(--f-sans); color: var(--fg-3); }
+.copertina .lede { margin-top: 20px; }
+.orari-breve { margin-top: var(--s4); font: 400 var(--t-small)/1.5 var(--f-sans); color: var(--fg-2); }
+
+/* computer: tavola quadrata a sinistra (colonne 1-7), testata e testo a destra (8-12) */
+@media (min-width: 1024px) {
+  .copertina-griglia { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
+  .tavola--copertina { grid-column: 1 / 8; grid-row: 1; min-width: 0; }
+  .tavola--copertina .tavola-foto { --ar: 1 / 1; width: min(100%, calc(100svh - var(--h-header) - 112px)); }
+  .copertina-testo { grid-column: 8 / 13; grid-row: 1; min-width: 0; padding-left: var(--gutter); padding-bottom: 40px; }
+
+  /* testata: "La Vespa" a misura di colonna. L'altezza e riservata dai cqi, cosi il
+     riadattamento JS (data-adatta) non sposta niente. I due filetti li disegna
+     ::before / ::after; base.css li traccia con transform: qui niente transform. */
+  .testata { display: block; position: relative; container-type: inline-size; margin-block: var(--s5) var(--s3); padding-block: var(--s2) var(--s4); }
+  .testata::before, .testata::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: var(--fg); }
+  .testata::before { top: 0; }
+  .testata::after { bottom: 0; }
+  .testata-nome { display: block; height: calc(100cqi / 3.95 * .9); font: 500 calc(100cqi / 3.95)/.84 var(--f-serif);
+    font-variation-settings: "opsz" 96; letter-spacing: -.035em; white-space: nowrap; }
+  .copertina .strillo { margin-top: var(--s5); }
+}
+
+/* telefono e tablet: la foto a tutta larghezza, poi titolo, chiamata, stato, orari, sommario */
+@media (max-width: 1023px) {
+  .testata, .tagline { display: none; }
+  .copertina-griglia { display: flex; flex-direction: column; }
+  .tavola--copertina { margin-inline: calc(-1 * var(--margine)); }
+  .tavola--copertina .tavola-foto { --ar: 4 / 3; }
+  .tavola--copertina .cap { max-width: none; padding-inline: var(--margine); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .copertina-testo { display: flex; flex-direction: column; padding-top: 20px; }
+  .copertina-testo .strillo { order: 1; }
+  .copertina-testo .azioni { order: 2; margin-top: 20px; }
+  .copertina-testo .dateline { order: 3; margin-top: var(--s5); justify-content: flex-start; }
+  .copertina-testo .orari-breve { order: 4; margin-top: var(--s2); }
+  .copertina-testo .lede { order: 5; margin-top: 20px; }
+}
+@media (max-width: 719px) {
+  .tavola--copertina .tavola-foto { --ar: 3 / 2; }
+}
+
+/* =========================================================
+   2. Strato per strato: il centrefold su notte (js/pizza3d.js, strati)
+   js/pizza3d.js misura ".strati-testa > div" e il canvas, e muove i cartellini
+   (li[data-strato]) con transform e opacity: classi .pronta, .in-arrivo,
+   .a-sinistra, .senza-3d. Non rinominare.
+   ========================================================= */
+.strati { position: relative; }
+.strati .fermo { position: relative; height: calc(100svh - var(--h-header)); min-height: 520px; overflow: clip; }
+.strati.pin { height: 300vh; }
+/* telefono: corsa piu corta (circa 1,3 schermate di scroll invece di 2,3). js/home.js legge l'altezza vera: niente da cambiare li */
+@media (max-width: 759px) { .strati.pin { height: 220vh; } }
+.strati.pin .fermo { position: sticky; top: var(--h-header); }
+/* velo dietro al testo (l'unico sfumato permesso qui): pieno (almeno .9) per tutta la colonna
+   del testo, poi sfuma; la pizza resta libera a destra. Con .9 anche sopra la mozzarella
+   il testo secondario resta a 6.95:1 e quello principale a 12:1 */
+.strati .fermo::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(22, 20, 17, .94) 0, rgba(22, 20, 17, .9) calc(var(--margine) + 26rem),
+    rgba(22, 20, 17, 0) calc(var(--margine) + 26rem + 14%)); }
+
+.scena--strati { position: absolute; inset: 0; }
+/* la foto di riserva, dove comparira la pizza */
+.scena--strati .riserva { inset: auto; left: 55%; top: 56%; width: min(46vw, 52vh); height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); }
+
+.strati-testa { position: relative; z-index: 2; height: 100%; display: flex; align-items: center; pointer-events: none; }
+.strati-testa > div { max-width: 26rem; pointer-events: auto; }
+.strati .testatina { margin-bottom: var(--s5); }
+.strati .didascalia-3d { margin-top: var(--s4); }
+
+/* cartellini: numero lime, nome in Bodoni, nota in Archivo */
+.cartellini { list-style: none; margin: 0; padding: 0; counter-reset: strato; }
+.cartellini li > div::before { counter-increment: strato; content: counter(strato); display: block; margin-bottom: 2px;
+  font: 600 var(--t-meta)/1.2 var(--f-sans); font-stretch: 80%; font-variant-numeric: lining-nums tabular-nums; color: var(--lime); }
+.cartellini b { display: block; font: 600 1.125rem/1.3 var(--f-sans); letter-spacing: 0; color: var(--notte-testo); }
+.cartellini span { display: block; max-width: 15rem; margin-top: 2px; font: 400 var(--t-small)/1.45 var(--f-sans); color: var(--notte-testo-2); }
+/* senza 3D: un elenco in basso, sopra la foto di riserva */
+.scena--strati:not(.pronta) .cartellini { position: absolute; z-index: 2; left: var(--margine); right: var(--margine); bottom: 32px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.scena--strati.in-arrivo:not(.pronta):not(.senza-3d) .cartellini { visibility: hidden; }
+/* con il 3D: un cartellino accanto a ogni strato, filetto guida e punto lime quadrato */
+.scena--strati.pronta .cartellini li { position: absolute; z-index: 2; left: 0; top: 0; padding: 0 0 8px 56px;
+  border-bottom: 1px solid var(--notte-bordo); opacity: 0; pointer-events: none; }
+.scena--strati.pronta .cartellini li > div { max-width: 15rem; }
+.scena--strati.pronta .cartellini li::after { content: ""; position: absolute; left: -4px; bottom: -4.5px; width: 8px; height: 8px; background: var(--lime); }
+.scena--strati.pronta .cartellini li.a-sinistra { padding: 0 56px 8px 0; text-align: right; }
+.scena--strati.pronta .cartellini li.a-sinistra::after { left: auto; right: -4px; }
+.scena--strati.pronta .cartellini li.a-sinistra > div { max-width: 9rem; }
+
+@media (max-width: 959px) {
+  .strati .fermo::before { background: linear-gradient(180deg, rgba(22, 20, 17, .94) 0%, rgba(22, 20, 17, .9) 28%, rgba(22, 20, 17, 0) 48%); }
+  .strati .strati-testa { align-items: flex-start; padding-top: var(--s5); }
+  .strati .testatina, .strati .lede, .strati .didascalia-3d { display: none; }
+  .scena--strati .riserva { left: 50%; top: 64%; width: min(70vw, 44vh); }
+}
+@media (max-width: 599px) {
+  .cartellini span { display: none; }
+  .cartellini b { font: 600 var(--t-small)/1.3 var(--f-sans); letter-spacing: 0; }   /* sotto i 18px niente Bodoni */
+  .scena--strati.pronta .cartellini li.a-sinistra { padding-right: 24px; }
+  .scena--strati.pronta .cartellini li.a-sinistra > div { max-width: 7.5rem; }
+}
+/* senza 3D (WebGL assente, import fallito) o senza JS: niente scena fissa e niente scritte
+   sopra la foto. Il titolo, poi la foto di riserva, poi i quattro cartellini in elenco SOTTO la foto.
+   Con il 3D in arrivo (.in-arrivo) o pronto (.pronta) resta la scena a tutto schermo. */
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) { height: auto; }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) .fermo {
+  position: relative; top: auto; height: auto; min-height: 0; overflow: visible;
+  display: flex; flex-direction: column; padding-block: var(--sezione); }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) .fermo::before { display: none; }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) .strati-testa {
+  order: -1; height: auto; padding-top: 0; }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) .scena--strati {
+  position: relative; inset: auto; width: 100%; max-width: calc(var(--max) + 2 * var(--margine));
+  margin: var(--s7) auto 0; padding-inline: var(--margine); }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) .scena--strati canvas { display: none; }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) .scena--strati .riserva {
+  position: static; inset: auto; left: auto; top: auto; transform: none; width: min(100%, 480px); height: auto;
+  margin-inline: auto; opacity: 1; }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) .scena--strati .cartellini {
+  position: static; margin-top: var(--s6); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 24px var(--gutter); visibility: visible; }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) .cartellini li {
+  padding-top: 12px; border-top: 1px solid var(--notte-bordo); }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) .cartellini span { display: block; }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) :is(.scorri, .didascalia-3d) { display: none; }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) .strati-testa .lede { display: block; }
+
+@media (forced-colors: active) {
+  .strati .fermo::before { display: none; }
+  .scena--strati.pronta .cartellini li::after { forced-color-adjust: none; background: CanvasText; }
+}
+
+/* =========================================================
+   3. Come si ordina: titolo, passi e chiamata a sinistra (5 colonne), scatola a destra (6)
+   ========================================================= */
+.ordine-griglia { align-items: start; }
+.ordine-scena { margin-top: var(--s6); min-width: 0; }
+.ordine-griglia > .passi { margin-top: var(--s6); }
+@media (min-width: 720px) and (max-width: 1023px) {
+  .ordine-scena { width: min(100%, 600px); justify-self: center; }
+}
+@media (min-width: 1024px) {
+  .ordine-griglia { grid-template-rows: auto auto 1fr; }
+  .ordine-griglia > .titolo { grid-column: 1 / 6; grid-row: 1; }
+  .ordine-griglia > .ordine-scena { grid-column: 7 / 13; grid-row: 1 / 4; align-self: center; margin-top: 0; }
+  .ordine-griglia > .passi { grid-column: 1 / 6; grid-row: 2; margin-top: var(--s7); }
+  .ordine-griglia > .azioni { grid-column: 1 / 6; grid-row: 3; }
+}
+
+/* =========================================================
+   4. Il listino in cifre: tre numeri grandi separati da filetti
+   ========================================================= */
+.cifre-riga { display: grid; grid-template-columns: minmax(0, 1fr); margin: var(--s7) 0 var(--s6); padding: 0; list-style: none; }
+.cifre-riga li { min-width: 0; padding-block: var(--s5); border-top: 1px solid var(--hair); }
+.cifra { display: block; font: 500 var(--t-cifra)/.9 var(--f-serif); font-variant-numeric: lining-nums tabular-nums; color: var(--fg); }
+.cifre-riga li > span:last-child { display: block; margin-top: var(--s3); font: 400 var(--t-body)/1.5 var(--f-sans); color: var(--fg-2); }
+@media (min-width: 1024px) {
+  .cifre-riga { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cifre-riga li { padding: 0 var(--s6); border-top: 0; }
+  .cifre-riga li:first-child { padding-left: 0; }
+  .cifre-riga li + li { border-left: 1px solid var(--hair); }
+}
+
+/* =========================================================
+   5. Di stagione: testo (colonne 1-5) e trittico (6-12), poi le schede
+   ========================================================= */
+.stagione-griglia { row-gap: var(--s7); align-items: start; }
+@media (min-width: 1024px) {
+  .stagione-griglia > .stagione-testo { grid-column: 1 / 6; }
+  .stagione-griglia > .trittico { grid-column: 6 / 13; }
+}
+.stagione-testo .ingredienti { margin-top: var(--s6); }
+.ingredienti span { font: 500 1.125rem/1.5 var(--f-sans); color: var(--fg); }   /* Bodoni tondo: il corsivo solo nei titoli */
+.ingredienti span + span::before { content: " \00B7  "; color: var(--fg-3); }
+.stagione-testo .nota { margin-top: var(--s3); }
+.stagione-testo .link { margin-top: var(--s5); }
+
+/* =========================================================
+   6. Tre misure: la scena e il pannello sono in componenti.css (.formati)
+   ========================================================= */
+@media (min-width: 720px) and (max-width: 1023px) {
+  .formati-scena { width: min(100%, 640px); justify-self: center; }
+}
+
+/* =========================================================
+   7. Dal banco: la galleria e in componenti.css (.galleria--banco)
+   ========================================================= */
+.banco .galleria { margin-top: var(--s7); }
+
+/* =========================================================
+   8. Il locale: l'insegna (3:4) e il testo accanto
+   ========================================================= */
+.locale-griglia { row-gap: var(--s6); align-items: center; }
+.locale-foto { --ar: 3 / 4; --pos: 50% 40%; }
+.locale-testo .prosa { margin-top: 20px; }
+.locale-testo .link { margin-top: var(--s5); }
+@media (min-width: 720px) {
+  .locale-griglia > .locale-foto { grid-column: 1 / 5; }
+  .locale-griglia > .locale-testo { grid-column: 5 / 9; }
+}
+@media (min-width: 1024px) {
+  .locale-griglia > .locale-foto { grid-column: 1 / 6; }
+  .locale-griglia > .locale-testo { grid-column: 7 / 13; }
+}
+
+/* =========================================================
+   Regia (js/home.js + js/motion.js). Gli stati di partenza li mette GSAP dentro
+   gsap.matchMedia: qui nessun elemento e nascosto. Senza movimento tutto resta fermo.
+   ========================================================= */
+
+/* ---------- Copertina: entrata e uscita ----------
+   --intro (entrata, js/home.js) si moltiplica con --ps (parallasse) e --zoom (data-zoom, uscita):
+   tre animazioni sulla stessa foto senza pestarsi. Solo scale, l'LCP resta dipinto. */
+@media all {   /* anche con "riduci movimento" (js/motion.js: modo light) */
+  html.motion .tavola--copertina .tavola-foto > :is(img, video) { scale: calc(var(--ps, 1) * var(--zoom, 1) * var(--intro, 1)); }
+  /* maschera delle lettere della testata: allargata, la "p" di Vespa non si taglia */
+  .testata-lettera-mask { padding: .06em .04em .26em; margin: -.06em -.04em -.26em; }
+}
+
+/* =========================================================
+   1b. Il nastro: nomi del listino che scorrono (data-marquee, js/motion.js)
+   Fermo (riduci movimento, senza GSAP): una riga da scorrere col dito (css/animazioni.css), nomi piu piccoli.
+   ========================================================= */
+.nastro { padding-block: clamp(18px, 2.4vw, 34px); border-block: 1px solid var(--hair); overflow: hidden; }
+.nastro[hidden] { display: none; }
+.nastro-scorre { --marquee-gap: clamp(1.25rem, 2.6vw, 2.75rem); }
+.nastro-voce { font: 500 clamp(2.25rem, 1.3rem + 3.8vw, 5rem)/1.12 var(--f-serif); font-variation-settings: "opsz" 120;
+  letter-spacing: -.025em; white-space: nowrap; color: var(--fg); }
+.nastro-voce--corsivo { font-style: normal; font-weight: 400; }
+.nastro-segno { flex: none; width: .625rem; height: .625rem; background: var(--lime); }
+.nastro-scorre:not(.in-moto) .nastro-voce { font-size: var(--t-h3); }
+@media (forced-colors: active) { .nastro-segno { forced-color-adjust: none; background: CanvasText; } }
+
+/* =========================================================
+   2b. Strato per strato: barretta di avanzamento e invito a scorrere
+   --progresso (0-1) lo scrive js/home.js sulla sezione a ogni scroll, in ogni modo.
+   ========================================================= */
+.strati-corsa { display: none; }
+.strati.pin .strati-corsa { display: block; position: absolute; z-index: 3; bottom: clamp(20px, 3.5vh, 36px); height: 1px; pointer-events: none;
+  left: max(var(--margine), calc((100% - var(--max)) / 2)); right: max(var(--margine), calc((100% - var(--max)) / 2));
+  background: var(--notte-filo); }
+.strati-corsa-riempi { display: block; height: 100%; background: var(--lime); transform-origin: left center; transform: scaleX(var(--progresso, 0)); }
+.strati.pin .scorri { opacity: calc(1 - var(--progresso, 0) * 7); }
+.strati:is(:has(.scena--strati.senza-3d), :not(:has(.scena--strati.in-arrivo, .scena--strati.pronta))) .strati-corsa { display: none; }
+@media all {   /* anche con "riduci movimento" (js/motion.js: modo light) */
+  html.motion .strati.pin .scorri .icon { animation: scorri-giu 1.9s var(--ease-uscita) infinite; }
+}
+@keyframes scorri-giu { 0%, 100% { transform: none; } 45% { transform: translateY(5px); } }
+@media (forced-colors: active) { .strati-corsa-riempi { forced-color-adjust: none; background: CanvasText; } }
+
+/* =========================================================
+   4b. Il listino in cifre su notte: numeri piu grandi (i contatori sono di js/motion.js)
+   ========================================================= */
+.cifre .cifra { font-size: clamp(4rem, 1.8rem + 7vw, 9.5rem); letter-spacing: -.03em; }
+
+/* =========================================================
+   7b. Dal banco: pista orizzontale
+   "full" (.in-moto, js/motion.js): la pista si ferma a tutto schermo e il binario
+   (testa, foto, coda) scorre di lato. Ogni foto ha un'altezza fissa e la larghezza dal formato (--k).
+   Altrove (telefono, tablet, riduci movimento, senza GSAP): niente pista, la galleria di componenti.css.
+   ========================================================= */
+.banco-pista { position: relative; }
+.banco-avanza { display: none; }
+.banco-pista:not(.in-moto) { overflow: visible; scroll-snap-type: none; }
+.banco-pista:not(.in-moto) > .banco-binario { display: block; width: 100%; max-width: calc(var(--max) + 2 * var(--margine));
+  margin-inline: auto; padding-inline: var(--margine); }
+
+.banco:has(.banco-pista.in-moto) { padding-block: 0; }
+.banco-pista.in-moto { height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+.banco-pista.in-moto > .banco-binario { align-items: center; gap: clamp(40px, 5vw, 96px); padding-inline: var(--margine) calc(var(--margine) * 2); }
+.banco-pista.in-moto .banco-testa { flex: none; width: min(28rem, 32vw); }
+.banco-pista.in-moto .galleria--banco { display: flex; align-items: center; gap: clamp(28px, 3.2vw, 64px); margin: 0; padding: 0; overflow: visible; }
+.banco-pista.in-moto .galleria--banco > * { --alto: min(60svh, 620px); --ar: 4 / 5; --k: .8;
+  flex: none; grid-column: auto; margin-top: 0; width: calc(var(--alto) * var(--k)); }
+.banco-pista.in-moto .galleria--banco > :nth-child(3n+2) { --alto: min(44svh, 460px); --ar: 3 / 2; --k: 1.5; align-self: flex-end; }
+.banco-pista.in-moto .galleria--banco > :nth-child(3n) { --alto: min(52svh, 540px); --ar: 1 / 1; --k: 1; align-self: flex-start; }
+.banco-pista.in-moto .galleria--banco .cap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.banco-pista.in-moto .banco-coda { flex: none; align-self: center; }
+.banco-pista.in-moto [data-tutte-foto] { margin-top: 0; }
+.banco-pista.in-moto .banco-avanza { display: block; position: absolute; left: var(--margine); bottom: clamp(20px, 4vh, 40px);
+  width: min(240px, 30vw); height: 1px; background: var(--hair); pointer-events: none; }
+.banco-avanza span { display: block; height: 100%; background: var(--fg); transform-origin: left center; transform: scaleX(var(--avanza, 0)); }
+/* le foto scivolano nella cornice in senso contrario (--hx da js/home.js): ingrandite quanto basta per non scoprire i bordi */
+@media all {   /* anche con "riduci movimento" (js/motion.js: modo light) */
+  .motion-full .banco-pista.in-moto .scatto-foto img { translate: var(--hx, 0%) 0; scale: 1.14; }
+}
+
+/* tablet a tocco: la stessa striscia da sfogliare del telefono (componenti.css), non le due colonne */
+@media (min-width: 720px) and (max-width: 1023px) {
+  html.motion-telefono .banco-pista:not(.in-moto) .galleria--banco { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 44%;
+    gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding: 6px var(--margine); margin-inline: calc(-1 * var(--margine)); scroll-padding-inline: var(--margine); }
+  html.motion-telefono .banco-pista:not(.in-moto) .galleria--banco::-webkit-scrollbar { display: none; }
+  html.motion-telefono .banco-pista:not(.in-moto) .galleria--banco > * { scroll-snap-align: start; margin-top: 0; }
+}
+
+/* =========================================================
+   9b. Fascetta di chiusura: il titolo grande (lettere che salgono, data-split="chars")
+   ========================================================= */
+.fascetta--chiusura .titolo { font-size: clamp(3.25rem, 1.2rem + 8.2vw, 10rem); line-height: .94; letter-spacing: -.03em; }
+
+@media print {
+  .strati-corsa, .banco-avanza { display: none !important; }
+  .nastro .marquee-riga { justify-content: flex-start; }
+}
+
+/* ---------- 6b. Il forno a legna ---------- */
+.forno-griglia { display: grid; gap: var(--s6, 32px); align-items: center; margin-top: var(--s5, 24px); }
+.forno-testo .lede { max-width: 30ch; }
+@media (min-width: 960px) {
+  .forno-griglia { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: clamp(40px, 5vw, 96px); }
+  .forno-griglia > .forno-testo { grid-column: 1; grid-row: 1; }
+  .forno-griglia > .forno-figura { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 959px) {
+  .forno-figura { margin-inline: calc(-1 * var(--margine)); }   /* a tutta larghezza sul telefono */
+}

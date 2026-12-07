@@ -1,0 +1,14 @@
+# Non pubblicare: materiali di lavoro, copie, configurazioni e chiavi locali, note interne
+Materiali/
+Backup/
+.claude/
+.mcp.json
+*.md
+skills-lock.json
+.env*
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
+.adal/
+.agents/

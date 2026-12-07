@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <!-- sicurezza: il browser carica solo file di questo sito (più la mappa di Google, dopo il consenso) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="js/avvio.js?v=20261207b"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Vespa – Pizzeria da asporto a Mottinello Nuovo</title>
+  <meta name="description" content="Pizzeria da asporto La Vespa in Via Statue 147 a Mottinello Nuovo: oltre 60 voci di listino, formati da 33, 40 e 50 cm, consegna a domicilio. Ordini al 049 944 0407.">
+  <meta name="theme-color" content="#F4EFE6">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="La Vespa – Pizzeria da asporto a Mottinello Nuovo">
+  <meta property="og:description" content="Pizze classiche, speciali e di stagione. Ordini al telefono, ritiro o consegna a domicilio.">
+  <meta property="og:image" content="img/og/la-vespa-1200x630.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="icon" href="img/logo/icona-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/logo/icona-180.png">
+  <link rel="preload" href="font/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="font/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/caratteri.css?v=20261207b">
+  <!-- LCP: deve combaciare con l'img della copertina (src, srcset, sizes) -->
+  <link rel="preload" as="image" href="img/forno/forno-video.jpg" imagesrcset="img/forno/mini/forno-video.jpg 640w, img/forno/forno-video.jpg 852w" imagesizes="(min-width: 1024px) 58vw, 100vw" fetchpriority="high">
+  <link rel="stylesheet" href="css/base.css?v=20261207b">
+  <link rel="stylesheet" href="css/componenti.css?v=20261207b">
+  <link rel="stylesheet" href="css/home.css?v=20261207b">
+  <link rel="stylesheet" href="js/vendor/lenis.css?v=20261207b">
+  <link rel="stylesheet" href="css/animazioni.css?v=20261207b">
+  <!-- Dati strutturati per Google (tenere allineati a data/info.js) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "Pizzeria La Vespa",
+    "description": "Pizzeria da asporto con consegna a domicilio",
+    "image": "img/pizze/mezza-e-mezza.jpg",
+    "logo": "img/logo/logo.png",
+    "telephone": "+39 049 944 0407",
+    "email": "pizzerialavespa@gmail.com",
+    "servesCuisine": "Pizza",
+    "priceRange": "€",
+    "hasMenu": "menu.html",
+    "acceptsReservations": false,
+    "foundingDate": "2012",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Via Statue, 147",
+      "postalCode": "35015",
+      "addressLocality": "Mottinello Nuovo",
+      "addressCountry": "IT"
+    },
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "18:00", "closes": "22:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "17:30", "closes": "22:00" }
+    ]
+  }
+  </script>
+</head>
+<body data-pagina="home">
+  <a class="salta" href="#contenuto">Vai al contenuto</a>
+  <div id="header"></div>
+
+  <main id="contenuto">
+    <!-- 1. Copertina: il forno a legna acceso. La foto (fotogramma del video) è l'LCP e deve combaciare con il preload
+         nell'head; il video in loop (img/forno/forno-video*.mp4, dal video vero del 5/12) lo carica js/home.js. -->
+    <section class="copertina" data-tono="carta" aria-labelledby="titolo-copertina">
+      <div class="wrap copertina-griglia">
+        <figure class="tavola tavola--copertina" data-copertina>
+          <div class="tavola-foto" data-intro="foto" data-zoom="1" data-zoom-fine="1.12" data-zoom-start="top top" data-zoom-end="bottom top">
+            <img data-statico src="img/forno/forno-video.jpg" srcset="img/forno/mini/forno-video.jpg 640w, img/forno/forno-video.jpg 852w"
+                 sizes="(min-width: 1024px) 58vw, 100vw" width="852" height="640" fetchpriority="high"
+                 alt="Il forno a legna della Vespa acceso: le fiamme e la brace dietro la bocca d'acciaio">
+          </div>
+          <figcaption class="cap" data-intro="cap"><span data-copertina-testo>Il forno a legna della Vespa, acceso</span></figcaption>
+        </figure>
+        <div class="copertina-testo" data-intro="testo">
+          <p class="dateline" data-intro="meta"><span>Via Statue 147 · Mottinello Nuovo</span><span class="stato" data-stato></span></p>
+          <p class="testata" aria-hidden="true"><span class="testata-nome" data-adatta data-adatta-max="168">La Vespa</span></p>
+          <p class="tagline" data-intro="meta">Pizzeria da asporto · dal 2012</p>
+          <h1 class="strillo" id="titolo-copertina" data-assesta data-split-delay="0.5">La pizza sottile, <em>da portare a casa</em>.</h1>
+          <p class="lede" data-intro="meta">Mozzarella di latte veneto e farina 100% grano italiano di un mulino locale. Si ordina al telefono: la ritiri al banco o te la portiamo a casa.</p>
+          <div class="azioni" data-intro="azioni">
+            <a class="btn" href="tel:+390499440407" data-tel data-icon="phone">Chiama e ordina</a>
+            <a class="link" href="menu.html" data-icon-dopo="arrow">Sfoglia il listino</a>
+          </div>
+          <p class="orari-breve" data-intro="meta"><span data-apertura></span> · <span data-chiuso></span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1b. Il nastro: nomi veri del listino (js/home.js li prende da data/menu.js; js/motion.js lo fa scorrere).
+         Senza JS resta nascosto; con "riduci movimento" i nomi stanno fermi e vanno a capo. -->
+    <section class="nastro" data-tono="carta" aria-label="Alcune pizze del listino" hidden>
+      <div class="nastro-scorre" data-marquee="46" data-marquee-pausa>
+        <div class="marquee-riga" data-nastro></div>
+      </div>
+    </section>
+
+    <!-- 2. Strato per strato: il centrefold scuro, lo scroll apre la pizza (js/pizza3d.js → strati, avviata da js/home.js) -->
+    <section class="strati" id="strati" data-tono="notte" data-strati aria-labelledby="titolo-strati">
+      <div class="fermo">
+        <div class="scena scena--strati" data-scena="strati" data-presto>
+          <img class="riserva" src="img/3d/pizza.jpg" alt="" loading="lazy" width="1024" height="1024">
+          <canvas role="img" aria-label="Una pizza della Vespa che si apre nei suoi strati: ingredienti, mozzarella, pomodoro e impasto sottile"></canvas>
+          <ol class="cartellini">
+            <li data-strato="3"><div><b>Ingredienti</b><span>Anche del territorio, a km 0 e di stagione</span></div></li>
+            <li data-strato="2"><div><b>Mozzarella</b><span>Di latte veneto</span></div></li>
+            <li data-strato="1"><div><b>Pomodoro</b><span>Italiano, come l'olio</span></div></li>
+            <li data-strato="0"><div><b>Impasto sottile</b><span>Con la farina di un mulino locale</span></div></li>
+          </ol>
+        </div>
+        <div class="wrap strati-testa">
+          <div>
+            <p class="testatina"><span class="n"></span><span class="nome">Strato per strato</span></p>
+            <h2 class="titolo" id="titolo-strati">Cosa c'è dentro una pizza della <em>Vespa</em></h2>
+            <p class="lede">Sotto gli ingredienti, molti del territorio, ci sono la mozzarella di latte veneto, il pomodoro italiano e l'impasto sottile, fatto con la farina di un mulino locale.</p>
+            <p class="didascalia-3d">Ricostruzione 3D dalla foto della mezza e mezza in copertina.</p>
+            <p class="scorri" data-icon="arrowdown">Scorri e la pizza si apre</p>
+          </div>
+        </div>
+        <div class="strati-corsa" aria-hidden="true"><span class="strati-corsa-riempi"></span></div>
+      </div>
+    </section>
+
+    <!-- 3. Come si ordina: la scatola si apre quando è tutta a schermo (e con un tocco); i passi si accendono con lo scroll -->
+    <section class="ordine sezione" id="ordine" data-tono="carta" data-passi aria-labelledby="titolo-ordine">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Come si ordina</span><span class="via" data-info="via"></span></p>
+        <div class="griglia ordine-griglia">
+          <h2 class="titolo" id="titolo-ordine">Si ordina <em>al telefono</em></h2>
+          <figure class="ordine-scena">
+            <div class="palco">
+              <div class="scena scena--scatola" data-scena="scatola" data-modo="tocco" role="button" tabindex="0" aria-pressed="false" aria-label="La scatola da asporto della Vespa: si apre quando arriva a schermo e mostra la pizza mezza e mezza; toccala per aprirla o chiuderla">
+                <img class="riserva" src="img/3d/pizza.jpg" alt="" loading="lazy" width="1024" height="1024"><canvas></canvas>
+              </div>
+            </div>
+            <figcaption class="didascalia-3d" data-icon="move">La nostra scatola da asporto, ricostruita in 3D dalla foto del cartone. Si apre quando arriva a schermo; toccala per richiuderla, trascinala per girarla.</figcaption>
+          </figure>
+          <ol class="passi" aria-label="Come si ordina" data-stagger>
+            <li class="passo"><div><b>Ci chiami e ordini</b><span data-apertura></span></div></li>
+            <li class="passo"><div><b>La prepariamo e la inforniamo</b><span>Scegli dal listino, anche mezza e mezza o con impasto integrale</span></div></li>
+            <li class="passo"><div><b>La ritiri o te la portiamo</b><span data-consegna-breve></span></div></li>
+          </ol>
+          <div class="azioni"><a class="btn" href="tel:+390499440407" data-tel data-icon="phone">Chiama e ordina</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Il listino in cifre (numeri presi da data/menu.js e data/info.js) -->
+    <section class="cifre sezione" data-tono="notte" aria-labelledby="titolo-cifre">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Il listino</span></p>
+        <h2 class="titolo" id="titolo-cifre">Un listino lungo, tre formati, <em>quasi tutte le sere</em></h2>
+        <ul class="cifre-riga" data-stagger>
+          <li><span class="cifra" data-conta="voci"></span><span>voci nel listino: <span data-categorie-elenco></span></span></li>
+          <li><span class="cifra" data-conta="formati"></span><span>formati: <span data-formati-elenco></span></span></li>
+          <li><span class="cifra" data-conta="sere"></span><span>sere su 7 · <span data-chiuso="minuscolo"></span></span></li>
+        </ul>
+        <a class="link" href="menu.html" data-icon-dopo="arrow">Sfoglia il listino</a>
+      </div>
+    </section>
+
+    <!-- 5. Di stagione (testi e pizze in data/menu.js → stagione, foto in data/foto.js → stagione: true) -->
+    <section class="stagione sezione" id="stagione" data-tono="carta" aria-labelledby="titolo-stagione">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Di stagione</span></p>
+        <div class="griglia stagione-griglia">
+          <div class="stagione-testo" data-rivela>
+            <p class="occhiello" data-stagione-nome></p>
+            <h2 class="titolo" id="titolo-stagione">Le pizze <em>di stagione</em></h2>
+            <p class="lede">Cambiano con il periodo: al telefono ti diciamo quelle disponibili.</p>
+            <p class="ingredienti" data-stagione-ingredienti></p>
+            <p class="nota" data-stagione-nota></p>
+            <a class="link" href="novita.html" data-icon-dopo="arrow">Guarda le novità di stagione</a>
+          </div>
+          <div class="trittico" data-trittico="stagione" data-svela role="group" aria-label="Foto di pizze con ingredienti di stagione"></div>
+        </div>
+        <div class="stagionali" data-stagionali data-stagger></div>
+      </div>
+    </section>
+
+    <!-- 6. Tre misure: la pizza 3D nei formati di data/menu.js -->
+    <section class="formati-sezione sezione" id="formati" data-tono="carta" data-formati aria-labelledby="titolo-formati">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Tre misure</span></p>
+        <div class="griglia formati">
+          <figure class="formati-scena">
+            <div class="palco"><div class="scena scena--formati" data-scena="formati" role="img" aria-label="La pizza nei tre formati da 33, 40 e 50 centimetri, appoggiata su un tagliere di legno disegnato in 3D">
+              <img class="riserva" src="img/3d/pizza.jpg" alt="" loading="lazy" width="1024" height="1024"><canvas></canvas></div></div>
+            <div class="metro" data-f="metro" aria-hidden="true"></div>
+            <figcaption class="didascalia-3d" data-icon="move">La stessa pizza a <span data-formati-elenco></span>. Trascina per girarla.</figcaption>
+          </figure>
+          <div class="formati-pannello">
+            <p class="occhiello">Formati</p>
+            <h2 class="titolo" id="titolo-formati">Dalla pizza per uno a quella <em>per tutta la tavola</em></h2>
+            <div class="schede schede--formati" data-formati-schede aria-label="Scegli il formato"></div>
+            <div class="formati-dettaglio" data-f="pannello">
+              <div class="cm" data-f="cm"></div>
+              <dl class="dati" data-f="dati"></dl>
+            </div>
+            <h3 class="h3">Impasti</h3>
+            <div class="impasti" data-impasti></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6b. Il forno a legna: la foto vera del forno con il fuoco che si muove (js/fuoco.js).
+         data-fuoco = riquadro della bocca del forno nella foto (frazioni di larghezza e altezza). -->
+    <section class="forno sezione" id="forno" data-tono="notte" aria-labelledby="titolo-forno">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Il forno</span></p>
+        <div class="griglia forno-griglia">
+          <div class="forno-testo" data-rivela>
+            <h2 class="titolo" id="titolo-forno">Cotta nel <em>forno a legna</em></h2>
+            <p class="lede">Legna, brace viva e fiamma: ogni pizza esce da qui sulla pala, poi finisce nel cartone.</p>
+          </div>
+          <figure class="forno-figura" data-fuoco="0.32,0,0.8,0.3">
+            <img src="img/pizze/pizza-pala-forno.jpg?v=20261207b" srcset="img/pizze/mini/pizza-pala-forno.jpg?v=20261207b 800w, img/pizze/pizza-pala-forno.jpg?v=20261207b 1600w"
+                 sizes="(min-width: 960px) 62vw, 100vw" width="1600" height="1200" loading="lazy" decoding="async"
+                 alt="Una pizza appena sfornata sulla pala, davanti alla bocca del forno a legna con la fiamma e la brace: radicchio tardivo, pancetta e funghi">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Dal banco: la galleria (data/foto.js → galleria).
+         Computer con mouse: la pista si ferma e le foto scorrono di lato mentre si scende (data-horizontal, js/motion.js).
+         Telefono e tablet: striscia da sfogliare col dito. "Riduci movimento" sul computer: la griglia impaginata. -->
+    <section class="banco sezione" id="banco" data-tono="carta" aria-labelledby="titolo-banco">
+      <div class="banco-pista" data-horizontal data-horizontal-start="top top" data-no-parallax>
+        <div class="banco-binario" data-horizontal-binario>
+          <div class="banco-testa">
+            <p class="testatina"><span class="n"></span><span class="nome">Dal banco</span></p>
+            <h2 class="titolo" id="titolo-banco">Appena uscite <em>dal forno</em></h2>
+            <p class="lede">Le pizze fotografate al banco di Via Statue. Tocca una foto per vederla grande.</p>
+          </div>
+          <div class="galleria galleria--banco" data-galleria data-max="7" data-senza-copertina data-svela role="region" aria-label="Foto delle pizze"></div>
+          <div class="banco-coda">
+            <button class="btn btn--filo" type="button" data-tutte-foto>Tutte le foto</button>
+          </div>
+        </div>
+        <div class="banco-avanza" aria-hidden="true"><span></span></div>
+      </div>
+    </section>
+
+    <!-- 8. Il locale: l'insegna su Via Statue -->
+    <section class="locale sezione" id="locale" data-tono="carta" aria-labelledby="titolo-locale">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Il locale</span></p>
+        <div class="griglia locale-griglia">
+          <div class="locale-foto" data-locale="insegna|L'insegna verde su Via Statue" data-svela></div>
+          <div class="locale-testo" data-rivela>
+            <h2 class="titolo" id="titolo-locale">Cerca l'insegna verde <em>su Via Statue</em></h2>
+            <p class="prosa">Dal 2012 siamo in Via Statue, nello stabile dove una volta c'era un meccanico di Vespe: da qui il nome. Il personaggio con i capelli bianchi è il logo della pizzeria e lo riconosci sull'insegna verde davanti al locale.</p>
+            <a class="link" href="storia.html" data-icon-dopo="arrow">La nostra storia</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. La fascetta lime di chiusura: titolo, orari e un solo pulsante (il numero è nell'header e nel piè di pagina) -->
+    <section class="fascetta fascetta--chiusura" data-tono="lime" aria-labelledby="titolo-fascetta">
+      <div class="wrap">
+        <div class="fascetta-testa"><p class="occhiello">Si ordina solo al telefono</p><p class="stato" data-stato></p></div>
+        <div class="fascetta-corpo">
+          <h2 class="titolo" id="titolo-fascetta" data-split="chars"><span class="unito"><span data-quando>Stasera</span>,</span> <em>chiama</em>.</h2>
+          <div class="fascetta-chiama">
+            <p><span data-apertura>Da martedì a venerdì dalle 18:00, sabato e domenica dalle 17:30</span> · <span data-chiuso="minuscolo">chiuso solo il lunedì</span>. Ritiro al banco in <span data-info="via">Via Statue, 147</span>, oppure consegna a casa.</p>
+            <a class="btn" href="tel:+390499440407" data-tel data-icon="phone">Chiama per ordinare</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-tre" data-tono="carta-2" aria-label="Orari, consegna e indirizzo">
+      <div class="wrap">
+        <div><h2 class="h3">Orari</h2><div data-orari></div></div>
+        <div><h2 class="h3">Consegna a domicilio</h2><div data-consegna></div></div>
+        <div><h2 class="h3">Dove</h2><p data-info="indirizzo"></p><a class="link" href="contatti.html">Come arrivare</a></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+  <script src="data/info.js"></script>
+  <script src="data/menu.js"></script>
+  <script src="data/foto.js"></script>
+  <script src="js/vendor/gsap.min.js?v=20261207b"></script>
+  <script src="js/vendor/ScrollTrigger.min.js?v=20261207b"></script>
+  <script src="js/vendor/SplitText.min.js?v=20261207b"></script>
+  <script src="js/vendor/lenis.min.js?v=20261207b"></script>
+  <script src="js/main.js?v=20261207b"></script>
+  <script src="js/consenso.js?v=20261207b"></script>
+  <script src="js/home.js?v=20261207b"></script>
+  <script src="js/motion.js?v=20261207b"></script>
+  <script src="js/fuoco.js?v=20261207b"></script>
+</body>
+</html>

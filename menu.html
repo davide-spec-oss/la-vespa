@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <!-- sicurezza: il browser carica solo file di questo sito (più la mappa di Google, dopo il consenso) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="js/avvio.js?v=20261207b"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu e prezzi – La Vespa, pizzeria da asporto</title>
+  <meta name="description" content="Il listino della pizzeria La Vespa di Mottinello Nuovo: pizze classiche, speciali, con pesce, calzoni, focacce e fritti, con i prezzi. Formati da 33, 40 e 50 cm.">
+  <meta name="theme-color" content="#F4EFE6">
+  <link rel="icon" href="img/logo/icona-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/logo/icona-180.png">
+  <link rel="preload" href="font/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="font/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/caratteri.css?v=20261207b">
+  <link rel="stylesheet" href="css/base.css?v=20261207b">
+  <link rel="stylesheet" href="css/componenti.css?v=20261207b">
+  <link rel="stylesheet" href="css/menu.css?v=20261207b">
+  <link rel="stylesheet" href="js/vendor/lenis.css?v=20261207b">
+  <link rel="stylesheet" href="css/animazioni.css?v=20261207b">
+</head>
+<body data-pagina="menu">
+  <a class="salta" href="#contenuto">Vai al contenuto</a>
+  <div id="header"></div>
+
+  <main id="contenuto">
+    <!-- testa: titolo a sinistra, riquadro per ordinare a destra (in basso) -->
+    <section class="menu-testa" data-tono="carta">
+      <div class="wrap griglia">
+        <div class="menu-testa-titolo">
+          <p class="testatina"><span class="n"></span><span class="nome">Il listino</span></p>
+          <h1 class="display" data-assesta>Menu e <em>prezzi</em></h1>
+          <p class="lede" data-entra>Prezzi della classica da 33 cm. Battuta e famiglia sono più sotto.</p>
+          <a class="link menu-testa-bere" href="#bere" data-icon-dopo="arrowdown" data-bere-link>Bibite e birre</a>
+        </div>
+        <div class="menu-testa-ordina" data-entra>
+          <p class="occhiello">Si ordina al telefono</p>
+          <p class="stato" data-stato></p>
+          <a class="btn" href="tel:+390499440407" data-tel data-icon="phone">Chiama e ordina</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- barra fissa: categorie (js/menu.js) e ricerca; sul telefono la ricerca si apre dalla lente -->
+    <div class="barra" data-tono="carta">
+      <div class="wrap">
+        <div class="schede schede--menu" id="schede" aria-label="Categorie del listino"></div>
+        <button class="cerca-apri" type="button" aria-controls="cerca" aria-expanded="false" aria-label="Cerca nel listino" data-icon="search"></button>
+        <label class="cerca" data-icon="search"><span class="sr">Cerca una pizza o un ingrediente</span>
+          <input id="cerca" type="search" placeholder="Cerca una pizza o un ingrediente" autocomplete="off"></label>
+      </div>
+    </div>
+
+    <!-- il foglio del listino: le voci le disegna js/menu.js da data/menu.js.
+         Movimento: voci scaglionate, prezzi che contano, teste delle categorie ferme sotto la barra (computer) -->
+    <section class="listino-sezione" aria-labelledby="titolo-listino">
+      <h2 class="sr" id="titolo-listino">Il listino</h2>
+      <div class="wrap">
+        <div class="carta-menu" data-tono="foglio">
+          <p class="carta-menu-testa">La Vespa — Listino</p>
+          <p class="sr" aria-live="polite" data-esito></p>
+          <div id="listino" role="tabpanel" aria-label="Listino"></div>
+        </div>
+        <p class="legenda" data-stagger><span><span class="glifo glifo--vegetariana" aria-hidden="true">V</span> Vegetariana</span>
+          <span><span class="glifo glifo--piccante" aria-hidden="true">P</span> Piccante</span><span data-legenda-foto data-icon="camera">Con foto</span></p>
+      </div>
+    </section>
+
+    <!-- da bere: bibite e birre da data/menu.js (bibite, birre), disegnate in SVG da js/bere.js.
+         Bibite su uno scaffale (girano una volta, e a ogni tocco); birre in una giostra che si scorre:
+         la bottiglia ruota e il fondo prende il colore della birra. Se non c'è niente da mostrare, la sezione sparisce. -->
+    <section class="bere" id="bere" data-tono="notte" data-bere aria-labelledby="titolo-bere">
+      <div class="wrap bere-testa">
+        <p class="testatina"><span class="n"></span><span class="nome">Da bere</span></p>
+        <h2 class="titolo" id="titolo-bere">Bibite e birre, <em>fresche</em></h2>
+        <p class="lede" data-entra>Si aggiungono alla pizza quando chiami per ordinare.</p>
+      </div>
+      <div class="wrap" data-bere-bibite></div>
+      <div class="birre" data-bere-birre></div>
+      <div class="wrap bere-piede">
+        <p class="bere-nota" data-bere-nota></p>
+      </div>
+    </section>
+
+    <!-- formati: lo stesso componente della Home (main.js riempie schede, cm, dati e metro) -->
+    <section class="formati-sezione sezione" id="formati" data-tono="carta" data-formati aria-labelledby="titolo-formati">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Formati e aggiunte</span></p>
+        <div class="griglia formati">
+          <figure class="formati-scena">
+            <div class="palco"><div class="scena scena--formati" data-scena="formati" role="img" aria-label="La pizza nei tre formati da 33, 40 e 50 centimetri, appoggiata su un tagliere di legno disegnato in 3D">
+              <img class="riserva" src="img/3d/pizza.jpg" alt="" loading="lazy" width="1024" height="1024"><canvas></canvas></div></div>
+            <div class="metro" data-f="metro" aria-hidden="true"></div>
+            <figcaption class="didascalia-3d" data-icon="move">La stessa pizza a <span data-formati-elenco>33, 40 e 50 cm</span>. Trascina per girarla.</figcaption>
+          </figure>
+          <div class="formati-pannello">
+            <p class="occhiello">Formati</p>
+            <h2 class="titolo" id="titolo-formati">Classica, battuta <em>o famiglia</em></h2>
+            <div class="schede schede--formati" data-formati-schede aria-label="Scegli il formato"></div>
+            <div class="formati-dettaglio" data-f="pannello">
+              <div class="cm" data-f="cm"></div>
+              <dl class="dati" data-f="dati"></dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- tre colonne con filetti: impasti, consegna, note -->
+    <section class="colonne-info sezione" data-tono="carta" aria-label="Impasti, consegna e note">
+      <div class="wrap griglia" data-stagger>
+        <div><h2 class="h3">Impasti</h2><div class="impasti" data-impasti></div></div>
+        <div><h2 class="h3">Consegna a domicilio</h2><div data-consegna></div></div>
+        <div><h2 class="h3">Da sapere</h2><div data-note></div></div>
+      </div>
+    </section>
+
+    <!-- la fascetta lime di chiusura, l'unica della pagina: titolo, orari e un solo pulsante -->
+    <section class="fascetta fascetta--chiusura" data-tono="lime" aria-labelledby="titolo-fascetta">
+      <div class="wrap">
+        <div class="fascetta-testa"><p class="occhiello">Si ordina solo al telefono</p><p class="stato" data-stato></p></div>
+        <div class="fascetta-corpo">
+          <h2 class="titolo" id="titolo-fascetta">Hai scelto? <em>Chiama</em>.</h2>
+          <div class="fascetta-chiama">
+            <p><span data-apertura>Da martedì a venerdì dalle 18:00, sabato e domenica dalle 17:30</span> · <span data-chiuso="minuscolo">chiuso solo il lunedì</span>. Ritiro al banco in <span data-info="via">Via Statue, 147</span>, oppure consegna a casa.</p>
+            <a class="btn" href="tel:+390499440407" data-tel data-icon="phone">Chiama per ordinare</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-due" data-tono="carta-2" aria-label="Orari e indirizzo">
+      <div class="wrap" data-stagger>
+        <div><h2 class="h3">Orari</h2><div data-orari></div></div>
+        <div><h2 class="h3">Dove</h2><p data-info="indirizzo">Via Statue, 147, 35015 Mottinello Nuovo (PD)</p>
+          <a class="link" href="contatti.html" data-icon-dopo="arrow">Come arrivare</a></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+  <script src="data/info.js"></script>
+  <script src="data/menu.js"></script>
+  <script src="data/foto.js"></script>
+  <script src="js/vendor/gsap.min.js?v=20261207b"></script>
+  <script src="js/vendor/ScrollTrigger.min.js?v=20261207b"></script>
+  <script src="js/vendor/SplitText.min.js?v=20261207b"></script>
+  <script src="js/vendor/lenis.min.js?v=20261207b"></script>
+  <script src="js/main.js?v=20261207b"></script>
+  <script src="js/consenso.js?v=20261207b"></script>
+  <script src="js/menu.js?v=20261207b"></script>
+  <script src="js/bere.js?v=20261207b"></script>
+  <script src="js/motion.js?v=20261207b"></script>
+</body>
+</html>

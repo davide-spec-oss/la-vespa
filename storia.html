@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <!-- sicurezza: il browser carica solo file di questo sito (più la mappa di Google, dopo il consenso) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="js/avvio.js?v=20261207b"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La nostra storia – La Vespa, pizzeria da asporto</title>
+  <meta name="description" content="Dal 2012 La Vespa è la pizzeria da asporto di Via Statue 147 a Mottinello Nuovo: più di trent'anni nel settore, prodotti del territorio, mozzarella di latte veneto e farina di un mulino locale.">
+  <meta name="theme-color" content="#F4EFE6">
+  <link rel="icon" href="img/logo/icona-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/logo/icona-180.png">
+  <link rel="preload" href="font/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="font/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/caratteri.css?v=20261207b">
+  <link rel="stylesheet" href="css/base.css?v=20261207b">
+  <link rel="stylesheet" href="css/componenti.css?v=20261207b">
+  <link rel="stylesheet" href="css/storia.css?v=20261207b">
+  <link rel="stylesheet" href="js/vendor/lenis.css?v=20261207b">
+  <link rel="stylesheet" href="css/animazioni.css?v=20261207b">
+</head>
+<body data-pagina="storia">
+  <a class="salta" href="#contenuto">Vai al contenuto</a>
+  <div id="header"></div>
+
+  <main id="contenuto">
+    <article class="racconto">
+      <!-- apertura: titolo e tavola dell'insegna (LCP, statica: niente clip-path ne opacity) -->
+      <header class="storia-testa" data-tono="carta">
+        <div class="wrap">
+          <p class="testatina"><span class="n"></span><span class="nome">La nostra storia</span></p>
+          <p class="occhiello" data-entra>Dal 2012 in Via Statue</p>
+          <h1 class="display" data-assesta>Perché si chiama <em>La Vespa</em></h1>
+          <p class="lede" data-entra>Più di trent'anni nel settore della pizza e, dal 2012, una pizzeria da asporto nello stabile dove una volta si riparavano le Vespe.</p>
+          <figure class="tavola tavola--apertura">
+            <!-- zoom lento con lo scroll (data-zoom: solo la scala dell'img, niente opacity ne clip-path) -->
+            <div class="tavola-foto" data-zoom="1" data-zoom-fine="1.1" data-zoom-start="top 60%" data-zoom-end="bottom top">
+              <!-- STATICA (LCP). Quando J4 e approvato aggiungere: , img/hf/locale/insegna-1800.jpg 1800w, img/hf/locale/insegna-2400.jpg 2400w -->
+              <img data-statico data-img="insegna" src="img/locale/insegna.jpg"
+                   srcset="img/locale/mini/insegna.jpg 540w, img/locale/insegna.jpg 1200w"
+                   sizes="(min-width: 1440px) 1320px, (min-width: 720px) 92vw, 100vw" width="1200" height="1600" fetchpriority="high"
+                   alt="L'insegna verde della Vespa su Via Statue"></div>
+            <figcaption class="cap">L'insegna su Via Statue</figcaption>
+          </figure>
+        </div>
+      </header>
+
+      <!-- il racconto: capolettera, citazione, tappe a margine -->
+      <div class="storia-corpo sezione" data-tono="carta">
+        <div class="wrap griglia">
+          <div class="prosa prosa--capolettera" data-rivela>
+            <p>Siamo nel settore da più di trent'anni. Nel 2012 abbiamo rilevato questa attività e l'abbiamo chiamata Pizzeria La Vespa perché in questo stabile, una volta, c'era un meccanico di Vespe che vendeva anche moto.</p>
+            <p>Abbiamo cercato di creare un listino un po' diverso dalle altre pizzerie, per farti provare e gustare prodotti del territorio e a km 0, freschi e di stagione.</p>
+            <blockquote class="citazione" aria-hidden="true" data-split="words"><p>Un listino un po' diverso dalle altre pizzerie.</p></blockquote>
+            <p>Lavoriamo materie prime del territorio, come la mozzarella di latte veneto e la farina di grano 100% italiano, lavorata da un mulino locale.</p>
+          </div>
+          <aside class="marginalia" aria-label="Le tappe" data-rivela>
+            <div class="punto"><h2 class="h3" data-counter>Più di 30 anni</h2><p>Di lavoro nel settore della pizza.</p></div>
+            <div class="punto"><h2 class="h3">2012</h2><p>Rileviamo l'attività in Via Statue e nasce la Pizzeria La Vespa.</p></div>
+            <div class="punto"><h2 class="h3">Oggi</h2><p>Un listino diverso dal solito, con prodotti del territorio, a km 0 e di stagione.</p></div>
+          </aside>
+        </div>
+      </div>
+    </article>
+
+    <!-- il locale: il banco (ritaglio senza addobbi) e il logo tra i crocini -->
+    <section class="storia-locale sezione" data-tono="carta" aria-labelledby="titolo-locale">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Il locale</span></p>
+        <h2 class="titolo" id="titolo-locale">Dove una volta si riparavano <em>le Vespe</em></h2>
+        <p class="lede">Il personaggio con i capelli bianchi è il logo della pizzeria: lo riconosci sull'insegna verde davanti al locale.</p>
+        <div class="griglia storia-locale-griglia">
+          <div class="locale-foto" data-locale="bancoCucina|Il banco visto dall'ingresso" data-sizes="(min-width: 720px) 560px, 100vw" data-svela data-zoom="1.14"></div>
+          <figure class="marchio-figura" data-parallax="0.1">
+            <div class="crocini"><span aria-hidden="true"></span>
+              <img data-img="logo" src="img/logo/logo.png" alt="Il logo della Vespa: un personaggio disegnato con i capelli bianchi, in piedi su una pizza" width="440" height="671" loading="lazy"></div>
+            <figcaption class="cap-semplice">Il logo della Vespa, lo stesso dell'insegna</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- il forno e il banco di sera: foto vere (il fuoco si muove, js/fuoco.js) -->
+    <section class="storia-forno sezione" data-tono="notte" aria-labelledby="titolo-storia-forno">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">Il forno</span></p>
+        <h2 class="titolo" id="titolo-storia-forno">Il fuoco acceso, <em>il banco pronto</em></h2>
+        <div class="griglia storia-forno-griglia">
+          <figure class="forno-figura forno-figura--alta" data-fuoco="0.12,0.36,0.58,0.68">
+            <img src="img/forno/forno-verticale.jpg?v=20261207b" srcset="img/forno/mini/forno-verticale.jpg?v=20261207b 560w, img/forno/forno-verticale.jpg?v=20261207b 1000w"
+                 sizes="(min-width: 960px) 40vw, 100vw" width="1000" height="1322" loading="lazy" decoding="async"
+                 alt="La bocca del forno a legna con le fiamme e la brace, incorniciata dall'acciaio sul muro viola">
+            <figcaption class="cap-semplice">Il forno a legna, acceso</figcaption>
+          </figure>
+          <figure class="storia-forno-banco">
+            <img src="img/locale/bancone-sera.jpg?v=20261207b" srcset="img/locale/mini/bancone-sera.jpg?v=20261207b 800w, img/locale/bancone-sera.jpg?v=20261207b 1600w"
+                 sizes="(min-width: 960px) 50vw, 100vw" width="1600" height="1200" loading="lazy" decoding="async"
+                 alt="Il banco della Vespa di sera, con le lampade accese, i cartoni delle pizze impilati e gli addobbi di Natale">
+            <figcaption class="cap-semplice">Il banco di sera, sotto le feste</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- la dispensa: i fatti sulle materie prime e quattro tavole -->
+    <section class="dispensa sezione" data-tono="carta-2" aria-labelledby="titolo-dispensa">
+      <div class="wrap">
+        <p class="testatina"><span class="n"></span><span class="nome">La dispensa</span></p>
+        <div class="griglia dispensa-griglia">
+          <div class="dispensa-testo">
+            <h2 class="titolo" id="titolo-dispensa">Materie prime <em>del territorio</em></h2>
+            <ul class="elenco-fatti" data-stagger>
+              <li><b>Mozzarella</b><span>Di latte veneto</span></li>
+              <li><b>Farina</b><span>Grano 100% italiano, lavorata da un mulino locale</span></li>
+              <li><b>Pomodoro e olio</b><span>Italiani</span></li>
+              <li><b>Km 0</b><span>Prodotti del territorio, freschi e di stagione</span></li>
+              <li><b>Impasto integrale</b><span>100% integrale, su richiesta</span></li>
+              <li><b>Impasto semintegrale</b><span>Alla curcuma, su richiesta</span></li>
+              <li><b>Birre</b><span>Artigianali</span></li>
+            </ul>
+            <a class="link" href="menu.html" data-icon-dopo="arrow">Sfoglia il listino</a>
+          </div>
+          <div class="galleria galleria--quattro" data-galleria data-max="4" data-svela></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- la fascetta lime di chiusura: titolo, orari e un solo pulsante -->
+    <section class="fascetta fascetta--chiusura" data-tono="lime" aria-labelledby="titolo-fascetta">
+      <div class="wrap">
+        <div class="fascetta-testa"><p class="occhiello">Si ordina solo al telefono</p><p class="stato" data-stato></p></div>
+        <div class="fascetta-corpo">
+          <h2 class="titolo" id="titolo-fascetta">Assaggiala <em data-quando="minuscolo">stasera</em>.</h2>
+          <div class="fascetta-chiama">
+            <p><span data-apertura>Da martedì a venerdì dalle 18:00, sabato e domenica dalle 17:30</span> · <span data-chiuso="minuscolo">chiuso solo il lunedì</span>. Ritiro al banco in <span data-info="via">Via Statue, 147</span>, oppure consegna a casa.</p>
+            <a class="btn" href="tel:+390499440407" data-tel data-icon="phone">Chiama per ordinare</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- orari, consegna, indirizzo -->
+    <section class="info-tre" data-tono="carta-2" aria-label="Orari, consegna e indirizzo">
+      <div class="wrap" data-stagger>
+        <div><h2 class="h3">Orari</h2><div data-orari></div></div>
+        <div><h2 class="h3">Consegna a domicilio</h2><div data-consegna></div></div>
+        <div><h2 class="h3">Dove</h2><p data-info="indirizzo">Via Statue, 147</p><a class="link" href="contatti.html">Come arrivare</a></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+  <script src="data/info.js"></script>
+  <script src="data/menu.js"></script>
+  <script src="data/foto.js"></script>
+  <script src="js/vendor/gsap.min.js?v=20261207b"></script>
+  <script src="js/vendor/ScrollTrigger.min.js?v=20261207b"></script>
+  <script src="js/vendor/SplitText.min.js?v=20261207b"></script>
+  <script src="js/vendor/lenis.min.js?v=20261207b"></script>
+  <script src="js/main.js?v=20261207b"></script>
+  <script src="js/consenso.js?v=20261207b"></script>
+  <script src="js/storia.js?v=20261207b"></script>
+  <script src="js/motion.js?v=20261207b"></script>
+  <script src="js/fuoco.js?v=20261207b"></script>
+</body>
+</html>

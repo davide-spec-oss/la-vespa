@@ -1,0 +1,429 @@
+/* =========================================================
+   La Vespa - componenti.css
+   Pezzi comuni a tutte le pagine: salta, anteprima, avviso,
+   header (con il pulsante "Chiama"), Indice (menu del telefono), footer,
+   lightbox, avviso "numero copiato", gallerie, trittico,
+   schede delle pizze di stagione, schede (tab), formati e metro,
+   scene 3D condivise, passi.
+   Tutto legge i gettoni di tono di base.css (--bg, --fg, ...).
+   ========================================================= */
+
+/* =========================================================
+   Salta al contenuto, etichetta di anteprima, avviso (4.1)
+   ========================================================= */
+.salta:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.salta:focus { position: fixed; top: 8px; left: 8px; z-index: var(--z-salta); padding: 12px 16px; border-radius: var(--r-controllo);
+  background: var(--inchiostro); color: var(--carta); font: 600 var(--t-ui)/1.2 var(--f-sans); text-decoration: none;
+  outline: 3px solid var(--inchiostro); outline-offset: 2px; }
+
+.anteprima { position: fixed; top: calc(var(--h-header) + 8px); left: 12px; z-index: var(--z-anteprima); padding: 6px 10px;
+  border-radius: var(--r-controllo); background: var(--notte-2); color: var(--notte-testo-2);
+  font: 400 var(--t-meta)/1.3 var(--f-sans); pointer-events: none; }   /* notte-testo-2 su notte-2: 8.28:1 */
+
+/* chiusure straordinarie: prima dell'header, non sticky. Niente fondo lime (il lime e della fascetta) */
+.avviso { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px;
+  background: var(--inchiostro); color: var(--carta); font: 600 var(--t-ui)/1.4 var(--f-sans); text-align: center; }
+.avviso i { flex: none; width: 8px; height: 8px; margin-right: 8px; background: var(--lime); }
+.avviso a { color: inherit; }
+
+/* =========================================================
+   Header (4.2): solido, sticky, senza sfocature ne ombre
+   ========================================================= */
+.header { position: sticky; top: 0; z-index: var(--z-header); height: var(--h-header);
+  background: var(--bg); border-bottom: 1px solid var(--hair); view-transition-name: testata; }
+.header-riga { display: grid; grid-template-columns: auto 1fr auto; align-items: center; height: 100%; gap: 24px; }
+@media (max-width: 1023px) { .header-riga { column-gap: 12px; } }
+
+.logo { display: flex; align-items: center; gap: 12px; min-height: 44px; min-width: 0; color: var(--fg); text-decoration: none; }
+/* quadrato lime con la testa della mascotte (logo), senza la scritta della maglietta */
+.logo-quadro { display: block; flex: none; width: 32px; height: 32px; overflow: hidden; background: var(--lime); }
+.logo-quadro img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 22%; }
+.logo-testo { display: flex; align-items: center; white-space: nowrap; transition: opacity var(--d-ui) var(--ease), visibility 0s; }
+.logo-testo b { font: 500 22px/1 var(--f-serif); letter-spacing: -.01em; color: var(--fg); }   /* la V non e lime: niente lime su carta */
+.logo-testo small { display: none; }
+@media (min-width: 1024px) {
+  .logo-quadro { width: 40px; height: 40px; }
+  .logo-testo b { font-size: 24px; }
+}
+@media (min-width: 1180px) {
+  .logo-testo small { display: inline-flex; align-items: center; gap: 12px; margin-left: 12px; font: 400 var(--t-small)/1 var(--f-sans); color: var(--fg-3); }
+  .logo-testo small::before { content: ""; width: 1px; height: 20px; background: var(--hair); }
+}
+/* Home: mentre la testata grande e a schermo, il nome nell'header si nasconde (il quadrato lime resta) */
+.testata-in-vista .header .logo-testo { opacity: 0; visibility: hidden; transition: opacity 240ms var(--ease), visibility 0s 240ms; }
+
+.nav { display: none; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font: 500 var(--t-ui)/1 var(--f-sans);
+  color: var(--fg-2); text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: 6px;
+  transition: color var(--d-micro) var(--ease); }
+.nav a:hover { color: var(--fg); text-decoration-line: underline; }
+.nav a[aria-current] { color: var(--fg); text-decoration-line: underline; }
+
+.header-destra { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 8px; }
+.header .stato { display: none; }
+
+/* "Chiama": il modo per telefonare, su ogni pagina e a ogni larghezza.
+   Il numero sta solo nell'aria-label e nel title (sul computer il clic lo copia, main.js) */
+.header-tel { flex: none; padding-inline: 14px; gap: 8px; white-space: nowrap; }
+.header-tel .icon { width: 18px; height: 18px; }
+@media (pointer: coarse) { .header-tel { min-height: 44px; } }
+
+.indice-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0;
+  border-radius: var(--r-controllo); background: transparent; box-shadow: inset 0 0 0 1px var(--bordo-ui);
+  font: 600 var(--t-small)/1 var(--f-sans); color: var(--fg); cursor: pointer; }
+.indice-toggle .icon { width: 16px; height: 16px; }
+/* telefoni: accanto a "Chiama" l'Indice resta solo icona (il nome accessibile resta nel testo nascosto) */
+@media (max-width: 419px) {
+  .indice-toggle { width: 44px; padding: 0; justify-content: center; }
+  .indice-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* 320 px: un po' meno aria, cosi logo, "Chiama" e Indice stanno in riga */
+@media (max-width: 359px) {
+  .header-riga { column-gap: 8px; }
+  .logo { gap: 8px; }
+  .logo-testo b { font-size: 20px; }
+  .header-tel { padding-inline: 10px; gap: 6px; }
+}
+
+@media (min-width: 1024px) {
+  .nav { display: flex; justify-self: center; align-items: center; gap: 4px; }
+  .header-destra { gap: 24px; }
+  .indice-toggle { display: none; }
+}
+@media (min-width: 1200px) { .header .stato { display: inline-flex; } }
+
+/* =========================================================
+   Indice (4.3): navigazione a tutto schermo sotto i 1024 px
+   ========================================================= */
+.indice { position: fixed; inset: var(--indice-top, var(--h-header)) 0 0 0; z-index: var(--z-indice); overflow-y: auto;
+  overscroll-behavior: contain; padding: 8px var(--margine) 24px; background: var(--bg); color: var(--fg); opacity: 0; }
+.indice.aperta { opacity: 1; }
+/* senza GSAP la dissolvenza la fa il CSS; con GSAP la fa Motion.apriIndice */
+html:not(.motion) .indice { transition: opacity var(--d-ui) var(--ease); }
+.indice[hidden] { display: none; }
+@media (min-width: 1024px) { .indice { display: none !important; } }
+.indice ol { list-style: none; margin: 0; padding: 0; }
+.indice li a { position: relative; display: flex; align-items: center; min-height: 64px; padding: 8px 0 8px 16px;
+  border-bottom: 1px solid var(--hair); color: var(--fg); text-decoration: none; }
+.indice .n { flex: none; width: 40px; color: var(--fg-3); }
+.indice li a > span:last-child { font: 500 2.25rem/1.1 var(--f-serif); letter-spacing: -.01em; }
+.indice li a[aria-current]::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; background: var(--fg); }
+.indice li a:focus-visible { outline-offset: -3px; }
+.indice-piede { display: grid; gap: 16px; margin-top: 32px; }
+.indice-piede .btn { width: 100%; min-height: 56px; }
+
+/* =========================================================
+   Footer (4.5): colophon su notte
+   ========================================================= */
+.footer { padding: 96px 0 32px; font: 400 var(--t-ui)/1.6 var(--f-sans); color: var(--fg-2); }
+.footer a { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (pointer: coarse) { .footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; } }
+.footer-colonne { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; margin-bottom: 64px; }
+.footer-colonne > * { min-width: 0; }
+.footer-colonne p { margin-top: 12px; }
+.footer-colonne a { overflow-wrap: break-word; }
+@media (min-width: 720px)  { .footer-colonne { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .footer-colonne { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.footer-h { margin-bottom: 16px; font: 600 1.125rem/1.3 var(--f-sans); color: var(--fg); }
+.footer-tel { font: 550 1.75rem/1.2 var(--f-serif); font-variant-numeric: lining-nums tabular-nums; color: var(--fg); white-space: nowrap; }
+.footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.footer-indirizzo { margin-top: 24px; }
+/* il logo vero tra i crocini di taglio */
+.marchio-figura--piccola { display: inline-block; }
+.marchio-figura--piccola .crocini { margin: 8px; }
+.marchio-figura--piccola img { width: 96px; height: auto; }
+/* il nome a tutta larghezza (misura adattata da Vespa.adatta) */
+.marchio { margin: 8px 0 28px; overflow: hidden; line-height: .8; user-select: none; }
+.marchio span { display: inline-block; white-space: nowrap; font: 500 clamp(4rem, 22vw, 20rem)/.8 var(--f-serif); color: var(--notte-3); }
+.marchio em { font-style: normal; color: var(--lime); text-decoration: none; }
+.colofone { margin-bottom: 12px; font: 400 var(--t-meta)/1.5 var(--f-sans); color: var(--fg-3); }
+.copy { padding-top: 24px; border-top: 1px solid var(--hair); font: 400 var(--t-meta)/1.5 var(--f-sans); color: var(--fg-3); }
+
+/* =========================================================
+   Lightbox (4.12): foto vera su notte, senza filtri ne raggi
+   ========================================================= */
+/* toni di notte anche se manca data-tono. In :where() (specificita zero), cosi
+   [data-tono] e prefers-contrast: more (base.css) valgono anche qui dentro */
+:where(.lightbox) {
+  --bg: var(--notte); --bg-2: var(--notte-2);
+  --fg: var(--notte-testo); --fg-2: var(--notte-testo-2); --fg-3: var(--notte-muto);
+  --regola: var(--notte-bordo); --hair: var(--notte-filo); --bordo-ui: var(--notte-bordo); --fuoco: var(--lime);
+}
+.lightbox {
+  position: fixed; inset: 0; z-index: var(--z-lightbox); display: none; align-items: center; justify-content: center;
+  padding: 72px 72px 32px; background: rgba(22, 20, 17, .96); color: var(--fg); }
+.lightbox.aperta { display: flex; }
+.lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: min(1200px, 100%); max-height: 100%; }
+.lightbox img { width: auto; height: auto; max-width: 100%; max-height: calc(100svh - 160px); border-radius: 0; object-fit: contain; }
+.lightbox figcaption { max-width: 40rem; text-align: center; font: 400 1.0625rem/1.5 var(--f-sans); color: var(--fg); }
+.lightbox figcaption b { font-weight: inherit; }
+/* il conteggio "3 di 14" in Archivo; la didascalia (.lb-testo) resta Bodoni tondo */
+.lightbox figcaption .lb-conta { font: 400 var(--t-small)/1.4 var(--f-sans); color: var(--fg-3); white-space: nowrap; }
+.lb-btn { position: absolute; display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0;
+  border-radius: var(--r-controllo); background: transparent; box-shadow: inset 0 0 0 1px var(--notte-bordo);
+  color: var(--notte-testo); cursor: pointer; transition: background-color var(--d-micro) var(--ease); }
+.lb-btn:hover { background: var(--notte-2); }
+.lb-btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.lb-btn[hidden] { display: none; }
+.lb-chiudi { top: 12px; right: 12px; }
+.lb-prec { left: 12px; top: 50%; margin-top: -24px; }
+.lb-succ { right: 12px; top: 50%; margin-top: -24px; }
+@media (max-width: 719px) {
+  .lightbox { padding: 72px 16px 84px; }
+  .lightbox img { max-height: calc(100svh - 220px); }
+  .lb-prec, .lb-succ { top: auto; bottom: 16px; margin-top: 0; }
+}
+
+/* =========================================================
+   Avviso "numero copiato" (4.16): foglio, filo d'inchiostro, nessuna ombra
+   ========================================================= */
+.toast { --bg: var(--foglio);
+  position: fixed; left: 50%; bottom: 24px; z-index: var(--z-toast); display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: center; gap: 8px 16px; width: max-content; max-width: calc(100% - 32px); padding: 12px 16px;
+  border-radius: var(--r-controllo); background: var(--foglio); color: var(--inchiostro); box-shadow: inset 0 0 0 1px var(--inchiostro);
+  font: 400 var(--t-ui)/1.4 var(--f-sans); opacity: 0; transform: translate(-50%, 8px); pointer-events: none;
+  transition: opacity var(--d-ui) var(--ease), transform var(--d-ui) var(--ease); }
+.toast:not(.visibile) { visibility: hidden; transition-property: opacity, transform, visibility; transition-delay: 0s, 0s, var(--d-ui, 200ms); }
+.toast.visibile { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; visibility: visible; }
+.toast span { display: inline-flex; align-items: center; gap: 8px; }
+.toast .icon { color: var(--inchiostro); }
+.toast b { font-weight: 600; font-stretch: var(--stretto); font-variant-numeric: lining-nums tabular-nums; }
+.toast a { color: var(--inchiostro); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.toast a:focus-visible { outline-color: var(--inchiostro); }
+
+/* =========================================================
+   Gallerie (4.12)
+   ========================================================= */
+.galleria { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 32px 16px; align-items: start; }
+.galleria > * { min-width: 0; }
+[data-tutte-foto] { margin-top: 48px; }
+
+/* Dal banco (Home): telefono = striscia orizzontale; tablet = due colonne sfalsate; computer = impaginato a 12 colonne */
+@media (max-width: 719px) {
+  .galleria--banco { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: 12px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding: 6px var(--margine); margin-inline: calc(-1 * var(--margine)); scroll-padding-inline: var(--margine); }
+  .galleria--banco::-webkit-scrollbar { display: none; }
+  .galleria--banco > * { scroll-snap-align: start; --ar: 4 / 5; }
+  .galleria--banco .cap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+}
+@media (min-width: 720px) and (max-width: 1023px) {
+  .galleria--banco { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .galleria--banco > * { --ar: 4 / 5; }
+  .galleria--banco > :nth-child(even) { margin-top: 64px; }
+}
+@media (min-width: 1024px) {
+  .galleria--banco { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 64px; }
+  .galleria--banco > :nth-child(5n+1) { grid-column: 1 / 8;  --ar: 3 / 2; }
+  .galleria--banco > :nth-child(5n+2) { grid-column: 9 / 13; --ar: 4 / 5; margin-top: 128px; }
+  .galleria--banco > :nth-child(5n+3) { grid-column: 2 / 6;  --ar: 4 / 5; }
+  .galleria--banco > :nth-child(5n+4) { grid-column: 7 / 13; --ar: 3 / 2; margin-top: 96px; }
+  .galleria--banco > :nth-child(5n+5) { grid-column: 3 / 11; --ar: 16 / 9; }
+}
+
+/* Storia: quattro tavole quadrate */
+.galleria--quattro { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.galleria--quattro > * { --ar: 1 / 1; }
+.galleria--quattro .cap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+
+/* Trittico delle pizze di stagione: una tavola 4:3 e due quadrate */
+.trittico { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.trittico[hidden] { display: none; }
+.trittico > * { min-width: 0; --ar: 1 / 1; }
+.trittico > :first-child { grid-column: 1 / -1; --ar: 4 / 3; }
+.trittico .cap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+
+/* =========================================================
+   Pizze di stagione (4.9): niente scatole, solo filetti
+   ========================================================= */
+.stagionali { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px 24px; margin-top: 96px; }
+@media (min-width: 720px)  { .stagionali { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .stagionali { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.stagionali-testa { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: 8px 24px; padding-top: 12px; border-top: 1px solid var(--regola); }
+.stagionali-testa h3 { font: 600 1.25rem/1.3 var(--f-sans); letter-spacing: 0; color: var(--fg); }
+.stagionali-testa small { font: 400 var(--t-meta)/1.4 var(--f-sans); color: var(--fg-3); }
+.nota-anteprima { grid-column: 1 / -1; font: 400 var(--t-small)/1.5 var(--f-sans); color: var(--fg-3); }
+.stagionali-vuoto { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid var(--hair);
+  font: 400 1.125rem/1.55 var(--f-sans); color: var(--fg-2); }
+.stagionali-vuoto a { color: var(--fg); text-underline-offset: .15em; }
+
+.pizza-stagione { display: flex; flex-direction: column; min-width: 0; }
+.pizza-stagione .scatto .cap { display: none; }
+.pizza-stagione .corpo { display: flex; flex-direction: column; flex: 1; }
+.pizza-stagione h3 { margin-top: 16px; font: 600 1.25rem/1.3 var(--f-sans); letter-spacing: 0; color: var(--fg); }
+.pizza-stagione h3 + p { margin-top: 6px; font: 400 var(--t-ui)/1.5 var(--f-sans); color: var(--fg-2); }
+.pizza-stagione .piede { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--hair); }
+.pizza-stagione :has(+ .piede) { margin-bottom: 16px; }   /* aria sopra il piede, qualunque cosa ci sia prima */
+.pizza-stagione .prezzo { order: 2; margin-left: auto; font: 600 1.25rem/1 var(--f-sans); font-stretch: var(--stretto);
+  font-variant-numeric: lining-nums tabular-nums; color: var(--fg); white-space: nowrap; }
+/* esempi in anteprima */
+.pizza-stagione--esempio .scatto-foto { outline: 1px dashed var(--bordo-ui); outline-offset: 4px; }
+.pizza-stagione .esempio { align-self: flex-start; margin-top: 16px; padding: 2px 8px; font: 600 var(--t-meta)/1.4 var(--f-sans);
+  color: var(--fg); box-shadow: inset 0 0 0 1px var(--bordo-ui); }
+.pizza-stagione .esempio + h3 { margin-top: 8px; }
+
+/* =========================================================
+   Schede (4.11): etichette Archivo, indicatore d'inchiostro sotto.
+   Il padding di 4px (compensato dal margine) lascia spazio all'anello di fuoco
+   dentro il contenitore che scorre; per questo l'indicatore sta a bottom: 4px.
+   ========================================================= */
+.schede { position: relative; display: flex; gap: 24px; background: none; padding: 4px; margin: -4px;
+  max-width: calc(100% + 8px); overflow-x: auto; scrollbar-width: none; }
+.schede::-webkit-scrollbar { display: none; }
+.schede .ind { position: absolute; top: auto; bottom: 4px; left: 0; height: 2px; background: var(--fg);
+  border-radius: 0; box-shadow: none; pointer-events: none; }
+[data-tono="notte"] .schede .ind { background: var(--lime); }
+.scheda { position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px;
+  padding: 0 2px; border: 0; background: transparent; font: 500 var(--t-ui)/1.2 var(--f-sans); color: var(--fg-3);
+  white-space: nowrap; cursor: pointer; transition: color var(--d-micro) var(--ease); }
+.scheda:hover { color: var(--fg-2); }
+.scheda[aria-selected="true"] { color: var(--fg); }
+.scheda:focus-visible { outline-offset: 1px; }
+.scheda small { font: 400 var(--t-meta)/1 var(--f-sans); font-stretch: var(--stretto); font-variant-numeric: lining-nums tabular-nums; color: var(--fg-3); }
+/* formati: "33 cm" in Bodoni, il nome sotto in Archivo */
+.schede--formati .scheda { min-height: 56px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+  font: 500 1.25rem/1.1 var(--f-serif); }
+.schede--formati .scheda small { font-size: var(--t-meta); font-stretch: 100%; }
+
+/* =========================================================
+   Formati e metro (4.17)
+   ========================================================= */
+.formati { row-gap: 40px; align-items: center; }
+@media (min-width: 1024px) {
+  .formati-scena { grid-column: 1 / 8; }
+  .formati-pannello { grid-column: 8 / 13; }
+}
+.formati-pannello .schede { margin-top: calc(var(--s6) - 4px); }
+.palco { padding: clamp(8px, 2vw, 24px); background: var(--bg-2); border-radius: 0; }
+.cm { margin-top: 24px; font: 500 var(--t-cifra)/.9 var(--f-serif); font-variant-numeric: lining-nums tabular-nums; color: var(--fg); }
+/* "cm" a .3em, ma mai sotto i 18px (soglia del Bodoni) */
+.cm small { margin-left: .08em; font: 550 max(20px, .3em)/1 var(--f-serif); color: var(--fg-3); }
+.dati { display: grid; margin-top: 24px; }
+.dati .r { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--hair); }
+.dati .r:last-child { border-bottom: 1px solid var(--hair); }
+@media (max-width: 719px) { .dati .r { grid-template-columns: minmax(0, 1fr); } }
+.dati dt { font: 400 var(--t-small)/1.45 var(--f-sans); color: var(--fg-3); }
+.dati dd { margin: 0; font: 500 1rem/1.45 var(--f-sans); color: var(--fg); }
+.formati-pannello .h3 { margin-top: 40px; }
+.impasti { display: grid; gap: 8px; margin-top: 16px; }
+.impasti .r { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font: 400 var(--t-ui)/1.45 var(--f-sans); }
+.impasti .r > span:first-child { font-weight: 500; color: var(--fg); }
+.impasti .r .nota { font-size: inherit; color: var(--fg-3); }
+
+.metro { margin-top:16px; padding:0 40px 32px 0; }   /* 40px a destra: "cm" sta dopo il 50, non sopra */
+.metro-linea { position:relative; height:1px; background:var(--fg); }
+.metro-tacca { position:absolute; top:-6px; width:1px; height:12px; background:var(--fg); }
+.metro-tacca b { position:absolute; top:18px; transform:translateX(-50%); font:600 var(--t-meta)/1 var(--f-sans); font-stretch:var(--stretto); font-variant-numeric:tabular-nums; color:var(--fg-3); }
+.metro-tacca.attiva b { color:var(--fg); }
+.metro-tacca.attiva::after { content:""; position:absolute; left:-5px; top:1px; width:10px; height:10px; background:var(--lime); box-shadow:0 0 0 1px var(--inchiostro); }
+.metro-unita { position:absolute; left:calc(100% + 14px); top:12px; font:500 var(--t-meta)/1 var(--f-sans); color:var(--fg-3); }
+
+/* =========================================================
+   Scene 3D condivise (js/pizza3d.js): la foto di riserva finche il 3D non e pronto
+   ========================================================= */
+.scena { position: relative; width: 100%; }
+.scena canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0;
+  transition: opacity var(--d-video) var(--ease-uscita); touch-action: pan-y; cursor: grab; }
+.scena canvas.presa { cursor: grabbing; }
+.scena .riserva { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: cover; border-radius: 50%; box-shadow: none;
+  transition: opacity var(--d-ui) var(--ease); }
+.scena.pronta canvas { opacity: 1; }
+/* formati: niente foto mentre il 3D si prepara (js/main.js → avvia3d), così non si vede una pizza che poi diventa il tagliere */
+.con-3d .scena--formati:not(.pronta):not(.senza-3d):not(.lenta) .riserva { opacity: 0; transition: none; }
+.scena.pronta .riserva { opacity: 0; }
+/* WebGL non disponibile: resta la foto */
+.scena.senza-3d canvas { display: none; }
+.scena.senza-3d .riserva { opacity: 1; }
+.scena--scatola { aspect-ratio: 1 / .92; max-height: 620px; }
+.scena--formati { aspect-ratio: 1 / .82; }
+/* un blocco di testo, non flex: con il flex ogni span del testo diventava una colonna a se
+   ("La stessa pizza a | 33, 40 e 50 cm | . Trascina..."). L'icona sta nel margine, sulla prima riga. */
+.didascalia-3d { position: relative; margin-top: 12px; font: 400 var(--t-meta)/1.45 var(--f-sans); color: var(--fg-3); }
+.didascalia-3d:has(> .icon) { padding-left: 24px; }
+.didascalia-3d > .icon { position: absolute; left: 0; top: .1em; width: 16px; height: 16px; }
+/* "Scorri e la pizza si apre": solo quando la scena e fissata */
+.scorri { display: none; align-items: center; gap: 8px; margin-top: 24px; font: 500 var(--t-meta)/1.4 var(--f-sans); color: var(--fg-3); }
+.pin .scorri { display: inline-flex; }
+.scorri .icon { width: 16px; height: 16px; }
+
+/* =========================================================
+   Passi (4.18): numeri romani, barretta lime sul passo attivo
+   ========================================================= */
+.passi { display: grid; list-style: none; margin: 0; padding: 0; counter-reset: passo; border-top: 1px solid var(--hair); }
+.passo { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; padding: 16px 0;
+  border-bottom: 1px solid var(--hair); }
+.passo::before { counter-increment: passo; content: counter(passo, upper-roman); font: italic 500 2rem/1 var(--f-serif);
+  color: var(--fg-3); transition: color var(--d-ui) var(--ease); }
+.passo > div { min-width: 0; }
+.passo b { display: block; font: 600 var(--t-body)/1.4 var(--f-sans); color: var(--fg); }
+.passo > div > span { display: block; font: 400 var(--t-ui)/1.5 var(--f-sans); color: var(--fg-2); }
+.passo.attivo::before { color: var(--fg); }
+.passo::after { content: ""; position: absolute; left: -16px; top: 16px; bottom: 16px; width: 3px; background: var(--lime);
+  opacity: 0; transition: opacity var(--d-ui) var(--ease); }
+.passo.attivo::after { opacity: 1; }
+@media (max-width: 719px) {
+  .passo::after { left: 0; }
+  .passo::before { padding-left: 12px; }
+}
+
+/* =========================================================
+   Accessibilita: colori forzati e stampa
+   ========================================================= */
+@media (forced-colors: active) {
+  .lb-btn, .toast { border: 1px solid ButtonText; }
+  .header { border-bottom-color: CanvasText; }
+}
+@media print {
+  .indice, .toast, .lightbox, .salta, .anteprima, .indice-toggle, .header-tel { display: none !important; }
+  .header { position: static; }
+}
+
+/* ---------- Il forno a legna: foto vera con il fuoco che si muove (js/fuoco.js) ---------- */
+.forno-figura { position: relative; margin: 0; }
+.forno-figura img, .storia-forno-banco img { display: block; width: 100%; height: auto; background: var(--notte-2); }
+.fuoco-tela { position: absolute; left: 0; top: 0; display: block; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+.fuoco-vivo .fuoco-tela { opacity: 1; }
+.forno-figura .cap-semplice, .storia-forno-banco .cap-semplice { color: var(--notte-testo-2); }
+/* il fuoco resta acceso anche con "riduci movimento": si muove sul posto, la pagina non si sposta */
+@media (prefers-reduced-motion: reduce) { .fuoco-tela { transition: opacity .9s ease !important; } }
+
+/* =========================================================
+   Consenso cookie (js/consenso.js): in basso, non blocca la pagina; "Rifiuta" e "Accetta" uguali
+   ========================================================= */
+.footer-legale { padding-top: 8px; border-top: 0; }
+.footer-legale a, .footer-preferenze { color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; }
+.footer-preferenze { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.footer-legale a:hover, .footer-preferenze:hover { color: var(--fg); }
+.footer-preferenze:focus-visible { outline: 3px solid var(--fuoco); outline-offset: 3px; }
+
+.consenso { position: fixed; z-index: var(--z-consenso, 90); left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: center;
+  pointer-events: none; }
+.consenso[hidden], .consenso [hidden] { display: none !important; }
+.consenso-scatola { position: relative; pointer-events: auto; width: min(100%, 640px); max-height: calc(100svh - var(--h-header) - 24px); overflow-y: auto;
+  padding: 22px 22px 18px; background: var(--bg); color: var(--fg); border: 1px solid var(--hair); border-radius: 4px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / .35); opacity: 0; transform: translateY(12px); transition: opacity .3s ease, transform .3s ease; }
+.consenso.aperto .consenso-scatola { opacity: 1; transform: none; }
+.consenso-titolo { margin: 0 40px 8px 0; font: 600 var(--t-h3)/1.15 var(--f-serif); }
+.consenso-testo { margin: 0; font: 400 var(--t-small)/1.55 var(--f-sans); color: var(--fg-2); }
+.consenso-testo a, .consenso-voce a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.consenso-chiudi { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; background: none; color: var(--fg); cursor: pointer; border-radius: 50%; }
+.consenso-chiudi svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.consenso-chiudi:hover { background: var(--bg-2); }
+.consenso-scelte { display: grid; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hair); }
+.consenso-scelte[hidden] { display: none; }
+.consenso-voce { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font: 400 var(--t-small)/1.5 var(--f-sans); color: var(--fg-2); cursor: pointer; }
+.consenso-voce b { color: var(--fg); font-weight: 600; }
+.consenso-voce small { font-size: var(--t-meta); color: var(--fg-3); }
+.consenso-voce input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--lime); }
+.consenso-voce input:disabled { cursor: not-allowed; }
+.consenso-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 18px; }
+.consenso-btn { flex: 1 1 140px; }   /* Rifiuta e Accetta: stessa forma, stessa misura */
+.consenso-scegli { padding: 8px 4px; border: 0; background: none; font: 500 var(--t-small)/1 var(--f-sans); color: var(--fg); cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; }
+.consenso-salva { flex: 1 1 100%; }
+.consenso button:focus-visible, .consenso input:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+@media (min-width: 760px) { .consenso { left: auto; right: 24px; bottom: 24px; justify-content: flex-end; } .consenso-scatola { width: 460px; } }
+@media (prefers-reduced-motion: reduce) { .consenso-scatola { transition: none; } }
+@media print { .consenso { display: none !important; } }

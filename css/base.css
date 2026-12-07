@@ -1,0 +1,411 @@
+/* =========================================================
+   La Vespa - base.css
+   Direzione "Carta": carta da menu stampato, inchiostro nero,
+   il lime dell'insegna come unico colore di stampa.
+   Qui: gettoni (colori, caratteri, spazi, movimento), toni,
+   regole di base, classi di testo, bottoni e link, testatine,
+   tavole e didascalie, tabelle, stato, fascetta, glifi V/P,
+   stati delle animazioni, movimento ridotto, alto contrasto.
+   I componenti leggono SOLO i gettoni di tono (--bg, --fg, ...),
+   cosi funzionano su qualsiasi data-tono.
+   ========================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- CARTA: rampa chiara (superfici normali) ---------- */
+  --carta:        #F4EFE6;  /* pagina */
+  --carta-2:      #EAE3D5;  /* fasce, palchi 3D, segnaposto delle foto */
+  --foglio:       #FBF8F2;  /* foglio del listino, Indice, avviso numero copiato */
+  --filo:         #D6CCBB;  /* filetti decorativi 1.39:1 (mai l'unico bordo di un comando) */
+  --filo-forte:   #A79C8B;  /* puntini guida, sottolineatura dei link a riposo (2.36:1) */
+  --bordo:        #8A8072;  /* bordi dei comandi: 3.39 carta / 3.04 carta-2 / 3.66 foglio */
+  --inchiostro:   #1C1A17;  /* testo: 15.16 carta / 13.60 carta-2 / 16.38 foglio / 8.48 su lime */
+  --inchiostro-2: #4A443B;  /* secondario: 8.41 / 7.54 / 9.08 (su lime si usa l'inchiostro) */
+  --grafite:      #5E574C;  /* didascalie, meta, segnaposto: 6.23 / 5.59 / 6.73 (era #6B6357, 4.64 su carta-2) */
+  --inchiostro-su:#34302A;  /* hover dei bottoni d'inchiostro */
+
+  /* ---------- NOTTE: rampa scura (solo strati, footer, lightbox) ---------- */
+  --notte:         #161411;
+  --notte-2:       #201D19;
+  --notte-3:       #2A2621;
+  --notte-filo:    #3A352E;  /* decorativo */
+  --notte-bordo:   #6E6A64;  /* bordi dei comandi e filetti su notte, 3.42:1 */
+  --notte-testo:   #F2ECE1;  /* 15.64 su notte / 12.78 su notte-3 */
+  --notte-testo-2: #BEB5A7;  /* 9.07 / 8.28 su notte-2 / 7.41 su notte-3 */
+  --notte-muto:    #ABA295;  /* 7.30 / 6.66 / 5.96 su notte-3 (era #968C7F, 4.55) */
+
+  /* ---------- INCHIOSTRO DI STAMPA: l'insegna. L'unico accento. ---------- */
+  --lime: #8CC63E;           /* mai testo o icona su carta (1.79:1), mai fondo di un bottone */
+
+  /* ---------- caratteri ---------- */
+  --f-serif: "Fraunces", "Serif Fallback", Georgia, "Times New Roman", serif;   /* titoli: serif a basso contrasto, leggibile anche sul telefono */
+  --f-sans:  "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --stretto: 80%;            /* font-stretch per prezzi, orari, folii, contatori */
+
+  /* misure a 375 / 1440 px */
+  --t-testata:   clamp(6rem, 2rem + 9vw, 10rem);            /* testata prima dell'adattamento JS (solo computer) */
+  --t-display:   clamp(2.5rem, 1.6rem + 3.9vw, 5.5rem);     /* 40 / 82: H1 delle pagine */
+  --t-strillo:   clamp(2.375rem, 1.9rem + 2.2vw, 3.75rem);  /* 38 / 60: H1 della Home */
+  --t-h2:        clamp(2rem, 1.45rem + 2.4vw, 3.75rem);     /* 32 / 58 */
+  --t-h3:        clamp(1.375rem, 1.2rem + .7vw, 1.75rem);   /* 22 / 28 */
+  --t-cifra:     clamp(3.5rem, 2.4rem + 4.4vw, 6.75rem);    /* 56 / 102: cifre, cm */
+  --t-categoria: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);    /* 28 / 40: categorie del listino (corsivo) */
+  --t-pull:      clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);    /* 28 / 40: citazione (corsivo) */
+  --t-lede:      clamp(1.1875rem, 1.1rem + .4vw, 1.4375rem);/* 19 / 23: sommario (serif) */
+  --t-occhiello: 1.25rem;    /* 20: occhiello, Bodoni 500 tondo (il corsivo solo alle misure da titolo) */
+  --t-voce:      1.25rem;    /* 20: nome della pizza, Bodoni 500 */
+  /* leggibilita: testo 18, interfaccia 16, piccolo 15, didascalie 14. Niente sotto i 14px. */
+  --t-body:      1.125rem;   /* 18: testo Archivo */
+  --t-ui:        1rem;       /* 16: navigazione, schede, tabelle */
+  --t-small:     .9375rem;   /* 15 */
+  --t-meta:      .875rem;    /* 14: didascalie, folii (il minimo) */
+
+  /* ---------- spazi e impaginazione ---------- */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px; --s11: 176px;
+  --max: 1320px;
+  --margine: clamp(16px, 4.5vw, 64px);
+  --gutter: clamp(16px, calc(1rem + 1vw), 32px);
+  --sezione: clamp(72px, calc(4rem + 6vw), 168px);
+  --misura: 66ch;       /* riga del testo corrente: 60-75 battute */
+  --col: 4;
+  --h-header: 56px;
+
+  /* ---------- forma ---------- */
+  --r-controllo: 2px;   /* bottoni, campi, foglio del listino */
+  --r-tondo: 50%;       /* niente nella pagina; riservato */
+
+  /* ---------- movimento ---------- */
+  --ease:        cubic-bezier(.22, 1, .36, 1);  /* interfaccia */
+  --ease-uscita: cubic-bezier(.16, 1, .3, 1);   /* comparse */
+  --ease-pagina: cubic-bezier(.65, 0, .35, 1);  /* tavole che si svelano */
+  --d-micro: 160ms; --d-ui: 240ms; --d-ind: 320ms; --d-testo: 520ms;
+  --d-video: 600ms; --d-foto: 900ms; --d-assesta: 1200ms;
+
+  /* ---------- livelli ---------- */
+  --z-barra-menu: 40; --z-header: 50; --z-anteprima: 55;
+  --z-indice: 60; --z-toast: 70; --z-lightbox: 100; --z-salta: 110;
+}
+@media (min-width: 720px)  { :root { --col: 8; } }
+@media (min-width: 1024px) { :root { --col: 12; --h-header: 64px; } }
+
+/* ---------- toni semantici: i componenti leggono SOLO questi ---------- */
+:root, [data-tono="carta"] {
+  --bg: var(--carta); --bg-2: var(--carta-2);
+  --fg: var(--inchiostro); --fg-2: var(--inchiostro-2); --fg-3: var(--grafite);
+  --regola: var(--inchiostro); --hair: var(--filo); --puntini: var(--filo-forte); --bordo-ui: var(--bordo);
+  --btn-bg: var(--inchiostro); --btn-fg: var(--carta); --btn-bg-su: var(--inchiostro-su); --btn-icona: var(--lime);
+  --fuoco: var(--inchiostro); --segno: var(--lime); --punto: var(--lime);
+}
+[data-tono="carta-2"] { --bg: var(--carta-2); --bg-2: var(--carta); }
+[data-tono="foglio"]  { --bg: var(--foglio);  --bg-2: var(--carta-2); }
+[data-tono="notte"] {
+  --bg: var(--notte); --bg-2: var(--notte-2);
+  --fg: var(--notte-testo); --fg-2: var(--notte-testo-2); --fg-3: var(--notte-muto);
+  --regola: var(--notte-bordo); --hair: var(--notte-filo); --puntini: var(--notte-bordo); --bordo-ui: var(--notte-bordo);
+  --btn-bg: var(--notte-testo); --btn-fg: var(--notte); --btn-bg-su: #FFFFFF; --btn-icona: var(--notte);
+  --fuoco: var(--lime); --segno: var(--lime); --punto: var(--lime);
+}
+[data-tono="lime"] {
+  /* su lime tutto il testo e inchiostro (8.48:1): l'inchiostro-2 si fermava a 4.70 */
+  --bg: var(--lime); --bg-2: var(--lime);
+  --fg: var(--inchiostro); --fg-2: var(--inchiostro); --fg-3: var(--inchiostro);
+  --regola: var(--inchiostro); --hair: var(--inchiostro); --puntini: var(--inchiostro-2); --bordo-ui: var(--inchiostro);
+  --btn-bg: var(--inchiostro); --btn-fg: var(--carta); --btn-bg-su: var(--inchiostro-su); --btn-icona: var(--lime);
+  --fuoco: var(--inchiostro); --segno: var(--inchiostro); --punto: var(--inchiostro);
+}
+[data-tono] { background: var(--bg); color: var(--fg); }
+
+@media (prefers-contrast: more) {
+  /* anche i gettoni grezzi: li leggono la lightbox, i cartellini degli strati, l'etichetta di anteprima */
+  :root { --grafite: var(--inchiostro-2); --notte-muto: var(--notte-testo-2); --notte-testo-2: #DDD6CA; --filo-forte: var(--bordo); }
+  :root, [data-tono] { --fg-3: var(--fg-2); --hair: var(--bordo-ui); --puntini: var(--fg-2); }
+  .link, .prosa a { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+}
+@media (forced-colors: active) {
+  .btn, .indice-toggle { border: 1px solid ButtonText; }
+  .stato i, .tabella .oggi > span:first-child::before, .metro-tacca.attiva::after { forced-color-adjust: none; background: CanvasText; }
+  /* le ombre interne spariscono in modalita a colori forzati: diventano bordi veri */
+  .btn--filo, .glifo { border: 1px solid CanvasText; }
+  .schede .ind, .passo.attivo::after { forced-color-adjust: none; background: Highlight; }
+}
+
+/* sostituti con metriche simili, finche i caratteri veri non arrivano
+   (valori di partenza: da tarare sovrapponendo "La Vespa" e "049 944 0407") */
+@font-face { font-family: "Serif Fallback"; src: local("Georgia"); size-adjust: 100%; ascent-override: 95%; descent-override: 25%; }
+@font-face { font-family: "Archivo Fallback"; src: local("Arial"); size-adjust: 101%; }
+
+/* =========================================================
+   Regole di base
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--h-header) + 16px); }
+html:has(.barra) { scroll-padding-top: calc(var(--h-header) + 76px); }
+body { margin: 0; background: var(--carta); color: var(--inchiostro); font: 400 var(--t-body)/1.6 var(--f-sans); font-optical-sizing: auto; }
+main { counter-reset: rubrica tavola; }
+/* rete di sicurezza: niente scorrimento orizzontale della pagina (clip non rompe gli sticky) */
+main { overflow-x: clip; }
+h1, h2, h3, p, figure, blockquote, dl, dd { margin: 0; }
+h1, h2, h3 { font-weight: inherit; text-wrap: balance; }
+p { text-wrap: pretty; }
+html[lang="it"] { hyphens: manual; }
+img, video, canvas { display: block; max-width: 100%; }
+img, video { height: auto; }
+/* niente corsivo: il corsivo di Fraunces ha lettere troppo arricciate e a metà frase si legge male.
+   L'enfasi nei titoli resta nello stesso carattere, segnata da una sottolineatura lime. */
+em { font-style: normal; font-weight: inherit; text-decoration: underline; text-decoration-color: var(--lime);
+     text-decoration-thickness: .07em; text-underline-offset: .12em; text-decoration-skip-ink: auto; }
+a { color: var(--fg); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--fuoco); outline-offset: 2px; }
+::selection { background: var(--lime); color: var(--inchiostro); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: lining-nums tabular-nums; }
+.icon { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--margine)); margin-inline: auto; padding-inline: var(--margine); }
+.griglia { display: grid; grid-template-columns: repeat(var(--col), minmax(0, 1fr)); column-gap: var(--gutter); }
+/* senza indicazioni, un figlio della griglia prende tutta la riga (specificita zero: ogni pagina la sovrascrive) */
+:where(.griglia) > * { grid-column: 1 / -1; min-width: 0; }
+.sezione { padding-block: var(--sezione); }
+/* "riduci movimento": scroll senza scivolata e niente transizione tra pagine. Le animazioni restano,
+   in versione dolce (js/motion.js le fa girare in modo "light"): il cliente le vuole anche così (2026-12-07) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  @view-transition { navigation: none; }
+}
+
+/* numeri in colonna: prezzi, orari, cifre, folii */
+.prezzo, .val, [data-conta], .cm, .numero-grande, .n { font-variant-numeric: lining-nums tabular-nums; }
+
+/* =========================================================
+   Classi di testo (due voci: Bodoni parla, Archivo informa)
+   ========================================================= */
+/* testata della copertina: solo computer, misura adattata dal JS */
+.testata { font: 500 var(--t-testata)/.84 var(--f-serif); letter-spacing: -.03em; white-space: nowrap; color: var(--fg); }
+@media (max-width: 1023px) { .testata { display: none; } }
+.strillo { font: 550 var(--t-strillo)/1.02 var(--f-serif); letter-spacing: -.015em; color: var(--fg); text-wrap: balance; }
+.display { font: 550 var(--t-display)/.98 var(--f-serif); letter-spacing: -.02em; color: var(--fg); text-wrap: balance; }
+.titolo  { font: 550 var(--t-h2)/1.02 var(--f-serif); letter-spacing: -.018em; color: var(--fg); text-wrap: balance; }
+.h3      { font: 600 var(--t-h3)/1.25 var(--f-sans); letter-spacing: 0; color: var(--fg); text-wrap: balance; }
+/* Bodoni: mai sotto i 18px, almeno 450 sotto i 28px, corsivo solo alle misure da titolo */
+.occhiello { margin-bottom: 12px; font: 600 1.125rem/1.35 var(--f-sans); color: var(--fg-2); }
+@media (max-width: 599px) {
+  .strillo, .display, .titolo { font-weight: 600; letter-spacing: -.01em; line-height: 1.08; }
+  .testata, .marchio span { font-weight: 600; }
+}
+.lede { max-width: 36rem; font: 400 var(--t-lede)/1.55 var(--f-sans); color: var(--fg-2); }
+.prosa { max-width: var(--misura); font: 400 var(--t-body)/1.6 var(--f-sans); color: var(--fg-2); }
+.prosa p + p { margin-top: 16px; }
+.nota { font: 400 var(--t-small)/1.5 var(--f-sans); color: var(--fg-3); }
+/* niente corsivo di Archivo caricato: l'enfasi nel testo Archivo e un tondo 600 */
+.prosa em, .lede-sans em, .lede em { font-style: normal; font-weight: 600; text-decoration: none; }
+/* folio: numero di rubrica, Archivo stretto */
+.n { font: 600 var(--t-meta)/1.2 var(--f-sans); font-stretch: var(--stretto); color: var(--fg); }
+
+/* ordine fisso: testatina, occhiello (12px), titolo, sommario (20px), contenuto (48px).
+   Specificita zero: le pagine possono cambiarlo. */
+:where(.strillo, .display, .titolo) + .lede { margin-top: 20px; }
+:where(.wrap > .lede) + * { margin-top: var(--s7); }
+
+/* =========================================================
+   Bottoni e link (4.6)
+   ========================================================= */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:52px; padding:0 24px;
+  border:0; border-radius:var(--r-controllo); background:var(--btn-bg); color:var(--btn-fg);
+  font:600 1rem/1 var(--f-sans); letter-spacing:.005em; text-decoration:none; cursor:pointer;
+  transition: background-color var(--d-micro) var(--ease), transform 120ms var(--ease); }
+.btn { max-width: 100%; text-align: center; }
+.btn .icon { width:18px; height:18px; color:var(--btn-icona); }
+.btn .num { font-stretch: var(--stretto); }
+.btn:hover { background:var(--btn-bg-su); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline:3px solid var(--fuoco); outline-offset:3px; }
+.btn--filo { background:transparent; color:var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.btn--filo .icon { color: currentColor; }
+.btn--filo:hover { background:var(--fg); color:var(--bg); }
+.btn--sm { min-height:40px; padding:0 16px; font-size:.9375rem; }
+@media (pointer: coarse) { .btn--sm { min-height:44px; } }
+/* schermi strettissimi (320): i bottoni restano su una riga */
+@media (max-width: 359px) { .btn { padding-inline: 12px; gap: 8px; } }
+.azioni { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; margin-top:var(--s6); }
+@media (max-width: 719px) { .azioni .btn { width:100%; min-height:56px; } }
+
+.link { display:inline-flex; align-items:center; gap:8px; min-height:44px; font:600 1rem var(--f-sans); color:var(--fg);
+  text-decoration:underline; text-decoration-color:var(--puntini); text-decoration-thickness:1px; text-underline-offset:6px; }
+.link:hover { text-decoration-color:var(--fg); text-decoration-thickness:2px; }
+.link .icon { transition: transform var(--d-micro) var(--ease); }
+.link:hover .icon { transform: translateX(3px); }
+.prosa a { color:var(--fg); text-decoration:underline 1px currentColor; text-underline-offset:3px; }
+
+/* =========================================================
+   Testatine (4.7): filetto d'inchiostro + segno di stampa lime
+   ========================================================= */
+.testatina { position:relative; display:flex; align-items:center; min-height:40px; border-top:1px solid var(--regola);
+  margin-bottom: clamp(32px, 4vw, 56px); font:500 var(--t-meta)/1.2 var(--f-sans); color:var(--fg-3); }
+.testatina::before { content:""; position:absolute; left:0; top:-2px; width:24px; height:3px; background:var(--segno); } /* segno di stampa */
+.testatina .n { font-weight:600; font-stretch:var(--stretto); font-variant-numeric:tabular-nums; color:var(--fg); }
+.testatina .n::before { counter-increment: rubrica; content: counter(rubrica, decimal-leading-zero); }
+.testatina .nome { margin-left:12px; font-size:var(--t-small); color:var(--fg-2); }
+.testatina .via { margin-left:auto; } .testatina .via::before { content:"La Vespa \00B7  "; }
+@media (max-width: 719px) { .testatina .via { display:none; } }
+
+/* =========================================================
+   Tavole, didascalie e posti delle foto (4.8)
+   Raggio 0, nessun filtro, nessuno zoom, niente testo sulle foto.
+   ========================================================= */
+.scatto { display:block; width:100%; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:zoom-in; }
+.scatto-foto, .tavola-foto { position:relative; display:block; overflow:hidden; background:var(--bg-2); aspect-ratio:var(--ar, 4 / 5); }
+.scatto-foto img, .tavola-foto img, .tavola-foto video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:var(--pos, 50% 50%); }
+/* foto vive: la clip (data/foto.js → clip) sopra la foto, in dissolvenza quando parte (js/main.js) */
+:has(> .foto-viva) { position:relative; }
+.foto-viva { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:var(--pos, 50% 50%);
+  border-radius:inherit; pointer-events:none; opacity:0; transition:opacity 900ms ease; }
+.foto-viva.va { opacity:1; }
+.cap { display:block; margin-top:10px; max-width:52ch; font:400 var(--t-meta)/1.5 var(--f-sans); color:var(--fg-3); }
+.cap::before { counter-increment: tavola; content:"Tav. " counter(tavola, decimal-leading-zero) " \2014  "; font-weight:600; font-stretch:var(--stretto); color:var(--fg); }
+.scatto:hover .cap { text-decoration:underline; text-underline-offset:3px; }
+.scatto:focus-visible { outline:3px solid var(--fuoco); outline-offset:3px; }
+.cap-semplice { font:400 var(--t-meta)/1.5 var(--f-sans); color:var(--fg-3); margin-top:10px; } /* didascalie senza Tav. (logo, 3D) */
+.cap-ia { font:400 var(--t-meta)/1.5 var(--f-sans); color:var(--fg-3); }
+.cap-ia[hidden] { display: none; }
+/* didascalia su due righe al massimo (gallerie, trittico) */
+.cap--due { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; }
+
+/* crocini di taglio attorno al logo vero */
+.crocini { position: relative; display: inline-block; padding: 0; }
+.crocini img { display: block; }
+.crocini::before, .crocini::after, .crocini > span::before, .crocini > span::after {
+  content: ""; position: absolute; width: 10px; height: 10px; border: 0 solid var(--fg-3); pointer-events: none; }
+.crocini > span { position: absolute; inset: 0; pointer-events: none; }
+.crocini::before { left: -8px; top: -8px; border-top-width: 1px; border-left-width: 1px; }               /* in alto a sinistra */
+.crocini::after { right: -8px; bottom: -8px; border-bottom-width: 1px; border-right-width: 1px; }        /* in basso a destra */
+.crocini > span::before { right: -8px; top: -8px; border-top-width: 1px; border-right-width: 1px; }      /* in alto a destra */
+.crocini > span::after { left: -8px; bottom: -8px; border-bottom-width: 1px; border-left-width: 1px; }   /* in basso a sinistra */
+
+/* =========================================================
+   Glifi V / P del listino (al posto dei pallini colorati)
+   ========================================================= */
+.glifo { display:inline-grid; place-items:center; width:22px; height:22px; flex:none; align-self:center;
+  font:700 var(--t-meta)/1 var(--f-sans); color:var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
+.glifo--piccante { background:var(--fg); color:var(--bg); }
+
+/* =========================================================
+   Tabelle orari e consegna (4.13)
+   ========================================================= */
+.tabella { display: grid; }
+.tabella .riga { display:flex; align-items:baseline; gap:8px; min-height:40px; padding:8px 0; font:400 var(--t-ui)/1.4 var(--f-sans); color:var(--fg-2); }
+.tabella .puntini { flex:1 1 16px; height:1em; background: radial-gradient(circle at 1px 1px, var(--puntini) 1px, transparent 1.2px) 0 calc(100% - 4px) / 6px 3px repeat-x; transform:none; opacity:1; border:0; }
+.tabella .val { font-stretch:var(--stretto); font-weight:500; font-variant-numeric:lining-nums tabular-nums; color:var(--fg); text-align:right; white-space:nowrap; }
+.tabella .oggi { color:var(--fg); font-weight:600; }
+.tabella .oggi > span:first-child::before { content:""; display:inline-block; width:6px; height:6px; margin-right:8px; vertical-align:.15em; background:var(--punto); box-shadow:0 0 0 1px var(--fg); }
+.tabella .chiuso { color:var(--fg-3); font-weight:400; }
+@media (pointer: coarse) { .tabella .riga { min-height:44px; } }
+
+/* =========================================================
+   Stato di apertura (4.14): quadratino + testo, niente pulsazioni
+   ========================================================= */
+.stato { display: inline-flex; align-items: center; gap: 8px; font: 500 var(--t-small)/1.4 var(--f-sans); color: var(--fg-2); }
+.stato i { flex: none; width: 8px; height: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--fg-3); }
+.stato.aperto i { background: var(--punto); box-shadow: 0 0 0 1px var(--fg); }
+.stato:empty { display: none; }
+
+/* =========================================================
+   Fascetta (4.15): l'unica fascia lime. Il numero a misura di colonna (.numero-grande)
+   solo nell'apertura di Contatti; altrove la fascetta di chiusura, senza numero
+   ========================================================= */
+.fascetta { padding-block: clamp(48px, 7vw, 104px); }
+.fascetta-testa { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px 24px; border-top:1px solid var(--fg); padding-top:12px; }
+.fascetta-testa .occhiello { margin-bottom: 0; }
+.fascetta .titolo { margin-top:var(--s6); }
+.numero-grande { display:block; container-type:inline-size; margin-top:var(--s6); border-block:1px solid var(--fg); padding-block:.08em .02em; color:var(--fg); text-decoration:none; }
+.numero-grande span { display:block; white-space:nowrap; font:550 calc(100cqi / 5.6)/.95 var(--f-serif); letter-spacing:-.02em; font-variant-numeric:lining-nums tabular-nums; }
+@supports not (font-size: 1cqi) { .numero-grande span { font-size: clamp(3rem, 1rem + 9vw, 9rem); } }
+.numero-grande:hover span { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.1em; }
+.numero-grande:focus-visible { outline:3px solid var(--fuoco); outline-offset:4px; }
+.fascetta-piede { display:grid; grid-template-columns:1fr auto; gap:var(--s5); align-items:end; margin-top:var(--s6); }
+.fascetta-piede p { max-width:44ch; font-size:var(--t-body); color:var(--fg); }
+.fascetta-piede p + p { margin-top: 12px; }
+@media (max-width: 719px) { .fascetta-piede { grid-template-columns:1fr; } .fascetta-piede .btn { width: 100%; min-height: 56px; } }
+
+/* fascetta di chiusura (Home, Menu, Storia): niente numero stampato. Titolo a sinistra,
+   orari e un solo pulsante a destra. Il numero grande resta solo in Contatti. */
+.fascetta--chiusura { padding-block: clamp(40px, 5vw, 80px); }
+.fascetta-corpo { display: grid; gap: var(--s5) var(--gutter); margin-top: var(--s5); align-items: end; }
+.fascetta--chiusura .titolo { margin-top: 0; }
+.fascetta-chiama { display: grid; justify-items: start; gap: var(--s4); }
+.fascetta-chiama p { max-width: 46ch; font: 400 var(--t-body)/1.55 var(--f-sans); color: var(--fg); }
+@media (min-width: 1024px) { .fascetta-corpo { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+@media (max-width: 719px) { .fascetta-chiama .btn { width: 100%; min-height: 56px; } }
+
+/* info-tre / info-due: dopo la fascetta, colonne separate da filetti verticali */
+.info-tre, .info-due { padding-block: 64px; }
+.info-tre > .wrap, .info-due > .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.info-tre > .wrap > *, .info-due > .wrap > * { min-width: 0; grid-column: auto; }
+.info-tre > .wrap > * + *, .info-due > .wrap > * + * { border-top: 1px solid var(--hair); padding-top: 24px; }
+.info-tre .h3, .info-due .h3 { margin-bottom: 16px; font-size: 1.5rem; }
+.info-tre .link, .info-due .link { margin-top: 8px; }
+@media (min-width: 720px) {
+  .info-due > .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+  .info-due > .wrap > * + * { border-top: 0; padding-top: 0; border-left: 1px solid var(--hair); padding-left: 32px; }
+  .info-due > .wrap > :first-child { padding-right: 32px; }
+}
+@media (min-width: 1024px) {
+  .info-tre > .wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .info-tre > .wrap > * { padding-right: 32px; }
+  .info-tre > .wrap > * + * { border-top: 0; padding-top: 0; border-left: 1px solid var(--hair); padding-left: 32px; }
+  .info-tre > .wrap > :last-child { padding-right: 0; }
+}
+
+/* =========================================================
+   Movimento (5): stati iniziali SOLO sotto html.motion,
+   che motion.js (GSAP) aggiunge solo se il movimento non e ridotto.
+   Senza JS tutto e visibile. Solo opacity, transform e clip-path.
+   ========================================================= */
+/* entrata al caricamento: GSAP porta opacity da 0 a 1 (animazioni.css la rimette a 1 sotto html.motion) */
+.motion [data-entra] { opacity: 0; }
+
+/* comparsa allo scroll: .visto messo da motion.js (ScrollTrigger) */
+.motion [data-rivela] > * { opacity: 0; transform: translateY(12px);
+  transition: opacity var(--d-testo) var(--ease-uscita), transform var(--d-testo) var(--ease-uscita);
+  transition-delay: calc(var(--i, 0) * 50ms); }
+.motion [data-rivela].visto > * { opacity: 1; transform: none; }
+
+/* tavole che si svelano dall'alto, la foto si assesta */
+.motion [data-svela] .scatto-foto, .motion [data-svela] .tavola-foto { clip-path: inset(0 0 100% 0);
+  transition: clip-path var(--d-foto) var(--ease-pagina); transition-delay: calc(var(--i, 0) * 80ms); }
+.motion [data-svela] .scatto-foto img, .motion [data-svela] .tavola-foto img { transform: scale(1.06);
+  transition: transform var(--d-assesta) var(--ease-uscita); transition-delay: calc(var(--i, 0) * 80ms); }
+.motion [data-svela].visto .scatto-foto, .motion [data-svela].visto .tavola-foto { clip-path: inset(0); }
+.motion [data-svela].visto .scatto-foto img, .motion [data-svela].visto .tavola-foto img { transform: none; }
+
+/* testatina: il filetto si disegna, poi compare il segno lime */
+.motion .testatina { border-top-color: transparent; }
+.motion .testatina::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--regola);
+  transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease-uscita); }
+.motion .testatina::before { opacity: 0; transition: opacity 200ms var(--ease) 600ms; }
+.motion .testatina.visto::after { transform: none; }
+.motion .testatina.visto::before { opacity: 1; }
+
+/* testata della copertina: i due filetti (::before / ::after, disegnati in home.css) si tracciano */
+.motion .testata::before, .motion .testata::after { transform: scaleX(0); transform-origin: left;
+  transition: transform 700ms var(--ease-uscita) 100ms; }
+.motion .testata.visto::before, .motion .testata.visto::after { transform: none; }
+
+/* transizioni tra le pagine (solo le due keyframes permesse) */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition-old(root) { animation: 180ms var(--ease) both vt-esce; }
+::view-transition-new(root) { animation: 320ms var(--ease-uscita) both vt-entra; }
+@keyframes vt-esce { to { opacity: 0; } }
+@keyframes vt-entra { from { opacity: 0; transform: translateY(8px); } }
+
+/* stampa: tutto visibile, niente stati a meta */
+@media print {
+  .motion * { opacity: 1 !important; clip-path: none !important; transform: none !important; }
+  .motion .testatina { border-top-color: var(--regola); }
+  .motion .testatina::before { opacity: 1 !important; }
+  .motion .testatina::after, .motion .testata::before, .motion .testata::after { transform: none !important; }
+}
+
+/* parole che non vanno a capo fra loro (anche quando js/motion.js divide il titolo in lettere) */
+.unito { white-space: nowrap; }

@@ -1,0 +1,144 @@
+/* =========================================================
+   La Vespa - storia.css (pagina "La nostra storia")
+   Apertura con la tavola dell'insegna, racconto con capolettera,
+   citazione e tappe a margine, il locale con il logo tra i crocini,
+   la dispensa (elenco dei fatti + quattro tavole).
+   Fascetta e info-tre sono gia in base.css.
+   ========================================================= */
+
+/* =========================================================
+   Apertura: testatina, occhiello, H1, sommario, tavola dell'insegna.
+   La tavola e l'LCP: niente clip-path, niente opacity, niente data-svela.
+   ========================================================= */
+.storia-testa { padding-top: var(--s5); }
+.storia-testa .display { max-width: 15ch; }
+.tavola--apertura { margin-inline: calc(-1 * var(--margine)); }       /* telefono: a filo dei bordi */
+.tavola--apertura .tavola-foto { --ar: 4 / 5; --pos: 50% 42%; }
+.tavola--apertura .cap { padding-inline: var(--margine); }
+@media (min-width: 720px) {
+  .tavola--apertura { margin-inline: 0; }
+  .tavola--apertura .tavola-foto { --ar: 3 / 2; }
+  .tavola--apertura .cap { padding-inline: 0; }
+}
+/* computer: 16:9 tiene tutta l'insegna e il numero di telefono */
+@media (min-width: 1024px) {
+  .tavola--apertura .tavola-foto { --ar: 16 / 9; }
+}
+
+/* =========================================================
+   Racconto: prosa con capolettera, citazione, tappe a margine
+   ========================================================= */
+.storia-corpo { padding-top: clamp(48px, 6vw, 96px); }
+.storia-corpo .griglia { row-gap: var(--s7); align-items: start; }
+
+/* capolettera in Bodoni */
+.prosa--capolettera > p:first-of-type::first-letter { float:left; font:600 4.6em/.8 var(--f-serif); margin:.06em .1em 0 0; color:var(--fg); }
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+  .prosa--capolettera > p:first-of-type::first-letter { float:none; font-size:inherit; -webkit-initial-letter:3; initial-letter:3; margin-right:.12em; }
+}
+
+/* citazione: la frase del titolare, con un filetto lime decorativo sopra */
+.citazione { margin: 48px 0; }
+.citazione::before { content: ""; display: block; width: 48px; height: 3px; margin-bottom: 16px; background: var(--lime); }
+.citazione p { font: 500 var(--t-pull)/1.2 var(--f-serif); color: var(--fg); text-wrap: balance; }
+
+/* tappe: filetto sopra, Bodoni per l'anno, Archivo per il testo */
+.marginalia { display: grid; }
+.punto { padding: 16px 0; border-top: 1px solid var(--hair); }
+.punto .h3 { font-variant-numeric: lining-nums tabular-nums; }
+.punto p { margin-top: 6px; max-width: 30ch; font: 400 var(--t-ui)/1.5 var(--f-sans); color: var(--fg-2); }
+
+/* tablet: le tre tappe in riga sotto la prosa */
+@media (min-width: 720px) {
+  .marginalia { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gutter); }
+}
+/* computer: prosa nelle colonne 3-8, tappe nelle colonne 10-12 */
+@media (min-width: 1024px) {
+  .storia-corpo .prosa { grid-column: 3 / 9; }
+  .storia-corpo .marginalia { grid-column: 10 / 13; grid-template-columns: minmax(0, 1fr); }
+  .punto:last-child { border-bottom: 1px solid var(--hair); }
+}
+
+/* =========================================================
+   Il locale: il banco (cols 1-7, mai oltre 560px) e il logo (cols 9-12)
+   ========================================================= */
+.storia-locale-griglia { row-gap: var(--s7); align-items: center; }
+/* due sezioni su carta di fila: basta il filetto della testatina, non due margini pieni (come in home.css) */
+.racconto + .storia-locale { padding-top: 0; }
+/* banco-cucina.jpg e 740 px: mai piu largo di 560 px CSS, ritaglio nativo 20:17 */
+.storia-locale .locale-foto { max-width: 560px; --ar: 20 / 17; }
+
+/* solo il logo del locale: il footer (.marchio-figura--piccola) e anche in questa pagina e non va toccato */
+.storia-locale .marchio-figura { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.storia-locale .marchio-figura .crocini { max-width: calc(100% - 16px); margin: 8px; }   /* 8px di spazio per i crocini */
+.storia-locale .marchio-figura .crocini img { width: 220px; max-width: 100%; height: auto; }
+.storia-locale .marchio-figura .cap-semplice { max-width: 28ch; margin-top: 18px; }
+
+@media (min-width: 720px) {
+  .storia-locale .locale-foto { grid-column: 1 / 6; }
+  .storia-locale .marchio-figura { grid-column: 6 / 9; }
+}
+@media (min-width: 1024px) {
+  .storia-locale .locale-foto { grid-column: 1 / 8; }
+  .storia-locale .marchio-figura { grid-column: 9 / 13; }
+}
+
+/* =========================================================
+   La dispensa: glossario dei fatti a due colonne + quattro tavole
+   ========================================================= */
+.dispensa-griglia { row-gap: var(--s7); align-items: start; }
+.elenco-fatti { list-style: none; margin: var(--s6) 0 var(--s5); padding: 0; }
+.elenco-fatti li { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 4px 16px; align-items: baseline;
+  padding: 14px 0; border-top: 1px solid var(--hair); }
+.elenco-fatti li:last-child { border-bottom: 1px solid var(--hair); }
+.elenco-fatti b { font: 600 1.125rem/1.35 var(--f-sans); color: var(--fg); }   /* Bodoni tondo: il corsivo solo nei titoli */
+.elenco-fatti span { font: 400 var(--t-ui)/1.5 var(--f-sans); color: var(--fg-2); }
+/* telefoni stretti: il nome sopra, la spiegazione sotto */
+@media (max-width: 479px) {
+  .elenco-fatti li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1024px) {
+  .dispensa-testo { grid-column: 1 / 6; }
+  .dispensa .galleria--quattro { grid-column: 7 / 13; }
+}
+
+/* =========================================================
+   Movimento (js/storia.js + agganci di js/motion.js).
+   Stati legati allo scroll solo sotto html.motion: altrimenti tutto pieno e fermo.
+   ========================================================= */
+/* la cifra delle tappe non deve far ballare la riga mentre conta */
+.punto .h3[data-counter] { font-variant-numeric: lining-nums tabular-nums; }
+
+@media all {   /* anche con "riduci movimento" (js/motion.js: modo light) */
+  /* tappe: il filo lime sopra ogni tappa si disegna in ordine (--f da js/storia.js) */
+  html.motion .marginalia .punto { position: relative; }
+  html.motion .marginalia .punto::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px;
+    background: var(--lime); transform: scaleX(var(--f, 0)); transform-origin: left; pointer-events: none; }
+  /* citazione: il filetto lime si allunga entrando (--q da js/storia.js) */
+  html.motion .citazione::before { transform: scaleX(var(--q, 0)); transform-origin: left; }
+  /* il banco: lo zoom (data-zoom sulla cornice) passa all'immagine anche senza parallasse (telefono) */
+  .motion .locale-foto[data-zoom] .scatto-foto > img { scale: calc(var(--ps, 1) * var(--zoom, 1)); }
+}
+
+/* =========================================================
+   Colori forzati e stampa
+   ========================================================= */
+@media (forced-colors: active) {
+  .citazione::before { forced-color-adjust: none; background: CanvasText; }
+  html.motion .marginalia .punto::before { display: none; }
+}
+@media print {
+  .tavola--apertura { margin-inline: 0; }
+  .marginalia .punto::before { display: none !important; }
+  .citazione::before { transform: none !important; }
+  .locale-foto .scatto-foto > img { scale: none !important; }
+}
+
+/* il forno e il banco di sera */
+.storia-forno-griglia { display: grid; gap: var(--s6, 32px); margin-top: var(--s6, 32px); }
+.storia-forno-banco { margin: 0; }
+@media (min-width: 760px) {
+  .storia-forno-griglia { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: end; }
+  .storia-forno-griglia > :first-child { grid-column: 1; }
+  .storia-forno-griglia > :last-child { grid-column: 2; }
+}
