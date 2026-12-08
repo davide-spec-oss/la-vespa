@@ -115,8 +115,6 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
           </svg>
           <div class="mappa-testo">
             <p class="mappa-indirizzo">{INFO.indirizzo}<span>{INFO.citta}</span></p>
-            <p class="mappa-nota">La mappa è di Google: si carica solo se la apri. Aprendola, Google riceve il tuo indirizzo IP e può usare cookie propri
-              (<a href={url("privacy.html#cookie")}>informativa</a>). Puoi ritirare il consenso quando vuoi: con "Nascondi la mappa", qui sotto, o dalla pagina Privacy.</p>
             <div class="mappa-azioni">
               <button class="btn btn-crema" type="button" data-mappa-carica>Mostra la mappa</button>
               <a class="btn btn-vuoto" href={percorso}>Come arrivare</a>
@@ -236,8 +234,6 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
   .mappa-testo { position: relative; display: grid; gap: 20px; max-width: 34rem; }
   .mappa-indirizzo { margin: 0; font: italic 500 clamp(2rem, 8vw, 3.6rem)/1 var(--serif); letter-spacing: -.01em; }
   .mappa-indirizzo span { display: block; margin-top: 10px; font: 400 1rem/1.4 var(--sans); color: var(--crema-2); letter-spacing: 0; }
-  .mappa-nota { margin: 0; max-width: 46ch; font-size: .9375rem; line-height: 1.55; color: var(--crema-2); }
-  .mappa-nota a { color: var(--crema); text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 4px; }
   .mappa-azioni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
   .btn-crema { background: var(--crema); color: var(--nero); }
   .btn-crema:hover { background: #fff; }
@@ -300,8 +296,8 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
     gsap.from(".mappa-testo > *", { y: ampio(24), autoAlpha: 0, duration: dur(1), ease: "expo.out", stagger: 0.08,
       scrollTrigger: { trigger: ".mappa-cornice", start: "top 70%", once: true } });
 
-    /* La mappa: nessuna richiesta a Google prima del clic. Il clic vale come consenso (il testo accanto spiega cosa
-       riceve Google) e si ricorda per 6 mesi; "Nascondi la mappa" lo ritira e la mappa sparisce. */
+    /* La mappa: nessuna richiesta a Google prima del clic. Il clic vale come consenso (cosa riceve Google lo spiegano
+       il banner dei cookie e la pagina Privacy) e si ricorda per 6 mesi; "Nascondi la mappa" lo ritira e la mappa sparisce. */
     const ac = new AbortController();
     const mappa = document.querySelector<HTMLIFrameElement>("#mappa");
     const segnaposto = document.querySelector<HTMLElement>(".mappa-segnaposto");
