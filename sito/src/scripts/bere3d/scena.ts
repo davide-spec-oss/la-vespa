@@ -1,0 +1,444 @@
+/* =========================================================
+   "Da bere" in 3D vero: lo stesso modulo del sito di prima (js/bere3d.js), con three da npm.
+   Si carica solo quando la sezione si avvicina (import dinamico dalla pagina Menu).
+
+   Modelli costruiti qui, alle misure vere (1 unità = 10 cm):
+   - lattina da 33 cl: corpo stampato metallizzato, collo e fondo in alluminio, coperchio con linguetta;
+   - bottiglia da 1 litro (PET): plastica trasparente, bibita dentro, etichetta a fascia, tappo;
+   - bottiglia di birra da 50 cl: vetro colorato, birra dentro, etichetta, collarino, tappo a corona.
+   Le etichette sono disegnate su tela (niente loghi). Se una voce ha foto3d (l'etichetta vera
+   fotografata e stesa, già passata da url()), si usa quella.
+
+   La scena: le voci galleggiano su un arco, inclinate; quella davanti è dritta, più grande,
+   oscilla piano e ha sotto un anello di luce del suo colore. Si trascina col dito (orizzontale;
+   lo scroll verticale della pagina resta libero), oppure frecce e pulsanti Bibite / Birre.
+   Un tocco sulla voce davanti la avvicina e la fa girare (si legge anche il retro); un altro la rimette.
+   Si disegna solo quando la scena è a schermo. Con "riduci movimento" il galleggiamento resta, più piccolo.
+   avvia(box, voci, opz) → i comandi (con ferma() che libera tutto) oppure null se il WebGL non parte.
+   ========================================================= */
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+export interface Voce3D {
+  nome: string; formato?: string; forma?: string; sotto?: string; marca?: string;
+  corpo?: string; vetro?: string; etichetta?: string; scritta?: string; tappo?: string; liquido?: string; tinta?: string;
+  gradi?: number | null; colore?: string; gusto?: string; con?: string; foto3d?: string;
+}
+export interface Comandi { vai: (k: number) => void; vaiA: (i: number) => void; vicino: (si: boolean) => void; ferma: () => void }
+interface Opzioni { cambia?: (i: number, voce: Voce3D, tinta: string) => void; ridotto?: boolean }
+type Ctx = CanvasRenderingContext2D;
+
+const SERIF = "Fraunces, Georgia, serif";
+const SANS = "Archivo, Arial, sans-serif";
+const caso = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const lum = (h: string) => { const c = new THREE.Color(h); return (c.r * 0.3 + c.g * 0.59 + c.b * 0.11) * 255; };
+// il colore della luce: la tinta della voce, oppure il primo colore né troppo scuro né troppo chiaro
+export const tintaDi = (d: Voce3D) => d.tinta || [d.corpo, d.etichetta, d.scritta, d.tappo].find((c) => c && lum(c) > 45 && lum(c) < 225) || "#C99A3A";
+
+/* ---------- Etichette su tela ---------- */
+function tela(w: number, h: number): [HTMLCanvasElement, Ctx] { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")!]; }
+const righe = (v: string) => { const s = String(v); if (s.length <= 9 || s.indexOf(" ") < 0) return [s]; const i = s.lastIndexOf(" "); return [s.slice(0, i), s.slice(i + 1)]; };
+const misura = (f?: string) => { const m = String(f || "").match(/(\d+(?:[.,]\d+)?\s*(?:cl|litri|litro|l))\b/i); return m ? m[1] : ""; };
+const gradi = (g?: number | null) => (g === null || g === undefined || (g as unknown) === "" ? "" : String(g).replace(".", ",") + "% vol.");
+function adatta(ctx: Ctx, testo: string, stile: string, massimo: number, larghezza: number) {
+  ctx.font = stile.replace("$", massimo + "px");
+  const w = ctx.measureText(testo).width;
+  const s = w > larghezza ? Math.floor((massimo * larghezza) / w) : massimo;
+  ctx.font = stile.replace("$", s + "px");
+  return s;
+}
+// scrive centrato in cx, e anche in cx ± W: così ciò che esce da un bordo rientra dall'altro (giro continuo)
+function scrivi(ctx: Ctx, W: number, testo: string, cx: number, y: number) { [cx - W, cx, cx + W].forEach((x) => ctx.fillText(testo, x, y)); }
+const spazio = (x: Ctx, v: string) => { if ("letterSpacing" in x) (x as Ctx & { letterSpacing: string }).letterSpacing = v; };
+
+function etichettaLattina(d: Voce3D) {
+  const W = 1024, H = 448, [c, x] = tela(W, H);
+  const ink = d.scritta || "#fff";
+  x.fillStyle = d.corpo || "#C8202C"; x.fillRect(0, 0, W, H);
+  x.fillStyle = ink; x.globalAlpha = 0.6; x.fillRect(0, 22, W, 4); x.fillRect(0, H - 26, W, 4); x.globalAlpha = 1;
+  x.textAlign = "center"; x.textBaseline = "alphabetic";
+  const r = righe(d.nome), lungo = r.reduce((a, b) => (a.length > b.length ? a : b));
+  const s = Math.min(adatta(x, lungo, "italic 600 $ " + SERIF, 150, 430), 260 / r.length);
+  x.font = `italic 600 ${s}px ${SERIF}`;
+  const y0 = H * 0.5 - ((r.length - 1) * s) / 2 + s * 0.3;
+  r.forEach((t, i) => scrivi(x, W, t, W / 2, y0 + i * s * 0.98));
+  x.font = `600 30px ${SANS}`;
+  if (d.sotto) scrivi(x, W, d.sotto, W / 2, y0 + (r.length - 1) * s + 56);
+  x.font = `400 26px ${SANS}`; x.globalAlpha = 0.85;
+  scrivi(x, W, misura(d.formato), W / 2, H - 50);
+  // il retro: di nuovo il nome, piccolo e in verticale
+  [0, W].forEach((tx) => {
+    x.save(); x.translate(tx, H / 2); x.rotate(-Math.PI / 2); x.font = `italic 600 54px ${SERIF}`; x.globalAlpha = 0.9;
+    x.fillText(d.nome, 0, 18); x.restore();
+  });
+  return c;
+}
+
+function etichettaBirra(d: Voce3D) {
+  const W = 1024, H = 400, [c, x] = tela(W, H);
+  const ink = d.scritta || "#1C1A17";
+  x.fillStyle = d.etichetta || "#F1E4C3"; x.fillRect(0, 0, W, H);
+  // carta: una grana leggerissima
+  for (let i = 0; i < 1400; i++) { x.fillStyle = `rgba(0,0,0,${0.025 * caso(i)})`; x.fillRect(caso(i + 7) * W, caso(i + 13) * H, 2, 2); }
+  x.strokeStyle = ink; x.globalAlpha = 0.7; x.lineWidth = 3; x.strokeRect(W / 2 - 240, 20, 480, H - 40);
+  x.lineWidth = 1.2; x.strokeRect(W / 2 - 228, 32, 456, H - 64); x.globalAlpha = 1;
+  x.fillStyle = ink; x.textAlign = "center";
+  x.font = `600 30px ${SANS}`;
+  spazio(x, "8px");
+  x.fillText((d.marca || "Birra").toUpperCase(), W / 2 + 4, 92);
+  spazio(x, "0px");
+  const r = righe(d.nome), lungo = r.reduce((a, b) => (a.length > b.length ? a : b));
+  const s = Math.min(adatta(x, lungo, "italic 600 $ " + SERIF, 132, 400), 210 / r.length);
+  x.font = `italic 600 ${s}px ${SERIF}`;
+  const y0 = (r.length > 1 ? 172 : 222) - ((r.length - 1) * s) / 2 + s * 0.3;
+  r.forEach((t, i) => x.fillText(t, W / 2, y0 + i * s * 0.95));
+  x.fillRect(W / 2 - 34, 282, 68, 2);
+  x.font = `400 28px ${SANS}`;
+  x.fillText([misura(d.formato), gradi(d.gradi)].filter(Boolean).join(" · "), W / 2, 330);
+  // il retro (si vede quando la bottiglia gira): colore, gusto, abbinamento
+  const note = ([["Colore", d.colore], ["Gusto", d.gusto], ["Prova con", d.con]] as Array<[string, string | undefined]>).filter((n) => n[1]);
+  x.textAlign = "left";
+  [0, W].forEach((cx) => {
+    note.forEach((n, i) => {
+      x.font = `600 22px ${SANS}`; x.globalAlpha = 0.7; x.fillText(n[0], cx - 190, 110 + i * 82);
+      x.font = `400 25px ${SANS}`; x.globalAlpha = 1; x.fillText(String(n[1]).slice(0, 34), cx - 190, 142 + i * 82);
+    });
+  });
+  return c;
+}
+
+function collarino(d: Voce3D) {
+  const W = 512, H = 112, [c, x] = tela(W, H);
+  x.fillStyle = d.etichetta || "#F1E4C3"; x.fillRect(0, 0, W, H);
+  x.fillStyle = d.scritta || "#1C1A17"; x.fillRect(0, 10, W, 3); x.fillRect(0, H - 13, W, 3);
+  x.textAlign = "center"; x.font = `italic 600 46px ${SERIF}`;
+  scrivi(x, W, d.marca || d.nome, W / 2, 72);
+  return c;
+}
+
+function etichettaFascia(d: Voce3D) {
+  const W = 1024, H = 192, [c, x] = tela(W, H);
+  const ink = d.scritta || "#fff";
+  x.fillStyle = d.etichetta || "#C8202C"; x.fillRect(0, 0, W, H);
+  x.fillStyle = ink; x.textAlign = "center";
+  const s = adatta(x, d.nome, "italic 600 $ " + SERIF, 112, 440);
+  x.font = `italic 600 ${s}px ${SERIF}`;
+  scrivi(x, W, d.nome, W / 2, H / 2 + s * 0.33);
+  x.font = `600 26px ${SANS}`;
+  scrivi(x, W, misura(d.formato), 0, H / 2 + 9);
+  return c;
+}
+
+/* ---------- Modelli ---------- */
+type Punto = [number, number];
+const tornio = (punti: Punto[], mat: THREE.Material, seg = 72) => new THREE.Mesh(new THREE.LatheGeometry(punti.map((p) => new THREE.Vector2(p[0], p[1])), seg), mat);
+
+function lattina(trama: THREE.Texture) {
+  const g = new THREE.Group();
+  const R = 0.33, y0 = 0.1, alto = 0.94;
+  const allu = new THREE.MeshStandardMaterial({ color: 0xd6d9dd, metalness: 1, roughness: 0.24, side: THREE.DoubleSide });
+  const corpo = new THREE.Mesh(new THREE.CylinderGeometry(R, R, alto, 96, 1, true),
+    new THREE.MeshPhysicalMaterial({ map: trama, metalness: 0.62, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 }));
+  corpo.position.y = y0 + alto / 2;
+  g.add(corpo);
+  g.add(tornio([[0, 0.03], [0.18, 0.004], [0.25, 0], [0.3, 0.025], [0.325, 0.06], [R, y0]], allu));
+  g.add(tornio([[R, y0 + alto], [0.318, 1.075], [0.29, 1.118], [0.272, 1.138], [0.278, 1.15], [0.27, 1.156], [0.255, 1.15], [0.25, 1.135]], allu));
+  const coperchio = new THREE.Mesh(new THREE.CircleGeometry(0.252, 64), allu);
+  coperchio.rotation.x = -Math.PI / 2; coperchio.position.y = 1.134; g.add(coperchio);
+  const linguetta = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.012, 0.16), allu);
+  linguetta.position.set(0, 1.142, 0.06); g.add(linguetta);
+  g.userData.alto = 1.156;
+  return g;
+}
+
+function vetroMat(colore: string, chiaro: boolean) {
+  // vetro colorato: scuro e lucido (si vede la birra solo un poco); plastica: quasi invisibile
+  return new THREE.MeshPhysicalMaterial({
+    color: chiaro ? new THREE.Color(colore) : new THREE.Color(colore).multiplyScalar(0.55), metalness: 0, roughness: 0.03,
+    transparent: true, opacity: chiaro ? 0.2 : 0.84, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: chiaro ? 1.8 : 1.35,
+    depthWrite: false, side: THREE.FrontSide
+  });
+}
+function liquidoMat(colore: string, scuro: boolean) {
+  return new THREE.MeshPhysicalMaterial({ color: colore, roughness: 0.12, metalness: 0, transparent: true,
+    opacity: scuro ? 0.97 : 0.92, emissive: new THREE.Color(colore).multiplyScalar(scuro ? 0.02 : 0.1), clearcoat: 0.5, depthWrite: false });
+}
+// il liquido: lo stesso profilo, un po' più stretto, fino al livello
+function profiloLiquido(punti: Punto[], livello: number): Punto[] {
+  const dentro = punti.filter((p) => p[1] < livello).map((p): Punto => [p[0] * 0.92, Math.max(0.025, p[1])]);
+  const ultimo = dentro[dentro.length - 1];
+  return ([[0, 0.025]] as Punto[]).concat(dentro, [[ultimo[0], livello], [0, livello]]);
+}
+
+function birra(d: Voce3D, trame: { corpo: THREE.Texture; collo: THREE.Texture }) {
+  const g = new THREE.Group();
+  const P: Punto[] = [[0, 0], [0.3, 0], [0.345, 0.02], [0.355, 0.07], [0.355, 1.38], [0.35, 1.45], [0.322, 1.56], [0.255, 1.7], [0.185, 1.82],
+    [0.142, 1.92], [0.13, 2.05], [0.126, 2.3], [0.132, 2.34], [0.142, 2.36], [0.142, 2.42], [0.126, 2.44]];
+  const liq = tornio(profiloLiquido(P, 2.02), liquidoMat(d.liquido || "#E0A53A", lum(d.liquido || "#E0A53A") < 90));
+  liq.renderOrder = 1; g.add(liq);
+  const vetro = tornio(P, vetroMat(d.vetro || "#4A2A10", false));
+  vetro.renderOrder = 2; g.add(vetro);
+  const et = new THREE.Mesh(new THREE.CylinderGeometry(0.359, 0.359, 0.84, 96, 1, true),
+    new THREE.MeshStandardMaterial({ map: trame.corpo, roughness: 0.62, metalness: 0 }));
+  et.position.y = 0.44 + 0.42; g.add(et);
+  const collo = new THREE.Mesh(new THREE.CylinderGeometry(0.1305, 0.1325, 0.16, 64, 1, true),
+    new THREE.MeshStandardMaterial({ map: trame.collo, roughness: 0.55, metalness: 0 }));
+  collo.position.y = 2.12; g.add(collo);
+  const tappoMat = new THREE.MeshStandardMaterial({ color: d.tappo || "#C9A23A", metalness: 0.85, roughness: 0.3 });
+  const corona = new THREE.Mesh(new THREE.CylinderGeometry(0.142, 0.156, 0.07, 21, 1), tappoMat);
+  corona.position.y = 2.465; g.add(corona);
+  g.userData.alto = 2.5;
+  return g;
+}
+
+function bottiglia(d: Voce3D, trama: THREE.Texture) {
+  const g = new THREE.Group();
+  const P: Punto[] = [[0, 0.02], [0.2, 0], [0.33, 0.02], [0.39, 0.08], [0.4, 0.2], [0.4, 0.55], [0.372, 0.7], [0.352, 0.82], [0.372, 0.95], [0.4, 1.1],
+    [0.4, 1.75], [0.382, 1.95], [0.3, 2.2], [0.205, 2.42], [0.152, 2.55], [0.146, 2.62], [0.175, 2.64], [0.175, 2.665], [0.146, 2.675], [0.146, 2.74]];
+  const liq = tornio(profiloLiquido(P, 2.36), liquidoMat(d.liquido || "#2A160C", true));
+  liq.renderOrder = 1; g.add(liq);
+  const plastica = tornio(P, vetroMat(d.corpo || "#E6ECEE", true));
+  plastica.renderOrder = 2; g.add(plastica);
+  const et = new THREE.Mesh(new THREE.CylinderGeometry(0.404, 0.404, 0.46, 96, 1, true),
+    new THREE.MeshStandardMaterial({ map: trama, roughness: 0.4, metalness: 0.1 }));
+  et.position.y = 1.2 + 0.23; g.add(et);
+  const tappo = new THREE.Mesh(new THREE.CylinderGeometry(0.168, 0.168, 0.2, 48), new THREE.MeshStandardMaterial({ color: d.tappo || "#C8202C", roughness: 0.42 }));
+  tappo.position.y = 2.82; g.add(tappo);
+  g.userData.alto = 2.92;
+  return g;
+}
+
+function trama(c: HTMLCanvasElement, renderer: THREE.WebGLRenderer) {
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.offset.x = 0.5;                    // il centro della tela davanti alla camera
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+// l'etichetta vera fotografata (foto3d), se c'è: sostituisce quella disegnata appena è caricata
+function fotoSu(mesh: THREE.Object3D, src: string, renderer: THREE.WebGLRenderer) {
+  const mat = (mesh as THREE.Mesh).material as THREE.MeshStandardMaterial;
+  new THREE.TextureLoader().load(src, (t) => {
+    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.offset.x = 0.5;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    mat.map?.dispose();
+    mat.map = t; mat.needsUpdate = true;
+  });
+}
+
+function modello(d: Voce3D, renderer: THREE.WebGLRenderer) {
+  let g: THREE.Group;
+  if (d.forma === "lattina") {
+    g = lattina(trama(etichettaLattina(d), renderer));
+    if (d.foto3d) fotoSu(g.children[0], d.foto3d, renderer);
+  } else if (d.forma === "bottiglia") {
+    g = bottiglia(d, trama(etichettaFascia(d), renderer));
+    if (d.foto3d) fotoSu(g.children[2], d.foto3d, renderer);
+  } else {
+    g = birra(d, { corpo: trama(etichettaBirra(d), renderer), collo: trama(collarino(d), renderer) });
+    if (d.foto3d) fotoSu(g.children[2], d.foto3d, renderer);
+  }
+  // tutte alte uguali a schermo (le lattine un po' meno), con il perno a metà altezza
+  const meta = d.forma === "lattina" ? 1.72 : 2.5;
+  g.scale.setScalar(meta / g.userData.alto);
+  g.position.y = -meta / 2;
+  return g;
+}
+
+// anello di luce sotto la voce davanti: un alone morbido disegnato su tela
+function alone() {
+  const [c, x] = tela(256, 256);
+  const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+
+/* ---------- La scena ---------- */
+export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {}): Promise<Comandi | null> {
+  const tela3d = box.querySelector("canvas");
+  if (!tela3d || !voci.length) return null;
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: tela3d, antialias: true, alpha: true, powerPreference: "high-performance" });
+  } catch { return null; }
+  const tocco = matchMedia("(pointer: coarse)").matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tocco ? 1.75 : 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.setClearColor(0x000000, 0);
+
+  await Promise.all(["italic 600 100px Fraunces", "600 30px Archivo", "400 30px Archivo"].map((f) => document.fonts.load(f).catch(() => null)));
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const ambiente = new RoomEnvironment();
+  const envTex = pmrem.fromScene(ambiente, 0.04).texture;
+  ambiente.dispose();
+  scene.environment = envTex;
+  pmrem.dispose();
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
+
+  // luce principale bianca, due controluce del colore della voce davanti
+  const chiave = new THREE.DirectionalLight(0xffffff, 1.6); chiave.position.set(3, 5, 6); scene.add(chiave);
+  const contro1 = new THREE.PointLight(0xffffff, 40, 0, 2); contro1.position.set(-3.2, 1.5, -2.2); scene.add(contro1);
+  const contro2 = new THREE.PointLight(0xffffff, 40, 0, 2); contro2.position.set(3.2, -0.5, -2.2); scene.add(contro2);
+
+  const disco = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: alone(), transparent: true, opacity: 0.6, depthWrite: false }));
+  disco.rotation.x = -Math.PI / 2; scene.add(disco);
+  const anello = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.66, 96), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+  anello.rotation.x = -Math.PI / 2; scene.add(anello);
+
+  const pezzi = voci.map((d, i) => {
+    const perno = new THREE.Group();
+    perno.add(modello(d, renderer));
+    scene.add(perno);
+    return { d, perno, fase: i * 1.7, piega: (caso(i + 5) - 0.5) * 0.9, piegaX: (caso(i + 9) - 0.5) * 0.5, giro: 0 };
+  });
+  const n = pezzi.length;
+  const tinta = new THREE.Color(tintaDi(voci[0])), tintaMeta = tinta.clone();
+  const bianco = new THREE.Color(0xffffff);
+
+  /* stato */
+  let pos = 0, meta = 0, attiva = -1, vicino = false, zoom = 0;
+  let largo = 1, alto = 1, stretto = true;
+  // "riduci movimento": tutto resta, ma il galleggiamento è più piccolo
+  const ondeggia = opz.ridotto ? 0.55 : 1;
+  const indice = (p: number) => ((Math.round(p) % n) + n) % n;
+
+  function misuraBox() {
+    // clientWidth/Height: le misure vere, senza le trasformazioni (entrata, scala) del contenitore
+    largo = Math.max(1, box.clientWidth); alto = Math.max(1, box.clientHeight);
+    stretto = largo / alto < 1.1;
+    renderer.setSize(largo, alto, false);
+    camera.aspect = largo / alto;
+    camera.updateProjectionMatrix();
+    sveglia();
+  }
+
+  function aggiorna(t: number, dt: number) {
+    pos += (meta - pos) * (1 - Math.exp(-dt * 7.5));
+    if (Math.abs(meta - pos) < 0.0005) pos = meta;
+    zoom += ((vicino ? 1 : 0) - zoom) * (1 - Math.exp(-dt * 5));
+    const passo = stretto ? 1.32 : 1.5;
+    pezzi.forEach((p, i) => {
+      let k = i - pos;
+      k = ((k % n) + n * 1.5) % n - n / 2;           // distanza sull'anello: da -n/2 a n/2
+      const a = Math.abs(k), dentro = Math.min(1, a);
+      const x = Math.sign(k) * (a < 1 ? a : 1 + (a - 1) * 0.8) * passo;
+      const z = -Math.pow(a, 1.2) * 1.05 - (a > 0.5 ? zoom * 3.5 : 0);
+      const y = Math.sin(t * 1.1 + p.fase) * 0.07 * ondeggia + dentro * 0.12 - a * 0.04;
+      p.perno.position.set(x, y, z);
+      // inclinate come cadute sull'arco; davanti dritta
+      p.perno.rotation.z = p.piega * dentro + Math.sin(t * 0.7 + p.fase) * 0.03 * ondeggia;
+      p.perno.rotation.x = p.piegaX * dentro;
+      // davanti oscilla piano (o gira, se avvicinata); le altre girano verso il centro
+      if (a < 0.5 && zoom > 0.05) p.giro += dt * 0.75 * ondeggia;
+      else { const giusto = Math.round(p.giro / (Math.PI * 2)) * Math.PI * 2; p.giro += (giusto - p.giro) * (1 - Math.exp(-dt * 3)); }
+      p.perno.rotation.y = p.giro + Math.sin(t * 0.55 + p.fase) * 0.4 * ondeggia * (1 - zoom) + k * 0.55;
+      const s = (1 - Math.min(a, 3) * 0.11) * (1 + (1 - dentro) * 0.12) * (a > 3.2 ? Math.max(0, 1 - (a - 3.2) * 2) : 1);
+      p.perno.scale.setScalar(Math.max(0.001, s * (a > 0.5 ? 1 - zoom * 0.35 : 1)));
+      p.perno.visible = s > 0.01;
+    });
+    // camera: un po' dall'alto; avvicinata, scende verso l'etichetta
+    const D = (stretto ? 10.6 : 9.4) * (1 - zoom * (stretto ? 0.3 : 0.4));
+    camera.position.set(0, 0.55 - zoom * 0.35, D);
+    camera.lookAt(0, -0.12 + zoom * 0.05, 0);
+    // luce e anello del colore della voce davanti
+    tinta.lerp(tintaMeta, 1 - Math.exp(-dt * 4));
+    contro1.color.copy(tinta); contro2.color.copy(tinta);
+    disco.material.color.copy(tinta); anello.material.color.copy(tinta).lerp(bianco, 0.35);
+    const sotto = -1.42 - (stretto ? 0 : 0.02);
+    disco.position.set(0, sotto - 0.02, 0); anello.position.set(0, sotto, 0);
+    const respiro = 1 + Math.sin(t * 1.6) * 0.03 * ondeggia;
+    anello.scale.setScalar(respiro * (1 - zoom * 0.2)); disco.scale.setScalar(respiro);
+    anello.material.opacity = 0.85 * (1 - zoom * 0.7); disco.material.opacity = 0.6 * (1 - zoom * 0.5);
+
+    const i = indice(pos);
+    if (i !== attiva) {
+      attiva = i;
+      tintaMeta.set(tintaDi(voci[i]));
+      opz.cambia?.(i, voci[i], tintaDi(voci[i]));
+    }
+  }
+
+  /* ciclo: solo a schermo e con la scheda del browser in vista */
+  let vivo = false, visibile = false, finito = false, ultimo = 0;
+  let trascina: { x: number; y: number; m: number; mosso: boolean; id: number } | null = null;
+  function ciclo(now: number) {
+    if (!vivo || finito) return;
+    const dt = Math.min(0.05, (now - ultimo) / 1000 || 0.016);
+    ultimo = now;
+    aggiorna(now / 1000, dt);
+    renderer.render(scene, camera);
+    if (!visibile || document.hidden) { vivo = false; return; }
+    requestAnimationFrame(ciclo);
+  }
+  function sveglia() {
+    if (finito || vivo || !visibile || document.hidden) return;
+    vivo = true; ultimo = performance.now();
+    requestAnimationFrame(ciclo);
+  }
+  const ac = new AbortController();
+  const { signal } = ac;
+  const io = new IntersectionObserver((v) => { visibile = v.some((x) => x.isIntersecting); sveglia(); }, { rootMargin: "100px 0px" });
+  io.observe(box);
+  document.addEventListener("visibilitychange", sveglia, { signal });
+  const ro = new ResizeObserver(misuraBox);
+  ro.observe(box);
+
+  /* comandi */
+  const vai = (k: number) => { vicino = false; meta = Math.round(meta) + k; sveglia(); };
+  const vaiA = (i: number) => { vicino = false; const ora = indice(meta); let d = i - ora; if (d > n / 2) d -= n; if (d < -n / 2) d += n; meta = Math.round(meta) + d; sveglia(); };
+  tela3d.addEventListener("pointerdown", (e) => {
+    trascina = { x: e.clientX, y: e.clientY, m: meta, mosso: false, id: e.pointerId };
+    sveglia();
+  }, { signal });
+  tela3d.addEventListener("pointermove", (e) => {
+    if (!trascina || e.pointerId !== trascina.id) return;
+    const dx = e.clientX - trascina.x, dy = e.clientY - trascina.y;
+    if (!trascina.mosso && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+      trascina.mosso = true; vicino = false;
+      try { tela3d.setPointerCapture(e.pointerId); } catch { /* niente */ }
+    }
+    if (trascina.mosso) meta = trascina.m - dx / (largo * (stretto ? 0.4 : 0.16));
+  }, { signal });
+  const lascia = (e: PointerEvent) => {
+    if (!trascina) return;
+    const t = trascina; trascina = null;
+    if (t.mosso) { meta = Math.round(meta); sveglia(); return; }
+    if (e.type !== "pointerup") return;
+    // tocco: al centro avvicina / allontana, ai lati passa alla voce di fianco
+    const r = tela3d.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+    if (Math.abs(x - 0.5) < (stretto ? 0.22 : 0.1)) { vicino = !vicino; sveglia(); }
+    else vai(x < 0.5 ? -1 : 1);
+  };
+  tela3d.addEventListener("pointerup", lascia, { signal });
+  tela3d.addEventListener("pointercancel", lascia, { signal });
+
+  // al cambio pagina (ClientRouter) si libera tutto: niente contesti WebGL orfani
+  function ferma() {
+    if (finito) return;
+    finito = true; vivo = false;
+    io.disconnect(); ro.disconnect(); ac.abort();
+    scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.geometry.dispose();
+      (Array.isArray(m.material) ? m.material : [m.material]).forEach((mat) => {
+        (mat as THREE.MeshStandardMaterial).map?.dispose();
+        mat.dispose();
+      });
+    });
+    envTex.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
+
+  misuraBox();
+  aggiorna(0, 0.016);
+  renderer.render(scene, camera);
+  return { vai, vaiA, vicino: (si: boolean) => { vicino = si; sveglia(); }, ferma };
+}

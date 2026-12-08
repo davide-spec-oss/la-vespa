@@ -1,0 +1,92 @@
+---
+/* "Tre misure": la pizza 3D sul tagliere (scripts/home3d/pizza3d.js → formati) nei formati di data/menu.js.
+   I pannelli dei tre formati sono già nella pagina (senza JS si vede il primo); i bottoni li scambiano
+   e chiamano scena.imposta(id). Trascinando la pizza gira. Regia in scripts/home3d/regia.ts. */
+import { MENU, url } from "../../lib/dati";
+
+interface Formato { id: string; nome: string; cm: number; persone?: string; prezzo?: string; aggiunte?: string }
+const formati = (MENU.formati as Formato[] | undefined) || [];
+const cmMax = Math.max(...formati.map((f) => f.cm), 1);
+const primo = formati[0];
+---
+{primo && (
+  <section class="formati wrap" id="formati" data-formati aria-labelledby="titolo-formati">
+    <div class="formati-testo">
+      <p class="occhiello">Tre misure</p>
+      <h2 class="titolo-2" id="titolo-formati" data-righe>Per uno o <em>per tutta la tavola</em></h2>
+    </div>
+    <figure class="formati-scena">
+      <div class="palco3d">
+        <div class="scena3d scena--formati" data-scena="formati" data-formato={primo.id} role="img"
+          aria-label={`La pizza nei formati da ${formati.map((f) => f.cm).join(", ")} centimetri, su un tagliere di legno disegnato in 3D`}>
+          <img class="riserva" src={url("img/3d/pizza.jpg")} alt="" loading="lazy" decoding="async" width="1024" height="1024">
+          <canvas></canvas>
+        </div>
+      </div>
+      <div class="metro" aria-hidden="true">
+        <div class="metro-linea">
+          <span class="metro-tacca" style="left:0"><b>0</b></span>
+          {formati.map((f) => <span class="metro-tacca" data-id={f.id} data-attiva={f.id === primo.id ? "" : undefined} style={`left:${(f.cm / cmMax * 100).toFixed(2)}%`}><b>{f.cm}</b></span>)}
+          <span class="metro-unita">cm</span>
+        </div>
+      </div>
+      <figcaption class="trascina">Trascina per girarla.</figcaption>
+    </figure>
+    <div class="formati-pannello">
+      <div class="schede" role="group" aria-label="Scegli il formato">
+        {formati.map((f) => (
+          <button type="button" class="scheda" data-formato-scelta={f.id} aria-pressed={f.id === primo.id ? "true" : "false"}>
+            <span class="cifre">{f.cm} cm</span><small>{f.nome}</small>
+          </button>
+        ))}
+      </div>
+      <p class="cm cifre" aria-hidden="true"><span data-cm>{primo.cm}</span><small>cm</small></p>
+      {formati.map((f) => (
+        <dl class="dati" data-formato-pannello={f.id} hidden={f.id !== primo.id} aria-live="polite">
+          <div><dt>Formato</dt><dd>{f.nome} · {f.cm} cm</dd></div>
+          {f.persone && <div><dt>Per chi</dt><dd>{f.persone}</dd></div>}
+          {f.prezzo && <div><dt>Prezzo</dt><dd>{f.prezzo}</dd></div>}
+          {f.aggiunte && <div><dt>Aggiunte</dt><dd>{f.aggiunte}</dd></div>}
+        </dl>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .formati { display: grid; gap: 28px; padding-block: clamp(110px, 16vw, 200px); }
+  .formati-scena { margin: 0; min-width: 0; }
+  .scena--formati { aspect-ratio: 1 / 0.82; }
+  /* niente foto mentre il 3D si prepara: non si vede una pizza che poi diventa il tagliere */
+  .scena--formati.in-arrivo:not(.pronta):not(.senza-3d) .riserva { opacity: 0; transition: none; }
+
+  .metro { margin-top: 18px; padding: 0 40px 30px 0; }
+  .metro-linea { position: relative; height: 1px; background: var(--filo-forte); }
+  .metro-tacca { position: absolute; top: -6px; width: 1px; height: 12px; background: var(--filo-forte); }
+  .metro-tacca b { position: absolute; top: 18px; transform: translateX(-50%); font: 600 0.8125rem/1 var(--sans); font-stretch: 80%; color: var(--muto); transition: color 0.4s; }
+  .metro-tacca[data-attiva] b { color: var(--crema); }
+  .metro-tacca[data-attiva]::after { content: ""; position: absolute; left: -5px; top: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+  .metro-unita { position: absolute; left: calc(100% + 14px); top: 12px; font: 500 0.8125rem/1 var(--sans); color: var(--muto); }
+
+  .schede { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .scheda { display: grid; gap: 4px; justify-items: start; min-height: 64px; padding: 12px 14px; border: 1px solid var(--filo-forte); border-radius: 4px;
+    text-align: left; transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s; }
+  .scheda span { font-size: 1.125rem; font-weight: 600; }
+  .scheda small { font-size: 0.8125rem; color: var(--crema-2); }
+  .scheda:hover { border-color: var(--crema); }
+  .scheda[aria-pressed="true"] { background: var(--crema); border-color: var(--crema); color: var(--nero); }
+  .scheda[aria-pressed="true"] small { color: var(--nero-3); }
+
+  .cm { display: flex; align-items: baseline; gap: 10px; margin: clamp(28px, 5vw, 48px) 0 12px; line-height: 0.85; }
+  .cm span { font-size: clamp(5rem, 24vw, 10rem); font-weight: 500; letter-spacing: -0.03em; }
+  .cm small { font-size: 1rem; color: var(--crema-2); }
+  .dati { margin: 0; border-top: 1px solid var(--filo); }
+  .dati div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--filo); }
+  .dati dt { font-size: 0.875rem; color: var(--muto); }
+  .dati dd { margin: 0; color: var(--crema); }
+  @media (min-width: 900px) {
+    .formati { grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 32px; align-items: start; }
+    .formati-scena { grid-column: 1 / 8; grid-row: 1 / 3; }
+    .formati-testo, .formati-pannello { grid-column: 8 / 13; }
+  }
+</style>

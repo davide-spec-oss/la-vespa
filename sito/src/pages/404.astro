@@ -1,0 +1,72 @@
+---
+/* 404 – "Pagina non trovata", con le parole di 404.html del sito attuale. Il 404 enorme fa da fondale. */
+import Base from "../layouts/Base.astro";
+import { INFO, url } from "../lib/dati";
+
+const tel = `tel:${INFO.telefonoLink}`;
+---
+<Base pagina="404" titolo="Pagina non trovata – La Vespa, pizzeria da asporto"
+  descrizione="Questa pagina non c'è: torna alla pagina iniziale, sfoglia il listino o chiama la pizzeria La Vespa.">
+  <Fragment slot="testa">{!INFO.anteprima && <meta name="robots" content="noindex">}</Fragment>
+
+  <section class="perso" aria-labelledby="titolo-404">
+    <div class="perso-luce" aria-hidden="true"></div>
+    <p class="perso-cifre cifre" aria-hidden="true"><span>4</span><span>0</span><span>4</span></p>
+    <div class="wrap perso-testo">
+      <img class="perso-volto" src={url("img/logo/mascotte-96.png")} alt="" width="56" height="56" decoding="async" data-entra>
+      <p class="occhiello" data-entra="0.05">Errore 404</p>
+      <h1 class="titolo" id="titolo-404" data-righe>Questa pagina <em>non c'è</em></h1>
+      <p class="lede" data-entra="0.2">Forse l'indirizzo è cambiato.</p>
+      <div class="perso-azioni" data-entra="0.3">
+        <a class="btn btn-chiama" href={url("index.html")} data-magnete>Torna alla pagina iniziale</a>
+        <a class="btn btn-vuoto" href={url("menu.html")} data-magnete>Sfoglia il listino</a>
+        <a class="btn btn-vuoto" href={tel} data-magnete>Chiama lo {INFO.telefono}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .perso { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: calc(var(--h-header) + 40px) 0 clamp(56px, 9vw, 112px); overflow: clip; }
+  .perso-luce { position: absolute; left: 50%; top: 42%; width: 120vmax; height: 80vmax; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 122, 46, .22), rgba(255, 122, 46, 0) 70%); animation: brace-404 3s ease-in-out infinite alternate; }
+  @keyframes brace-404 { from { opacity: .55; } to { opacity: 1; } }
+  .perso-cifre { position: absolute; left: 0; right: 0; top: calc(var(--h-header) + 3svh); display: flex; justify-content: center; margin: 0;
+    font-size: 60vw; line-height: .8; font-weight: 600; letter-spacing: -.05em; color: transparent;
+    -webkit-text-stroke: 1px var(--filo-forte); pointer-events: none; user-select: none; will-change: transform; }
+  .perso-cifre span { display: inline-block; }
+  .perso-testo { position: relative; }
+  .perso-volto { width: 56px; height: 56px; margin-bottom: 24px; border-radius: 50%; background: var(--crema); }
+  .perso .titolo { max-width: 9ch; margin-bottom: 24px; }
+  .perso-azioni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+  @media (min-width: 900px) {
+    .perso-cifre { top: 50%; translate: 0 -50%; justify-content: flex-end; padding-right: var(--margine); font-size: min(44vw, 46rem); }
+  }
+  @media (forced-colors: active) { .perso-cifre { -webkit-text-stroke: 1px CanvasText; } }
+</style>
+
+<script>
+  import { scena, gsap, dur } from "../scripts/movimento";
+  import { ampio } from "../components/pagine/effetti";
+
+  scena("404", () => {
+    /* le tre cifre salgono dal buio, poi seguono appena il mouse (solo con il mouse) e scorrono più lente della pagina */
+    gsap.from(".perso-cifre span", { yPercent: ampio(30), autoAlpha: 0, rotate: ampio(6), transformOrigin: "50% 100%",
+      duration: dur(1.6), ease: "expo.out", stagger: 0.12 });
+    gsap.to(".perso-cifre", { yPercent: ampio(14), ease: "none",
+      scrollTrigger: { trigger: ".perso", start: "top top", end: "bottom top", scrub: true } });
+
+    const ac = new AbortController();
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const cifre = document.querySelector(".perso-cifre");
+      const vaX = gsap.quickTo(cifre, "x", { duration: dur(1.2), ease: "power3.out" });
+      const vaY = gsap.quickTo(cifre, "y", { duration: dur(1.2), ease: "power3.out" });
+      addEventListener("pointermove", (e) => {
+        vaX((e.clientX / innerWidth - 0.5) * ampio(-40));
+        vaY((e.clientY / innerHeight - 0.5) * ampio(-24));
+      }, { passive: true, signal: ac.signal });
+    }
+    return () => ac.abort();
+  });
+</script>

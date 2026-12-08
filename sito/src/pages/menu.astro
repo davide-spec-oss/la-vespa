@@ -1,0 +1,1069 @@
+---
+/* MENU – "Cinema scuro". Tutto viene da data/menu.js (lo stesso file del sito di oggi):
+   stagione, categorie e voci, formati, impasti, consegna, note, bibite e birre.
+   Le voci con confermare: true si vedono solo in anteprima (INFO.anteprima), segnate "da confermare".
+   Filtro per categoria e ricerca: TS semplice nello script in fondo (niente isole React).
+   Senza JS il listino è tutto visibile; la barra dei filtri compare solo quando lo script c'è. */
+import Base from "../layouts/Base.astro";
+import Sagoma from "../components/menu/Sagoma.astro";
+import { immagine } from "../components/novita/aiuti";   // misure vere dei JPEG (width/height e srcset), solo in build
+import { INFO, MENU, FOTO, url, euro, type Pizza } from "../lib/dati";
+import { riepilogo, GIORNI } from "../lib/orari";
+
+interface Formato { id: string; nome: string; cm: number; persone?: string; prezzo?: string; aggiunte?: string }
+interface Impasto { nome: string; nota?: string; prezzo?: number | null }
+interface Consegna { quando: string; prezzo: string }
+interface Bevanda {
+  nome: string; formato?: string; prezzo?: number | null; confermare?: boolean; sotto?: string;
+  forma?: string; corpo?: string; vetro?: string; etichetta?: string; scritta?: string; tappo?: string; liquido?: string; tinta?: string;
+  marca?: string; stile?: string; gradi?: number | null; colore?: string; gusto?: string; con?: string; foto3d?: string;
+}
+type Voce = Pizza & { stagionale?: boolean };
+
+const r = riepilogo(INFO.orari);
+const tel = `tel:${INFO.telefonoLink}`;
+
+/* ---------- aiuti ---------- */
+const vedi = (x: { confermare?: boolean }) => INFO.anteprima || !x.confermare;
+const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const piano = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");   // "jalapenos" trova "Jalapeños"
+const breve = (n: string) => maiuscola(n.replace(/^Pizze /i, "").replace(/^Speciali con /i, "con "));
+const conta = (n: number) => (n === 1 ? "1 voce" : `${n} voci`);
+const due = (n: number) => String(n).padStart(2, "0");
+const haPrezzo = (v: unknown): v is number => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
+const gradi = (g?: number | null) => (haPrezzo(g) ? String(g).replace(".", ",") + "% vol." : "");
+// l'ultima parola del titolo prende l'accento ("Pizze <em>classiche</em>"); una parola sola resta piana
+const accento = (s: string) => { const i = s.lastIndexOf(" "); return i < 0 ? [s, ""] : [s.slice(0, i + 1), s.slice(i + 1)]; };
+const elenco = (a: Array<string | number>) => (a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : String(a[0] ?? ""));
+
+/* ---------- listino ---------- */
+const S = MENU.stagione;
+const tutte = MENU.categorie.flatMap((c) => c.pizze as Voce[]);
+const pizzeStagione = [...((S.pizze || []) as Voce[]), ...tutte.filter((p) => p.stagionale)].filter(vedi);
+const categorie = [
+  ...(pizzeStagione.length ? [{ id: "stagione", nome: "Pizze di stagione", pizze: pizzeStagione }] : []),
+  ...MENU.categorie.map((c) => ({ id: c.id, nome: c.nome, pizze: (c.pizze as Voce[]).filter(vedi) }))
+].filter((c) => c.pizze.length);
+const voci = categorie.reduce((n, c) => n + c.pizze.length, 0);
+const SEGNI: Record<string, [string, string]> = { vegetariana: ["V", "Vegetariana"], piccante: ["P", "Piccante"] };
+const tagUsati = Object.keys(SEGNI).filter((t) => categorie.some((c) => c.pizze.some((p) => (p.tag || []).includes(t))));
+
+/* ---------- formati, impasti, consegna, note ---------- */
+const formati = (MENU.formati || []) as Formato[];
+const classica = formati.find((f) => f.id === "classica") || formati[0];
+const cmMax = Math.max(1, ...formati.map((f) => f.cm));
+// i cerchi dei formati: appoggiati tutti in basso, il diametro in proporzione ai centimetri
+const cerchi = [...formati].sort((a, b) => b.cm - a.cm).map((f) => { const raggio = (f.cm / cmMax) * 96; return { id: f.id, cm: f.cm, raggio, cy: 196 - raggio }; });
+const impasti = (MENU.impasti || []) as Impasto[];
+const consegna = (MENU.consegna || []) as Consegna[];
+const note = (MENU.note || []) as string[];
+
+/* ---------- da bere ---------- */
+const bibite = ((MENU.bibite || []) as Bevanda[]).filter(vedi);
+const birre = ((MENU.birre || []) as Bevanda[]).filter(vedi);
+const bere = bibite.length + birre.length > 0;
+const daConfermare = [...bibite, ...birre].some((x) => x.confermare);
+const lum = (h?: string) => { const [a, b, c] = [1, 3, 5].map((i) => parseInt(String(h || "").slice(i, i + 2), 16) || 0); return a * 0.3 + b * 0.59 + c * 0.11; };
+// la luce dietro il disegno: la tinta della birra, l'etichetta della bottiglia, il colore della lattina (la scritta se la lattina è scura)
+const tinta = (d: Bevanda) => d.tinta || (d.forma === "bottiglia" ? d.etichetta : "") || (lum(d.corpo) < 70 ? d.scritta : d.corpo) || "#C99A3A";
+const notaBere = "I disegni sono indicativi: bottiglie, lattine ed etichette vere possono essere diverse." +
+  (birre.length ? " Gli alcolici si vendono solo ai maggiorenni." : "") +
+  (INFO.anteprima && daConfermare ? " Solo in anteprima: bibite, birre e prezzi sono da confermare con il titolare." : "");
+const prezzoBere = (d: Bevanda) => (haPrezzo(d.prezzo) ? `${euro(d.prezzo)} €` : "");
+const chiediBere = INFO.anteprima ? "Prezzo da confermare" : "Prezzo al telefono";
+
+/* ---------- da bere in 3D (come il sito di prima: js/bere3d.js → scripts/bere3d/scena.ts) ----------
+   I dati dei modelli vanno al client in data-voci; le schede (nome, formato, caratteristiche, prezzo)
+   sono già scritte qui, lo script mostra solo quella della voce davanti. */
+const nBib = bibite.length;
+const tutteBere = [...bibite, ...birre];
+const voci3d = tutteBere.map((d) => ({
+  nome: d.nome, formato: d.formato, forma: d.forma, sotto: d.sotto, marca: d.marca,
+  corpo: d.corpo, vetro: d.vetro, etichetta: d.etichetta, scritta: d.scritta, tappo: d.tappo, liquido: d.liquido, tinta: d.tinta,
+  gradi: d.gradi, colore: d.colore, gusto: d.gusto, con: d.con, foto3d: d.foto3d ? url(d.foto3d) : undefined
+}));
+const schede3d = tutteBere.map((d, i) => {
+  const birra = i >= nBib;
+  const marca = d.marca || (birra && INFO.anteprima && d.confermare ? "marca da confermare" : "");
+  return {
+    d,
+    tipo: birra ? ["Birra", marca].filter(Boolean).join(" · ") : "Bibita",
+    riga: (birra ? [d.stile, gradi(d.gradi), d.formato] : [d.formato, d.sotto]).filter(Boolean).join(" · "),
+    note: (birra ? [["Colore", d.colore], ["Gusto", d.gusto], ["Prova con", d.con]] : []).filter((x) => x[1]) as string[][]
+  };
+});
+
+/* ---------- foto ---------- */
+const copertina = {
+  file: "img/pizze/pizza-pala-forno.jpg", mini: "img/pizze/mini/pizza-pala-forno.jpg",
+  testo: "Una pizza appena sfornata sulla pala, davanti alla bocca del forno a legna con la fiamma e la brace: radicchio tardivo, pancetta e funghi"
+};
+// la foto della stagione: tra quelle segnate stagione, quella che nomina più ingredienti di stagione
+const punti = (t: string) => S.ingredienti.filter((i) => piano(t).includes(piano(i))).length;
+const fotoStagione = FOTO.galleria.filter((f) => f.stagione && f.vetrina !== false)
+  .reduce<(typeof FOTO.galleria)[number] | undefined>((m, f) => (!m || punti(f.testo) > punti(m.testo) ? f : m), undefined);
+const imgStagione = fotoStagione ? immagine(fotoStagione.file) : null;
+
+/* ---------- orari ---------- */
+const ORDINE = [1, 2, 3, 4, 5, 6, 0];
+const orari = ORDINE.map((g) => { const o = INFO.orari[g]; return { g, giorno: GIORNI[g], ore: o ? `${o[0]}–${o[1]}` : "" }; });
+
+const [testaS, codaS] = accento(S.nome || "");
+---
+<Base pagina="menu" titolo="Menu e prezzi – La Vespa, pizzeria da asporto"
+  descrizione={`Il listino della pizzeria La Vespa di Mottinello Nuovo: pizze ${elenco(MENU.categorie.map((c) => breve(c.nome).toLowerCase()))}, con i prezzi. Formati da ${elenco(formati.map((f) => f.cm))} cm.`}>
+  <link slot="testa" rel="preload" as="image" href={url(copertina.file)}
+    imagesrcset={`${url(copertina.mini)} 800w, ${url(copertina.file)} 1600w`} imagesizes="100vw">
+
+  <!-- 1. Apertura: la pizza sulla pala, nel buio del forno -->
+  <section class="apertura" aria-labelledby="titolo-menu">
+    <figure class="apertura-foto">
+      <img src={url(copertina.file)} srcset={`${url(copertina.mini)} 800w, ${url(copertina.file)} 1600w`} sizes="100vw"
+        width="1600" height="1200" alt={copertina.testo} loading="eager" fetchpriority="high" decoding="async">
+    </figure>
+    <div class="apertura-velo" aria-hidden="true"></div>
+    <div class="apertura-luce" aria-hidden="true"></div>
+    <div class="apertura-buio" aria-hidden="true"></div>
+    <div class="apertura-testo wrap">
+      <p class="occhiello apertura-pezzo">Il listino</p>
+      <h1 class="titolo" id="titolo-menu" data-righe>Menu e <em>prezzi</em></h1>
+      <div class="apertura-piede">
+        <div class="apertura-pezzo">
+          <p class="lede">Prezzi della classica da {classica?.cm ?? 33} cm. Battuta e famiglia sono <a class="sottolineato" href="#formati">più sotto</a>.</p>
+          {INFO.avviso && <p class="avviso">{INFO.avviso}</p>}
+          <div class="apertura-azioni">
+            <a class="btn btn-chiama" href={tel} data-magnete><span class="anello" aria-hidden="true"></span>Chiama e ordina</a>
+            {bere && (
+              <a class="btn btn-vuoto" href="#bere" data-magnete>Bibite e birre
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+              </a>
+            )}
+          </div>
+          <p class="apertura-stato" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Il listino: barra ferma (categorie + ricerca), stagione, categorie -->
+  <div class="listino-area" data-listino>
+    <div class="filtri" data-filtri hidden>
+      <div class="filtri-dentro wrap">
+        <div class="schede" role="group" aria-label="Categorie del listino" data-schede>
+          <button type="button" class="scheda" data-scheda="tutte" aria-pressed="true">Tutto <span class="cifre" data-n>{voci}</span><span class="sr"> voci</span></button>
+          {categorie.map((c) => (
+            <button type="button" class="scheda" data-scheda={c.id} aria-pressed="false">{breve(c.nome)} <span class="cifre" data-n>{c.pizze.length}</span><span class="sr"> voci</span></button>
+          ))}
+        </div>
+        <button type="button" class="lente" aria-controls="cerca" aria-expanded="false" aria-label="Cerca nel listino" data-lente>
+          <svg class="lente-apri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+          <svg class="lente-chiudi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+        <label class="cerca">
+          <span class="sr">Cerca una pizza o un ingrediente</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+          <input id="cerca" type="search" placeholder="Cerca pizza o ingrediente" autocomplete="off" enterkeyhint="search" spellcheck="false">
+        </label>
+      </div>
+    </div>
+
+    <section class="listino wrap" aria-labelledby="titolo-listino">
+      <h2 class="sr" id="titolo-listino">Il listino</h2>
+      <p class="sr" aria-live="polite" data-esito></p>
+
+      {S.nome && (
+        <div class="stagione" data-stagione>
+          {fotoStagione && imgStagione && (
+            <figure class="stagione-foto">
+              <img src={imgStagione.src} srcset={imgStagione.srcset} width={imgStagione.w} height={imgStagione.h}
+                sizes="(min-width: 900px) 40vw, 100vw" alt={fotoStagione.testo} loading="lazy" decoding="async">
+            </figure>
+          )}
+          <div class="stagione-testo">
+            <p class="occhiello">Di stagione</p>
+            <h3 class="stagione-titolo" data-righe>{testaS}{codaS && <em>{codaS}</em>}</h3>
+            {S.ingredienti.length > 0 && (
+              <ul class="stagione-ingr" aria-label="Ingredienti di stagione">
+                {S.ingredienti.map((i) => <li>{maiuscola(i)}</li>)}
+              </ul>
+            )}
+            {S.nota && <p class="stagione-nota" data-entra>{S.nota} <a class="sottolineato" href="#formati">Vedi i formati</a></p>}
+          </div>
+        </div>
+      )}
+
+      {categorie.map((c, i) => {
+        const [testa, coda] = accento(c.nome);
+        return (
+          <section class="categoria" id={`cat-${c.id}`} data-cat={c.id} data-nome={c.nome} aria-labelledby={`cat-${c.id}-t`}>
+            <div class="categoria-testa">
+              <p class="categoria-n cifre" aria-hidden="true">{due(i + 1)} <span>/ {due(categorie.length)}</span></p>
+              <h3 class="categoria-titolo" id={`cat-${c.id}-t`} data-righe>{testa}{coda && <em>{coda}</em>}</h3>
+              <p class="categoria-meta"><span data-quante>{conta(c.pizze.length)}</span>{c.id === "classiche" && classica ? ` · classica ${classica.cm} cm` : ""} · prezzi in €</p>
+              <span class="categoria-filo" aria-hidden="true"></span>
+            </div>
+            <ul class="voci">
+              {c.pizze.map((p) => (
+                <li class="voce" data-cerca={piano([c.nome, p.nome, ...(p.ingredienti || []), ...(p.tag || [])].join(" "))}>
+                  <p class="voce-riga">
+                    <span class="voce-nome">{p.nome}</span>
+                    {(p.tag || []).filter((t) => SEGNI[t]).map((t) => (
+                      <span class={`segno segno-${t}`} title={SEGNI[t][1]}><span aria-hidden="true">{SEGNI[t][0]}</span><span class="sr">{t}</span></span>
+                    ))}
+                    {p.foto && (
+                      <a class="voce-foto" href={url(p.foto)} aria-label={`Foto: ${p.nome}`}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+                      </a>
+                    )}
+                    <span class="puntini" aria-hidden="true"></span>
+                    <span class="voce-prezzo cifre">{haPrezzo(p.prezzo) && <>{euro(p.prezzo)}<span class="sr"> euro</span></>}</span>
+                  </p>
+                  {p.ingredienti && p.ingredienti.length > 0 && <p class="voce-ingr">{maiuscola(p.ingredienti.join(", "))}</p>}
+                  {p.confermare && <p class="conferma">da confermare</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+
+      <div class="vuoto" data-vuoto hidden>
+        <p class="vuoto-testo" data-vuoto-testo>Nessuna voce</p>
+        <button type="button" class="btn btn-vuoto" data-vuoto-azione>Svuota la ricerca</button>
+      </div>
+
+      <p class="legenda">
+        {tagUsati.map((t) => <span><span class={`segno segno-${t}`} aria-hidden="true">{SEGNI[t][0]}</span>{SEGNI[t][1]}</span>)}
+        <span>Prezzi in euro{classica ? `, formato classica da ${classica.cm} cm` : ""}</span>
+      </p>
+    </section>
+  </div>
+
+  <!-- 3. Da bere: bibite e birre -->
+  {bere && (
+    <section class="bere" id="bere" aria-labelledby="titolo-bere">
+      <div class="bere-luce" aria-hidden="true"></div>
+      <div class="wrap bere-testa">
+        <p class="occhiello">Da bere</p>
+        <h2 class="titolo-2" id="titolo-bere" data-righe>Bibite e birre, <em>fresche</em></h2>
+        <p class="lede" data-entra>Si aggiungono alla pizza quando chiami per ordinare.</p>
+      </div>
+
+      <!-- Il 3D vero del sito di prima: lattine e bottiglie su un arco. Parte vicino allo schermo e solo col WebGL;
+           allora le carte qui sotto si nascondono (.bere--3d), senza WebGL restano loro. -->
+      {tutteBere.length > 1 && (
+        <div class="b3" data-bere3d data-nbib={nBib} data-voci={JSON.stringify(voci3d)} hidden>
+          <div class="b3-palco">
+            <p class="b3-parola" aria-hidden="true" data-parola></p>
+            <canvas class="b3-tela" aria-hidden="true"></canvas>
+            <button class="b3-freccia" type="button" data-dir="-1" aria-label="Precedente">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button class="b3-freccia" type="button" data-dir="1" aria-label="Successiva">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+          <div class="wrap b3-comandi">
+            <div class="b3-gruppi" role="group" aria-label="Vai a">
+              {nBib > 0 && <button type="button" class="b3-gruppo" data-gruppo="bibite" data-vai="0" aria-pressed="true">Bibite</button>}
+              {birre.length > 0 && <button type="button" class="b3-gruppo" data-gruppo="birre" data-vai={nBib} aria-pressed={nBib ? "false" : "true"}>Birre</button>}
+            </div>
+            <p class="b3-conta cifre" aria-hidden="true"><span data-conta3d>01</span> / {due(tutteBere.length)}</p>
+          </div>
+          <div class="wrap">
+            <div class="b3-scheda" aria-live="polite">
+              {schede3d.map((s, i) => (
+                <div class="b3-voce" data-voce3d={i} hidden={i !== 0}>
+                  <p class="b3-tipo">{s.tipo}{s.d.confermare && <span class="conferma">da confermare</span>}</p>
+                  <h3 class="b3-nome">{s.d.nome}</h3>
+                  {s.riga && <p class="b3-riga">{s.riga}</p>}
+                  {s.note.length > 0 && <dl class="b3-note">{s.note.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+                  <p class="b3-prezzo">{prezzoBere(s.d) ? <span class="cifre">{prezzoBere(s.d)}</span> : <span class="sorso-chiedi">{chiediBere}</span>}</p>
+                </div>
+              ))}
+            </div>
+            <p class="b3-aiuto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" /></svg>
+              Trascina per scorrere, tocca per avvicinare
+            </p>
+          </div>
+          <ul class="sr">
+            {tutteBere.map((d) => <li>{[d.marca, d.nome].filter(Boolean).join(" ")}, {d.formato || ""}: {prezzoBere(d) || chiediBere}</li>)}
+          </ul>
+        </div>
+      )}
+
+      {bibite.length > 0 && (
+        <div class="gruppo">
+          <div class="wrap gruppo-testa">
+            <h3 class="gruppo-titolo">Bibite</h3>
+            <p class="gruppo-conta cifre">{due(bibite.length)}<span class="gruppo-aiuto"> · scorri di lato</span></p>
+          </div>
+          <div class="fila-box">
+            <ul class="fila" role="list" aria-label="Bibite, scorri di lato" data-fila>
+              {bibite.map((d, i) => (
+                <li class="sorso" style={`--tinta: ${tinta(d)}`}>
+                  <div class="sorso-arte" aria-hidden="true"><span class="sorso-alone"></span><Sagoma d={d} id={`bibita-${i}`} /></div>
+                  <div class="sorso-testo">
+                    <p class="sorso-meta">{d.formato}{d.confermare && <span class="conferma">da confermare</span>}</p>
+                    <h4 class="sorso-nome">{d.nome}</h4>
+                    {d.sotto && <p class="sorso-desc">{d.sotto}</p>}
+                    <p class="sorso-prezzo">{haPrezzo(d.prezzo)
+                      ? <span class="cifre">{euro(d.prezzo)} €</span>
+                      : <span class="sorso-chiedi">{INFO.anteprima ? "Prezzo da confermare" : "Prezzo al telefono"}</span>}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div class="fila-linea" aria-hidden="true"><span data-fila-linea></span></div>
+          </div>
+        </div>
+      )}
+
+      {birre.length > 0 && (
+        <div class="gruppo">
+          <div class="wrap gruppo-testa">
+            <h3 class="gruppo-titolo">Birre</h3>
+            <p class="gruppo-conta cifre">{due(birre.length)}<span class="gruppo-aiuto"> · scorri di lato</span></p>
+          </div>
+          <div class="fila-box">
+            <ul class="fila" role="list" aria-label="Birre, scorri di lato" data-fila>
+              {birre.map((d, i) => {
+                const marca = d.marca || (INFO.anteprima && d.confermare ? "Marca da confermare" : "");
+                const dati = [["Colore", d.colore], ["Gusto", d.gusto], ["Prova con", d.con]].filter((x) => x[1]);
+                return (
+                  <li class="sorso" style={`--tinta: ${tinta(d)}`}>
+                    <div class="sorso-arte" aria-hidden="true"><span class="sorso-alone"></span><Sagoma d={d} id={`birra-${i}`} /></div>
+                    <div class="sorso-testo">
+                      <p class="sorso-meta">{marca}{d.confermare && <span class="conferma">da confermare</span>}</p>
+                      <h4 class="sorso-nome">{d.nome}</h4>
+                      <p class="sorso-desc">{[d.stile, gradi(d.gradi), d.formato].filter(Boolean).join(" · ")}</p>
+                      {dati.length > 0 && <dl class="sorso-note">{dati.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+                      <p class="sorso-prezzo">{haPrezzo(d.prezzo)
+                        ? <span class="cifre">{euro(d.prezzo)} €</span>
+                        : <span class="sorso-chiedi">{INFO.anteprima ? "Prezzo da confermare" : "Prezzo al telefono"}</span>}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <div class="fila-linea" aria-hidden="true"><span data-fila-linea></span></div>
+          </div>
+        </div>
+      )}
+
+      <div class="wrap"><p class="bere-nota" data-entra>{notaBere}</p></div>
+    </section>
+  )}
+
+  <!-- 4. Formati: tre cerchi in proporzione -->
+  {formati.length > 0 && (
+    <section class="formati" id="formati" aria-labelledby="titolo-formati">
+      <div class="wrap">
+        <p class="occhiello">Formati e aggiunte</p>
+        <h2 class="titolo-2" id="titolo-formati" data-righe>Classica, battuta <em>o famiglia</em></h2>
+        <div class="formati-griglia">
+          <figure class="formati-disegno">
+            <svg viewBox="0 0 200 200" role="img" aria-label={`La pizza nei formati da ${elenco(formati.map((f) => f.cm))} centimetri, in proporzione`}>
+              {cerchi.map((c) => (
+                <g>
+                  <circle class="cerchio" data-id={c.id} cx="100" cy={c.cy} r={c.raggio} pathLength="1" transform={`rotate(90 100 ${c.cy})`} />
+                  <text class="cerchio-cm" x="100" y={c.cy - c.raggio + 14}>{c.cm} cm</text>
+                </g>
+              ))}
+              <line class="cerchio-base" x1="0" y1="196.5" x2="200" y2="196.5" />
+            </svg>
+          </figure>
+          <ol class="formati-lista">
+            {formati.map((f) => (
+              <li class="formato" data-id={f.id}>
+                <p class="formato-cm cifre"><span data-numero={f.cm}>{f.cm}</span><small>cm</small></p>
+                <h3 class="formato-nome">{f.nome}</h3>
+                <dl class="formato-dati">
+                  {[["Per chi", f.persone], ["Prezzo", f.prezzo], ["Aggiunte e prodotti di stagione", f.aggiunte]].filter(([, v]) => v).map(([k, v]) => (
+                    <div><dt>{k}</dt><dd>{v}</dd></div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- 5. Impasti, consegna, da sapere -->
+  <section class="info-tre" aria-label="Impasti, consegna e note">
+    <div class="wrap info-tre-griglia">
+      {impasti.length > 0 && (
+        <div class="info-col" data-entra>
+          <h2 class="info-titolo">Impasti</h2>
+          <ul class="tabella">
+            {impasti.map((m) => (
+              <li class="impasto">
+                <p class="tabella-riga"><span>{m.nome}</span>{haPrezzo(m.prezzo) && m.prezzo > 0 && (
+                  <><span class="puntini" aria-hidden="true"></span><span class="cifre tabella-val">+ {euro(m.prezzo)} €</span></>
+                )}</p>
+                {m.nota && <p class="impasto-nota">{m.nota}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {consegna.length > 0 && (
+        <div class="info-col" data-entra="0.08">
+          <h2 class="info-titolo">Consegna a domicilio</h2>
+          <ul class="tabella">
+            {consegna.map((c) => <li><p class="tabella-riga"><span>{c.quando}</span><span class="puntini" aria-hidden="true"></span><span class="cifre tabella-val">{c.prezzo}</span></p></li>)}
+          </ul>
+        </div>
+      )}
+      {note.length > 0 && (
+        <div class="info-col" data-entra="0.16">
+          <h2 class="info-titolo">Da sapere</h2>
+          <ul class="note">{note.map((n) => <li>{n}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- 6. Chiama -->
+  <section class="chiama" aria-labelledby="titolo-chiama">
+    <div class="chiama-luce" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="occhiello">Si ordina solo al telefono</p>
+      <h2 class="titolo" id="titolo-chiama" data-righe>Hai scelto? <em>Chiama.</em></h2>
+      <a class="chiama-numero cifre" href={tel} data-magnete>{INFO.telefono}</a>
+      <p class="lede chiama-orari" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span><br>{r.apertura} · {r.chiuso.toLowerCase()}. Ritiro al banco in {INFO.indirizzo}, oppure consegna a casa.</p>
+
+      <div class="dove">
+        <div data-entra>
+          <h3 class="info-titolo">Orari</h3>
+          <ul class="tabella">
+            {orari.map((o) => (
+              <li class="giorno" data-giorno={o.g}>
+                <p class="tabella-riga"><span>{o.giorno}<span class="oggi-segno" data-oggi hidden> · oggi</span></span><span class="puntini" aria-hidden="true"></span><span class="cifre tabella-val">{o.ore || "Chiuso"}</span></p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div data-entra="0.08">
+          <h3 class="info-titolo">Dove</h3>
+          <p class="dove-indirizzo">{INFO.indirizzo}<br>{INFO.citta}</p>
+          <a class="btn btn-vuoto" href={url("contatti.html")} data-magnete>Come arrivare
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* elementi nascosti dai filtri: vince su qualsiasi display */
+  [hidden] { display: none !important; }
+  .sottolineato { color: var(--crema); text-decoration: underline; text-decoration-color: var(--filo-forte); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color .3s; }
+  .sottolineato:hover { text-decoration-color: var(--crema); }
+  .conferma { display: inline-block; margin-left: 8px; padding: 2px 8px; border: 1px dashed var(--filo-forte); border-radius: 999px; font: 400 .75rem/1.3 var(--sans); color: var(--crema-2); vertical-align: 1px; }
+
+  /* ---- 1. Apertura ---- */
+  .apertura { position: relative; min-height: 100svh; display: flex; align-items: flex-end; overflow: clip; isolation: isolate; }
+  .apertura-foto { position: absolute; inset: 0; z-index: -4; margin: 0; overflow: clip; transform-origin: 50% 60%; }
+  .apertura-foto img { position: absolute; left: 0; top: -14%; width: 100%; height: 128%; object-fit: cover; object-position: 50% 60%;
+    filter: brightness(.62) saturate(.9) contrast(1.06); will-change: transform; }
+  .apertura-velo { position: absolute; inset: 0; z-index: -3; pointer-events: none;
+    background: linear-gradient(180deg, rgba(11,9,7,.78) 0%, rgba(11,9,7,.2) 22%, rgba(11,9,7,.42) 44%, rgba(11,9,7,.9) 70%, var(--nero) 100%); }
+  .apertura-luce { position: absolute; left: 30%; bottom: -26%; z-index: -2; width: 140vmax; height: 62%; transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,122,46,.24), transparent 70%); mix-blend-mode: screen; }
+  .apertura-buio { position: absolute; inset: 0; z-index: -1; background: var(--nero); opacity: 0; pointer-events: none; }
+  .apertura-testo { position: relative; padding-top: calc(var(--h-header) + 48px); padding-bottom: clamp(40px, 7vw, 88px); }
+  .apertura .titolo { font-size: clamp(4rem, 19vw, 12rem); margin-bottom: clamp(28px, 4vw, 48px); text-shadow: 0 2px 40px rgba(0,0,0,.35); }
+  .apertura .titolo em { display: block; }
+  .apertura-piede { display: grid; gap: 36px; }
+  .apertura .lede { max-width: 34ch; }
+  .avviso { margin: 16px 0 0; padding-left: 14px; border-left: 1px solid var(--crema); color: var(--crema); max-width: 40ch; }
+  .apertura-azioni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .apertura-stato { margin: 20px 0 0; font-size: .875rem; color: var(--crema-2); }
+  @media (min-width: 900px) {
+    .apertura .titolo { font-size: clamp(5rem, 11vw, 11rem); }
+    .apertura .titolo em { display: inline; }
+    .apertura-piede { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: end; gap: 64px; }
+  }
+  @media (max-height: 620px) and (orientation: landscape) {
+    .apertura .titolo { font-size: min(11vw, 18svh); }
+    .apertura .titolo em { display: inline; }
+  }
+
+  /* ---- 2. Barra dei filtri ---- */
+  .listino-area { --h-filtri: 62px; position: relative; }
+  .filtri { position: sticky; top: var(--h-header); z-index: 40; border-block: 1px solid var(--filo);
+    background: rgba(11, 9, 7, .9); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+    transition: top .6s var(--ease); }
+  :global(.testa.via ~ main) .filtri { top: 0; }
+  .filtri-dentro { position: relative; display: flex; align-items: center; gap: 12px; padding-block: 8px; }
+  .schede { position: relative; /* contiene gli .sr assoluti: senza, allargano la pagina sui telefoni */ flex: 1 1 auto; min-width: 0; display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    scroll-snap-type: x proximity; padding-right: 28px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .schede::-webkit-scrollbar { display: none; }
+  .scheda { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--filo); border-radius: 999px;
+    font-size: .9375rem; color: var(--crema-2); white-space: nowrap; scroll-snap-align: start;
+    transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease), opacity .3s; }
+  .scheda [data-n] { font-size: .8125rem; color: var(--crema-2); opacity: .7; }
+  .scheda:hover { border-color: var(--filo-forte); color: var(--crema); }
+  .scheda[aria-pressed="true"] { background: var(--crema); border-color: var(--crema); color: var(--nero); }
+  .scheda[aria-pressed="true"] [data-n] { color: var(--nero); }
+  .scheda.zero { opacity: .42; }
+  .scheda:focus-visible { outline-offset: -4px; }
+  .lente { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--filo-forte); border-radius: 50%; }
+  .lente svg { width: 18px; height: 18px; }
+  .lente-chiudi, .cerca-aperta .lente-apri { display: none; }
+  .cerca-aperta .lente-chiudi { display: block; }
+  .cerca { display: none; position: relative; align-items: center; }
+  .cerca svg { position: absolute; left: 0; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--crema-2); pointer-events: none; }
+  .cerca input { display: block; width: 100%; height: 44px; margin: 0; padding: 0 0 0 28px; border: 0; border-bottom: 1px solid var(--filo-forte); border-radius: 0;
+    background: transparent; color: var(--crema); font: 400 16px/1.2 var(--sans); -webkit-appearance: none; appearance: none; }
+  .cerca input::placeholder { color: var(--muto); opacity: 1; }
+  .cerca input::-webkit-search-decoration { -webkit-appearance: none; }
+  .cerca input:focus-visible { outline: none; border-bottom-color: var(--lime); box-shadow: inset 0 -1px 0 var(--lime); }
+  @media (max-width: 719px) {
+    .filtri.cerca-aperta .cerca { display: flex; position: absolute; top: 8px; bottom: 8px; left: var(--margine); right: calc(var(--margine) + 56px); background: var(--nero); }
+  }
+  @media (min-width: 720px) {
+    .lente { display: none; }
+    .cerca { display: flex; flex: 0 1 240px; }
+  }
+
+  /* ---- 3. Listino ---- */
+  /* colonna con lo spazio tra i blocchi: quelli nascosti dai filtri non lasciano buchi */
+  .listino { display: flex; flex-direction: column; gap: clamp(72px, 11vw, 140px); padding-top: clamp(64px, 11vw, 140px); padding-bottom: clamp(80px, 12vw, 160px); }
+  .listino > * { min-width: 0; }
+
+  .stagione { display: grid; gap: 32px; }
+  .stagione-foto { position: relative; margin: 0; aspect-ratio: 16 / 11; overflow: clip; border-radius: 4px; background: var(--nero-3); }
+  .stagione-foto img { position: absolute; left: 0; top: -9%; width: 100%; height: 118%; object-fit: cover; filter: brightness(.85) saturate(.95); will-change: transform; }
+  .stagione-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(11,9,7,.78)); pointer-events: none; }
+  .stagione-titolo { margin: 0; font: italic 500 clamp(2.5rem, 11vw, 6rem)/.98 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
+  .stagione-titolo em, .categoria-titolo em { font-style: normal; font-weight: 400; color: var(--brace-2); }
+  .stagione-ingr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; list-style: none; margin: 28px 0 0; padding: 22px 0 0; border-top: 1px solid var(--filo);
+    font: italic 500 clamp(1.7rem, 7vw, 3rem)/1.15 var(--serif); color: var(--crema); }
+  .stagione-ingr li { display: inline-flex; align-items: center; }
+  .stagione-ingr li:not(:last-child)::after { content: ""; width: .16em; height: .16em; margin: 0 .42em; border-radius: 50%; background: var(--muto); }
+  .stagione-nota { margin: 24px 0 0; max-width: 44ch; color: var(--crema-2); }
+  @media (min-width: 900px) {
+    .stagione { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(40px, 6vw, 104px); }
+    .stagione-foto { aspect-ratio: 4 / 5; }
+  }
+
+  .categoria { position: relative; padding-top: 20px; border-top: 1px solid var(--filo-forte); }
+  .categoria-testa { position: relative; padding-bottom: 22px; }
+  .categoria-n { margin: 0 0 16px; font-size: .875rem; color: var(--crema-2); }
+  .categoria-n span { color: var(--muto); }
+  .categoria-titolo { margin: 0; font: italic 500 clamp(2.5rem, 11vw, 5.25rem)/1 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
+  .categoria-meta { margin: 14px 0 0; font-size: .875rem; color: var(--muto); }
+  .categoria-filo { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--crema); transform-origin: 0 50%; opacity: .55; }
+  .categoria-testa::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--filo); }
+
+  .voci { list-style: none; margin: 0; padding: 0; }
+  .voce { break-inside: avoid; padding: 14px 0 13px; border-bottom: 1px solid rgba(242, 236, 225, .07); }
+  .voce-riga { display: flex; align-items: baseline; align-items: last baseline; gap: 10px; margin: 0; }
+  .voce-nome { min-width: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.3; color: var(--crema); }
+  .puntini { flex: 1 1 20px; min-width: 20px; height: 1em; transform-origin: 0 50%;
+    background: radial-gradient(circle at 1.5px 1.5px, var(--filo-forte) 1px, transparent 1.4px) 0 calc(100% - 4px) / 7px 3px repeat-x; }
+  .voce-prezzo { flex: none; min-width: 4ch; text-align: right; font-size: 1.1875rem; font-weight: 600; line-height: 1.2; color: var(--crema); white-space: nowrap; }
+  .voce-ingr { margin: 4px 0 0; max-width: 52ch; font-size: .9375rem; color: var(--crema-2); }
+  .voce .conferma { margin: 6px 0 0; }
+  .segno { flex: none; display: inline-grid; place-items: center; width: 19px; height: 19px; border: 1px solid var(--filo-forte); border-radius: 50%;
+    font: 600 .625rem/1 var(--sans); color: var(--crema-2); }
+  .segno-piccante { border-color: rgba(255, 179, 107, .6); color: var(--brace-2); }
+  .voce-foto { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -14px -12px; color: var(--crema-2); align-self: center; }
+  .voce-foto svg { width: 18px; height: 18px; }
+  .voce-foto:hover { color: var(--crema); }
+
+  .vuoto { display: grid; justify-items: start; gap: 28px; padding-top: clamp(40px, 8vw, 96px); border-top: 1px solid var(--filo-forte); }
+  .vuoto-testo { margin: 0; max-width: 18ch; font: italic 500 clamp(2rem, 8vw, 3.6rem)/1.05 var(--serif); text-wrap: balance; }
+
+  .legenda { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0; padding-top: 20px; border-top: 1px solid var(--filo); font-size: .875rem; color: var(--crema-2); }
+  .legenda > span { display: inline-flex; align-items: center; gap: 10px; }
+
+  @media (min-width: 1024px) {
+    .categoria { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(40px, 5vw, 96px); padding-top: 28px; }
+    .categoria-testa { position: sticky; top: calc(var(--h-header) + var(--h-filtri) + 28px); align-self: start; transition: top .6s var(--ease); }
+    :global(.testa.via ~ main) .categoria-testa { top: calc(var(--h-filtri) + 28px); }
+    .categoria-titolo { font-size: clamp(2.6rem, 4.6vw, 4.75rem); }
+  }
+  @media (min-width: 1360px) {
+    .voci { columns: 2; column-gap: 56px; column-rule: 1px solid var(--filo); }
+  }
+
+  /* ---- 4. Da bere ---- */
+  .bere { position: relative; padding-block: clamp(100px, 16vw, 200px); border-top: 1px solid var(--filo); overflow: clip; }
+  .bere-luce { position: absolute; left: 50%; top: 30%; width: 130vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 122, 46, .1), transparent 70%); }
+  .bere-testa { position: relative; }
+  .bere-testa .titolo-2 { max-width: 12ch; }
+  .bere-testa .lede { margin-top: 24px; }
+  .gruppo { position: relative; margin-top: clamp(56px, 9vw, 112px); }
+  .gruppo-testa { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .gruppo-titolo { margin: 0; font: italic 500 clamp(2rem, 7vw, 3.25rem)/1 var(--serif); }
+  .gruppo-conta { margin: 0; font-size: .875rem; color: var(--crema-2); }
+  .fila-box { margin-top: 22px; }
+  .fila { display: flex; gap: 12px; margin: 0; padding: 0 var(--margine) 6px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--margine); scrollbar-width: none; }
+  .fila::-webkit-scrollbar { display: none; }
+  .fila:focus-visible { outline-offset: -2px; }
+  .fila-linea { height: 1px; margin: 18px var(--margine) 0; background: var(--filo); overflow: clip; }
+  .fila-linea span { display: block; height: 100%; background: var(--crema); transform-origin: 0 50%; transform: scaleX(.3); }
+
+  .sorso { position: relative; flex: 0 0 min(76vw, 320px); display: flex; flex-direction: column; scroll-snap-align: start;
+    background: var(--nero-2); border: 1px solid var(--filo); border-radius: 6px; overflow: clip; }
+  .sorso-arte { position: relative; aspect-ratio: 1 / 1; display: flex; align-items: flex-end; justify-content: center; padding-top: 22px; border-bottom: 1px solid var(--filo); overflow: clip; }
+  .sorso-alone { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(62% 52% at 50% 86%, color-mix(in srgb, var(--tinta) 46%, transparent), transparent 72%); }
+  .sorso-arte :global(.sagoma) { position: relative; height: 86%; }
+  .sorso-testo { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 22px; }
+  .sorso-meta { margin: 0; min-height: 1.4em; font-size: .875rem; color: var(--crema-2); }
+  .sorso-meta .conferma:first-child { margin-left: 0; }
+  .sorso-nome { margin: 0; font: italic 500 2.1rem/1 var(--serif); letter-spacing: -.01em; }
+  .sorso-desc { margin: 0; font-size: .9375rem; color: var(--crema-2); }
+  .sorso-note { display: grid; gap: 10px; margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--filo); font-size: .9375rem; }
+  .sorso-note dt { font-size: .875rem; color: var(--muto); }
+  .sorso-note dd { margin: 2px 0 0; color: var(--crema-2); }
+  .sorso-prezzo { margin: auto 0 0; padding-top: 16px; font-size: 1.375rem; font-weight: 600; }
+  .sorso-chiedi { font-size: .9375rem; font-weight: 400; color: var(--crema-2); }
+  .bere-nota { position: relative; margin: clamp(48px, 7vw, 80px) 0 0; max-width: 62ch; font-size: .875rem; color: var(--muto); }
+
+  /* il 3D vero (scripts/bere3d/scena.ts), come nel sito di prima: quando parte, le carte si nascondono */
+  @property --b-tinta { syntax: "<color>"; inherits: true; initial-value: #C99A3A; }
+  .bere--3d .gruppo { display: none; }
+  .b3 { --b-tinta: #C99A3A; position: relative; margin-top: clamp(32px, 6vw, 72px); transition: --b-tinta .9s ease; }
+  .b3-palco { position: relative; isolation: isolate; overflow: hidden; height: clamp(460px, 68svh, 640px);
+    background:
+      radial-gradient(46% 52% at 50% 50%, color-mix(in srgb, var(--b-tinta) 58%, transparent), transparent 72%),
+      radial-gradient(90% 46% at 50% 100%, color-mix(in srgb, var(--b-tinta) 30%, transparent), transparent 70%); }
+  .b3-tela { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; -webkit-tap-highlight-color: transparent; }
+  .b3-tela:active { cursor: grabbing; }
+  /* la parola gigante e sfocata dietro: il nome della voce davanti */
+  .b3-parola { position: absolute; left: 50%; top: 47%; z-index: -1; margin: 0; translate: -50% -50%; white-space: nowrap; pointer-events: none; user-select: none;
+    font: italic 700 min(17rem, calc(165vw / var(--lettere, 6)))/.85 var(--serif); letter-spacing: -.045em;
+    color: color-mix(in srgb, var(--b-tinta) 55%, #fff); opacity: .2; filter: blur(2.5px); }
+  .b3-freccia { position: absolute; top: 50%; z-index: 2; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; translate: 0 -50%;
+    border: 1px solid var(--filo-forte); border-radius: 50%; color: var(--crema); cursor: pointer;
+    background: color-mix(in srgb, var(--nero) 55%, transparent); backdrop-filter: blur(6px); transition: background-color .2s var(--ease); }
+  .b3-freccia:hover { background: var(--nero-3); }
+  .b3-freccia svg { width: 20px; height: 20px; }
+  .b3-freccia[data-dir="-1"] { left: var(--margine); }
+  .b3-freccia[data-dir="1"] { right: var(--margine); }
+  .b3-comandi { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 12px; }
+  .b3-gruppi { display: flex; gap: 8px; }
+  .b3-gruppo { min-height: 44px; padding: 0 18px; border: 1px solid var(--filo-forte); border-radius: 999px; background: transparent; color: var(--crema-2);
+    font: 600 .9375rem/1 var(--sans); cursor: pointer; transition: background-color .2s var(--ease), color .2s var(--ease); }
+  .b3-gruppo[aria-pressed="true"] { background: var(--crema); border-color: var(--crema); color: var(--nero); }
+  .b3-conta { min-width: 5ch; margin: 0; font-size: .875rem; color: var(--crema-2); text-align: center; }
+  .b3-scheda { max-width: 30rem; margin: 22px auto 0; text-align: center; }
+  .b3-voce { display: grid; justify-items: center; gap: 8px; }
+  .b3-voce[hidden] { display: none; }
+  .b3-tipo { margin: 0; font-size: 1rem; font-weight: 600; color: var(--crema-2); }
+  .b3-nome { margin: 0; font: italic 500 clamp(2.4rem, 9vw, 3.6rem)/1 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
+  .b3-riga { margin: 0; font-size: .9375rem; color: var(--crema-2); text-wrap: balance; }
+  .b3-note { width: 100%; margin: 8px 0 0; border-top: 1px solid var(--filo); text-align: left; font-size: .9375rem; }
+  .b3-note div { display: grid; grid-template-columns: 6.25rem 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--filo); }
+  .b3-note dt { font-size: .875rem; color: var(--muto); }
+  .b3-note dd { margin: 0; color: var(--crema); }
+  .b3-prezzo { margin: 6px 0 0; font-size: 1.75rem; font-weight: 600; }
+  .b3-aiuto { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 22px 0 0; font-size: .875rem; color: var(--muto); }
+  .b3-aiuto svg { width: 18px; height: 18px; flex: none; }
+  @media (max-width: 599px) {
+    /* telefono: le frecce scendono in basso ai lati, la scena resta tutta per il dito */
+    .b3-freccia { top: auto; bottom: 12px; translate: none; }
+  }
+
+  @media (min-width: 900px) {
+    .fila-box { max-width: 1440px; margin-inline: auto; padding-inline: var(--margine); }
+    .fila { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; padding: 0; overflow: visible; scroll-snap-type: none; }
+    .fila-linea, .gruppo-aiuto { display: none; }
+  }
+
+  /* ---- 5. Formati ---- */
+  .formati { padding-block: clamp(100px, 16vw, 200px); border-top: 1px solid var(--filo); }
+  .formati .titolo-2 { max-width: 13ch; }
+  .formati-griglia { display: grid; gap: clamp(48px, 7vw, 104px); margin-top: clamp(48px, 7vw, 88px); }
+  .formati-disegno { margin: 0; }
+  .formati-disegno svg { width: 100%; max-width: 520px; height: auto; margin: 0 auto; overflow: visible; }
+  .cerchio { fill: none; stroke: var(--filo-forte); stroke-width: .8; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke .4s var(--ease); }
+  .cerchio.acceso { stroke: var(--crema); }
+  .cerchio-cm { font: 500 7.5px var(--sans); font-stretch: 80%; fill: var(--crema-2); text-anchor: middle; }
+  .cerchio-base { stroke: var(--filo); stroke-width: .6; }
+  .formati-lista { list-style: none; margin: 0; padding: 0; }
+  .formato { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 22px; row-gap: 12px; padding: 26px 0; border-top: 1px solid var(--filo); }
+  .formato:last-child { border-bottom: 1px solid var(--filo); }
+  .formato-cm { grid-row: 1 / span 2; margin: 0; min-width: 2.1ch; font-size: clamp(3.6rem, 15vw, 6.5rem); line-height: .82; font-weight: 500; letter-spacing: -.03em; }
+  .formato-cm small { display: block; margin-top: 8px; font-size: .875rem; font-weight: 400; letter-spacing: 0; color: var(--muto); }
+  .formato-nome { margin: 0; font: italic 500 clamp(1.8rem, 5vw, 2.5rem)/1 var(--serif); }
+  .formato-dati { display: grid; gap: 10px; margin: 0; font-size: .9375rem; }
+  .formato-dati dt { font-size: .875rem; color: var(--muto); }
+  .formato-dati dd { margin: 2px 0 0; color: var(--crema); }
+  @media (min-width: 1024px) {
+    .formati-griglia { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; }
+    .formato-dati { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); column-gap: 24px; }
+  }
+
+  /* ---- 6. Impasti, consegna, note ---- */
+  .info-tre { padding-bottom: clamp(100px, 14vw, 180px); }
+  .info-tre-griglia { display: grid; gap: 40px; }
+  .info-col + .info-col { padding-top: 36px; border-top: 1px solid var(--filo); }
+  .info-titolo { margin: 0 0 18px; font: italic 500 clamp(1.8rem, 5vw, 2.4rem)/1 var(--serif); }
+  .tabella { list-style: none; margin: 0; padding: 0; }
+  .tabella > li { padding: 11px 0; border-bottom: 1px solid rgba(242, 236, 225, .07); }
+  .tabella-riga { display: flex; align-items: baseline; align-items: last baseline; gap: 10px; margin: 0; color: var(--crema); }
+  .tabella-val { flex: none; font-size: 1.0625rem; font-weight: 500; white-space: nowrap; }
+  .impasto-nota { margin: 4px 0 0; font-size: .9375rem; color: var(--crema-2); }
+  .note { display: grid; gap: 14px; list-style: none; margin: 0; padding: 0; color: var(--crema-2); }
+  .note li { position: relative; padding-left: 20px; }
+  .note li::before { content: ""; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border: 1px solid var(--crema-2); border-radius: 50%; }
+  @media (min-width: 1024px) {
+    .info-tre-griglia { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+    .info-col { padding-right: 36px; }
+    .info-col + .info-col { padding-top: 0; padding-left: 36px; border-top: 0; border-left: 1px solid var(--filo); }
+    .info-col:last-child { padding-right: 0; }
+  }
+
+  /* ---- 7. Chiama ---- */
+  .chiama { position: relative; padding-block: clamp(120px, 18vw, 240px) clamp(100px, 14vw, 180px); border-top: 1px solid var(--filo); overflow: clip; }
+  .chiama-luce { position: absolute; left: 50%; top: 40%; width: 120vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 122, 46, .2), transparent 70%); }
+  .chiama .wrap { position: relative; }
+  .chiama .titolo { max-width: 10ch; }
+  .chiama-numero { display: inline-block; margin: clamp(28px, 5vw, 56px) 0 28px; font-size: clamp(3rem, 14.5vw, 11rem); line-height: .9; font-weight: 600; letter-spacing: -.03em; color: var(--lime);
+    transform: translate(var(--x, 0), var(--y, 0)); transition: transform .5s var(--ease); }
+  .chiama-orari { max-width: 46ch; }
+  .dove { display: grid; gap: 48px; margin-top: clamp(64px, 10vw, 120px); padding-top: clamp(36px, 5vw, 56px); border-top: 1px solid var(--filo); }
+  .giorno.oggi .tabella-riga { font-weight: 600; }
+  .oggi-segno { color: var(--crema-2); font-weight: 400; }
+  .dove-indirizzo { margin: 0 0 24px; color: var(--crema-2); font-size: 1.0625rem; }
+  @media (min-width: 900px) { .dove { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(48px, 8vw, 128px); } }
+</style>
+
+<script>
+  import { scena, gsap, ScrollTrigger, ridotto, dur, scorri } from "../scripts/movimento";
+  import type { Comandi, Voce3D } from "../scripts/bere3d/scena";
+
+  const piano = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+  const conta = (n: number) => (n === 1 ? "1 voce" : `${n} voci`);
+
+  scena("menu", () => {
+    const ac = new AbortController();
+    const signal = ac.signal;
+    const passo = ridotto ? 0.35 : 1;          // con "riduci movimento" i movimenti restano, più piccoli
+    const timer: number[] = [];
+
+    /* 1. Apertura: la foto esce dal buio, poi scorrendo scende più lenta della pagina */
+    gsap.timeline({ defaults: { ease: "expo.out" } })
+      .from(".apertura-foto", { scale: 1 + 0.16 * passo, duration: dur(2.4) }, 0)
+      .fromTo(".apertura-buio", { opacity: 0.92 }, { opacity: 0, duration: dur(1.8), ease: "power2.out" }, 0)
+      .from(".apertura-pezzo", { y: 30 * passo, autoAlpha: 0, duration: dur(1.1), stagger: 0.09 }, 0.45);
+    gsap.timeline({ scrollTrigger: { trigger: ".apertura", start: "top top", end: "bottom top", scrub: ridotto ? true : 0.6 } })
+      .to(".apertura-foto img", { yPercent: 10 * passo, ease: "none" }, 0)
+      .to(".apertura-testo", { y: -70 * passo, autoAlpha: 0.15, ease: "none" }, 0);
+
+    /* numeri che contano (apertura e formati) */
+    gsap.utils.toArray<HTMLElement>("[data-numero]").forEach((el) => {
+      const fine = Number(el.dataset.numero), n = { v: 0 };
+      gsap.to(n, { v: fine, duration: dur(1.6), ease: "power3.out", delay: el.closest(".apertura") ? 0.7 : 0,
+        onStart: () => { el.textContent = "0"; }, onUpdate: () => { el.textContent = String(Math.round(n.v)); },
+        scrollTrigger: { trigger: el, start: "top 90%", once: true } });
+    });
+
+    /* 2. Listino */
+    const area = document.querySelector<HTMLElement>("[data-listino]");
+    if (area) listino(area);
+
+    function listino(area: HTMLElement) {
+      const filtri = area.querySelector<HTMLElement>("[data-filtri]");
+      const campo = area.querySelector<HTMLInputElement>("#cerca");
+      const foglio = area.querySelector<HTMLElement>(".listino");
+      if (!filtri || !campo || !foglio) return;
+      const lente = area.querySelector<HTMLButtonElement>("[data-lente]");
+      const gruppo = area.querySelector<HTMLElement>("[data-schede]");
+      const schede = Array.from(area.querySelectorAll<HTMLButtonElement>("[data-scheda]"));
+      const sezioni = Array.from(area.querySelectorAll<HTMLElement>("[data-cat]"));
+      const stagione = area.querySelector<HTMLElement>("[data-stagione]");
+      const vuoto = area.querySelector<HTMLElement>("[data-vuoto]");
+      const vuotoTesto = area.querySelector<HTMLElement>("[data-vuoto-testo]");
+      const vuotoAzione = area.querySelector<HTMLButtonElement>("[data-vuoto-azione]");
+      const esito = area.querySelector<HTMLElement>("[data-esito]");
+      const voci = Array.from(area.querySelectorAll<HTMLElement>(".voce"));
+      const puntini = voci.map((v) => v.querySelector(".puntini")).filter(Boolean) as Element[];
+
+      /* la barra compare solo con lo script; la sua altezza dice dove si fermano le teste delle categorie */
+      filtri.hidden = false;
+      const misura = () => area.style.setProperty("--h-filtri", filtri.offsetHeight + "px");
+      misura();
+      const ro = new ResizeObserver(misura);
+      ro.observe(filtri);
+      signal.addEventListener("abort", () => ro.disconnect());
+
+      /* entrata delle voci a gruppi, con i puntini che si tirano fino al prezzo */
+      gsap.set(voci, { autoAlpha: 0, y: 16 * passo });
+      const entrate = ScrollTrigger.batch(voci, {
+        start: "top 95%", once: true,
+        onEnter: (els) => {
+          gsap.to(els, { autoAlpha: 1, y: 0, duration: dur(0.9), ease: "expo.out", stagger: 0.045, overwrite: true });
+          gsap.from(els.map((e) => e.querySelector(".puntini")).filter(Boolean), { scaleX: 0, duration: dur(1.1), ease: "power3.out", stagger: 0.045, delay: 0.08 });
+        }
+      });
+      // al primo filtro o ricerca le entrate si fermano e tutto resta visibile
+      let rivelato = false;
+      const mostraTutto = () => {
+        if (rivelato) return;
+        rivelato = true;
+        entrate.forEach((t) => t.kill());
+        gsap.killTweensOf(voci);
+        gsap.killTweensOf(puntini);
+        gsap.set(voci, { clearProps: "opacity,visibility,transform" });
+        gsap.set(puntini, { clearProps: "transform" });
+      };
+
+      /* filo sotto il titolo della categoria: sul computer segue la lettura (testa ferma), sul telefono si tira entrando */
+      const largo = matchMedia("(min-width: 1024px)").matches;
+      sezioni.forEach((sec) => {
+        const filo = sec.querySelector(".categoria-filo");
+        if (!filo) return;
+        if (largo) gsap.fromTo(filo, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: sec, start: "top 55%", end: "bottom 55%", scrub: true } });
+        else gsap.fromTo(filo, { scaleX: 0 }, { scaleX: 1, duration: dur(1.3), ease: "expo.out", scrollTrigger: { trigger: sec, start: "top 85%", once: true } });
+      });
+
+      /* foto della stagione: scorre dentro la cornice */
+      const fotoS = area.querySelector(".stagione-foto img");
+      if (fotoS) gsap.fromTo(fotoS, { yPercent: -6 * passo }, { yPercent: 6 * passo, ease: "none",
+        scrollTrigger: { trigger: ".stagione-foto", start: "top bottom", end: "bottom top", scrub: true } });
+      const ingr = area.querySelector(".stagione-ingr");
+      if (ingr) gsap.from(ingr.children, { y: 24 * passo, autoAlpha: 0, duration: dur(1), ease: "expo.out", stagger: 0.07,
+        scrollTrigger: { trigger: ingr, start: "top 88%", once: true } });
+
+      /* ---------- filtri e ricerca ---------- */
+      let cat = "tutte", q = "";
+      const rinfresca = () => { clearTimeout(timer[0]); timer[0] = window.setTimeout(() => ScrollTrigger.refresh(), 200); };
+      const annuncia = (n: number) => {
+        clearTimeout(timer[1]);
+        timer[1] = window.setTimeout(() => { if (esito) esito.textContent = n ? conta(n) : (vuotoTesto?.textContent || "Nessuna voce"); }, 350);
+      };
+
+      function applica() {
+        let visti = 0, tutti = 0;
+        const per: Record<string, number> = {};
+        sezioni.forEach((sec) => {
+          const id = sec.dataset.cat || "";
+          let n = 0;
+          sec.querySelectorAll<HTMLElement>(".voce").forEach((v) => {
+            const si = !q || (v.dataset.cerca || "").includes(q);
+            v.hidden = !si;
+            if (si) n++;
+          });
+          per[id] = n;
+          tutti += n;
+          const vista = n > 0 && (cat === "tutte" || cat === id);
+          sec.hidden = !vista;
+          if (vista) visti += n;
+          const quante = sec.querySelector("[data-quante]");
+          if (quante) quante.textContent = conta(n);
+        });
+        schede.forEach((b) => {
+          const id = b.dataset.scheda || "";
+          const n = id === "tutte" ? tutti : per[id] || 0;
+          const el = b.querySelector("[data-n]");
+          if (el) el.textContent = String(n);
+          b.classList.toggle("zero", n === 0);
+          b.setAttribute("aria-pressed", String(id === cat));
+        });
+        if (stagione) stagione.hidden = cat !== "tutte" || !!q;
+        if (vuoto && vuotoTesto && vuotoAzione) {
+          vuoto.hidden = visti > 0;
+          if (!visti) {
+            const altrove = cat !== "tutte" && tutti > 0;
+            const nome = sezioni.find((s) => s.dataset.cat === cat)?.dataset.nome || "";
+            vuotoTesto.textContent = `Nessuna voce con “${campo!.value.trim()}”` + (altrove ? ` in ${nome.toLowerCase()}` : "");
+            vuotoAzione.textContent = altrove ? "Cerca in tutto il listino" : "Svuota la ricerca";
+            vuotoAzione.dataset.azione = altrove ? "tutte" : "svuota";
+          }
+        }
+        return visti;
+      }
+
+      // dentro il listino, cambiando filtro si torna all'inizio del foglio, appena sotto la barra
+      const portaSu = () => {
+        const testa = document.querySelector<HTMLElement>(".testa");
+        const sopra = (testa?.offsetHeight || 64) + filtri.offsetHeight;
+        const top = foglio.getBoundingClientRect().top;
+        if (top >= sopra - 1) return;
+        scorri(Math.max(0, scrollY + top - sopra));
+      };
+      const aggiorna = (su = true) => {
+        mostraTutto();
+        annuncia(applica());
+        if (su) portaSu();
+        rinfresca();
+      };
+
+      schede.forEach((b) => b.addEventListener("click", () => {
+        cat = b.dataset.scheda || "tutte";
+        aggiorna();
+        if (gruppo) gruppo.scrollTo({ left: b.offsetLeft - (gruppo.clientWidth - b.offsetWidth) / 2, behavior: ridotto ? "auto" : "smooth" });
+      }, { signal }));
+
+      const svuota = () => { campo.value = ""; q = ""; aggiorna(false); };
+      campo.addEventListener("input", () => { q = piano(campo.value.trim()); aggiorna(); }, { signal });
+
+      // telefono: la lente apre il campo sopra le categorie e diventa una X che chiude (e svuota)
+      const stretto = matchMedia("(max-width: 719px)");
+      const espandi = (si: boolean, fuoco = true) => {
+        if (!lente) return;
+        filtri.classList.toggle("cerca-aperta", si);
+        lente.setAttribute("aria-expanded", String(si));
+        lente.setAttribute("aria-label", si ? "Chiudi la ricerca" : "Cerca nel listino");
+        if (gruppo) gruppo.inert = si && stretto.matches;
+        if (!fuoco) return;
+        if (si) campo.focus();
+        else lente.focus();
+      };
+      lente?.addEventListener("click", () => {
+        if (filtri.classList.contains("cerca-aperta")) { if (campo.value) svuota(); espandi(false); }
+        else espandi(true);
+      }, { signal });
+      campo.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          if (campo.value) svuota();
+          if (stretto.matches) espandi(false);
+        } else if (e.key === "Enter" && stretto.matches) {
+          e.preventDefault();
+          campo.blur();                            // si chiude la tastiera e si vedono i risultati
+        }
+      }, { signal });
+      campo.addEventListener("blur", () => {
+        timer[2] = window.setTimeout(() => {
+          if (stretto.matches && !campo.value.trim() && document.activeElement !== campo && document.activeElement !== lente) espandi(false, false);
+        }, 160);
+      }, { signal });
+      stretto.addEventListener("change", (e) => {
+        if (!e.matches) espandi(false, false);
+        else if (campo.value.trim()) espandi(true, false);
+      }, { signal });
+
+      vuotoAzione?.addEventListener("click", () => {
+        if (vuotoAzione.dataset.azione === "tutte") cat = "tutte";
+        else { campo.value = ""; q = ""; }
+        aggiorna(false);
+        campo.focus();
+      }, { signal });
+    }
+
+    /* 3. Da bere: le carte salgono, il filo delle sagome si disegna, il liquido sale */
+    gsap.utils.toArray<HTMLElement>(".fila").forEach((fila) => {
+      const carte = fila.querySelectorAll(".sorso");
+      gsap.timeline({ scrollTrigger: { trigger: fila, start: "top 86%", once: true } })
+        .from(carte, { y: 50 * passo, autoAlpha: 0, duration: dur(1.1), ease: "expo.out", stagger: 0.09 })
+        .from(fila.querySelectorAll(".sorso-alone"), { opacity: 0, scale: 0.6, duration: dur(1.4), ease: "power2.out", stagger: 0.09 }, 0.15)
+        .from(fila.querySelectorAll(".sagoma-filo"), { strokeDashoffset: 1, duration: dur(1.6), ease: "power2.inOut", stagger: 0.09 }, 0.15)
+        .from(fila.querySelectorAll(".sagoma-liquido"), { attr: { y: 286 }, duration: dur(1.5), ease: "power3.out", stagger: 0.09 }, 0.45);
+
+      // telefono: la linea sotto la fila dice quanto si è scorso; la fila prende il fuoco (tastiera) solo se scorre davvero
+      const linea = fila.parentElement?.querySelector<HTMLElement>("[data-fila-linea]");
+      const segui = () => {
+        const tot = fila.scrollWidth;
+        fila.tabIndex = tot > fila.clientWidth + 1 ? 0 : -1;
+        if (linea) linea.style.transform = `scaleX(${tot > 0 ? Math.min(1, (fila.scrollLeft + fila.clientWidth) / tot) : 1})`;
+      };
+      fila.addEventListener("scroll", segui, { passive: true, signal });
+      addEventListener("resize", segui, { signal });
+      segui();
+    });
+    if (document.querySelector(".bere-luce")) gsap.fromTo(".bere-luce", { scale: 0.7, opacity: 0.4 }, { scale: 1.1, opacity: 1, ease: "none",
+      scrollTrigger: { trigger: ".bere", start: "top bottom", end: "bottom top", scrub: true } });
+
+    /* 3b. Da bere in 3D vero (come il sito di prima). Con WebGL (e senza risparmio dati) il modulo three si carica
+       quando la sezione si avvicina; finché non è pronto, o se manca il WebGL, restano le carte. */
+    const sezBere = document.querySelector<HTMLElement>(".bere");
+    const palco = sezBere?.querySelector<HTMLElement>("[data-bere3d]");
+    if (sezBere && palco) bere3d(sezBere, palco);
+
+    function bere3d(sez: HTMLElement, palco: HTMLElement) {
+      const conWebgl = () => {
+        try {
+          const c = document.createElement("canvas");
+          const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+          gl?.getExtension("WEBGL_lose_context")?.loseContext();
+          return !!gl;
+        } catch { return false; }
+      };
+      const risparmio = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      let voci: Voce3D[] = [];
+      try { voci = JSON.parse(palco.dataset.voci || "[]"); } catch { /* restano le carte */ }
+      if (voci.length < 2 || risparmio || !conWebgl()) return;
+
+      const nBib = Number(palco.dataset.nbib) || 0;
+      const box = palco.querySelector<HTMLElement>(".b3-palco")!;
+      const parola = palco.querySelector<HTMLElement>("[data-parola]");
+      const conta3d = palco.querySelector<HTMLElement>("[data-conta3d]");
+      const gruppi = Array.from(palco.querySelectorAll<HTMLButtonElement>(".b3-gruppo"));
+      const schede = Array.from(palco.querySelectorAll<HTMLElement>("[data-voce3d]"));
+      let ctrl: Comandi | null = null, finito = false, prima = true;
+
+      const cambia = (i: number, d: Voce3D, tinta: string) => {
+        palco.style.setProperty("--b-tinta", tinta);
+        if (parola) { parola.textContent = d.nome; parola.style.setProperty("--lettere", String(Math.max(4, d.nome.length))); }
+        if (conta3d) conta3d.textContent = String(i + 1).padStart(2, "0");
+        gruppi.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.gruppo === (i < nBib ? "bibite" : "birre"))));
+        schede.forEach((s, k) => { s.hidden = k !== i; });
+        if (!prima && schede[i]) gsap.fromTo(schede[i], { opacity: 0, y: 10 * passo }, { opacity: 1, y: 0, duration: dur(0.45), ease: "expo.out" });
+        prima = false;
+      };
+      palco.querySelectorAll<HTMLButtonElement>(".b3-freccia").forEach((b) => b.addEventListener("click", () => ctrl?.vai(Number(b.dataset.dir)), { signal }));
+      gruppi.forEach((b) => b.addEventListener("click", () => ctrl?.vaiA(Number(b.dataset.vai)), { signal }));
+
+      const carica = () => import("../scripts/bere3d/scena")
+        .then((m) => m.avvia(box, voci, { cambia, ridotto }))
+        .then((c) => {
+          if (!c) return;
+          if (finito) { c.ferma(); return; }
+          ctrl = c;
+          palco.hidden = false;
+          sez.classList.add("bere--3d");
+          ScrollTrigger.refresh();
+          gsap.from(box, { opacity: 0, duration: dur(1.2), ease: "power2.out" });
+        })
+        .catch(() => { /* restano le carte */ });
+      const io = new IntersectionObserver((v) => { if (v.some((x) => x.isIntersecting)) { io.disconnect(); carica(); } }, { rootMargin: "1200px 0px" });
+      io.observe(sez);
+      signal.addEventListener("abort", () => { finito = true; io.disconnect(); ctrl?.ferma(); ctrl = null; });
+    }
+
+    /* 4. Formati: i cerchi si disegnano con lo scorrimento, dal più grande */
+    if (document.querySelector(".formati-disegno")) {
+      gsap.timeline({ scrollTrigger: { trigger: ".formati-disegno", start: "top 82%", end: "bottom 60%", scrub: ridotto ? true : 0.6 } })
+        .from(".cerchio", { strokeDashoffset: 1, stagger: 0.22, ease: "none" }, 0)
+        .from(".cerchio-cm", { autoAlpha: 0, stagger: 0.22, ease: "none" }, 0.3);
+      document.querySelectorAll<HTMLElement>(".formato").forEach((li) => {
+        const cerchio = document.querySelector(`.cerchio[data-id="${li.dataset.id}"]`);
+        li.addEventListener("pointerenter", () => cerchio?.classList.add("acceso"), { signal });
+        li.addEventListener("pointerleave", () => cerchio?.classList.remove("acceso"), { signal });
+      });
+    }
+
+    /* 5. Chiama: il numero cresce entrando, la luce si accende */
+    gsap.from(".chiama-numero", { scale: 0.86, autoAlpha: 0, duration: dur(1.4), ease: "expo.out",
+      scrollTrigger: { trigger: ".chiama-numero", start: "top 90%", once: true } });
+    gsap.fromTo(".chiama-luce", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: "none",
+      scrollTrigger: { trigger: ".chiama", start: "top bottom", end: "center center", scrub: true } });
+
+    /* il giorno di oggi negli orari (la pagina statica non sa che giorno è) */
+    const oggi = new Date().getDay();
+    document.querySelectorAll<HTMLElement>("[data-giorno]").forEach((riga) => {
+      const si = Number(riga.dataset.giorno) === oggi;
+      riga.classList.toggle("oggi", si);
+      const segno = riga.querySelector<HTMLElement>("[data-oggi]");
+      if (segno) segno.hidden = !si;
+    });
+
+    return () => { ac.abort(); timer.forEach((t) => clearTimeout(t)); };
+  });
+</script>

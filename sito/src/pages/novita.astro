@@ -1,0 +1,414 @@
+---
+/* NOVITÀ DI STAGIONE – "Cinema scuro". Rifatta dalla pagina attuale (novita.html, js/novita.js, css/novita.css).
+   Contenuti, tutti dai dati del sito attuale (niente da scrivere qui):
+   - data/menu.js → stagione: nome, ingredienti, nota e pizze (+ le pizze del listino con stagionale: true);
+     elenco vuoto = l'invito a chiedere al telefono, come oggi. confermare: true = solo in anteprima, segnata.
+   - data/foto.js → galleria: le foto con stagione: true (e vetrina diversa da false) sono i capitoli "Una per una",
+     insieme alle pizze di stagione che hanno una foto. Le clip (FOTO.clip) per ora sono vuote: solo foto. */
+import Base from "../layouts/Base.astro";
+import Capitolo from "../components/novita/Capitolo.astro";
+import { INFO, MENU, FOTO, url, euro, type Pizza } from "../lib/dati";
+import { riepilogo, GIORNI } from "../lib/orari";
+import { immagine, maiuscola, daFoto, daPizza, type Voce } from "../components/novita/aiuti";
+
+const tel = `tel:${INFO.telefonoLink}`;
+const r = riepilogo(INFO.orari);
+const st = MENU.stagione;
+const diStagione = (st.ingredienti || []).map((x) => x.toLowerCase());
+const eDiStagione = (x: string) => diStagione.some((s) => x.toLowerCase().includes(s));
+
+/* le pizze di stagione: stagione.pizze + quelle del listino con stagionale: true (come js/main.js → pizzeStagione) */
+type PizzaS = Pizza & { stagionale?: boolean };
+const pizze: Pizza[] = [...(st.pizze || []), ...MENU.categorie.flatMap((c) => c.pizze as PizzaS[]).filter((p) => p.stagionale)]
+  .filter((p) => !p.confermare || INFO.anteprima);
+
+/* i capitoli: le foto di stagione + le pizze di stagione con una foto non già presente */
+const fotoStagione = FOTO.galleria.filter((f) => f.stagione && f.vetrina !== false);
+const voci: Voce[] = [
+  ...fotoStagione.map(daFoto),
+  ...pizze.filter((p) => p.foto && !fotoStagione.some((f) => f.file === p.foto)).map(daPizza)
+];
+const ruota = voci.slice(0, 8).map((v) => immagine(v.file));
+/* le pizze di stagione senza foto: niente capitolo, una riga con il prezzo in fondo a "Una per una" */
+const senzaFoto = pizze.filter((p) => !p.foto);
+const consegna = (MENU.consegna as Array<{ quando: string; prezzo: string }>) || [];
+const ORDINE = [1, 2, 3, 4, 5, 6, 0];
+const GLIFI: Record<string, [string, string]> = { vegetariana: ["V", "Vegetariana"], piccante: ["P", "Piccante"] };
+/* velocità delle righe degli ingredienti: ognuna scivola per conto suo */
+const VELOCITA = [1, 0.55, 0.85, 0.4, 0.7, 0.6, 0.9];
+const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
+---
+<Base pagina="novita" titolo="Novità di stagione – La Vespa, pizzeria da asporto"
+  descrizione="Le pizze di stagione della Vespa, pizzeria da asporto in Via Statue 147 a Mottinello Nuovo: ingredienti del periodo e prodotti del territorio. Si ordinano al telefono.">
+
+  <!-- 1. Apertura: la ruota delle pizze di stagione gira piano, la stagione al centro -->
+  <section class="testa-n" aria-labelledby="titolo-novita">
+    <div class="testa-n-luce" aria-hidden="true"></div>
+    <div class="wrap testa-n-griglia">
+      {ruota.length >= 3 && (
+        <div class="ruota-cornice" aria-hidden="true">
+          <div class="ruota" style={`--n:${ruota.length}`}>
+            <div class="ruota-orbita"></div>
+            <div class="ruota-giro">
+              {ruota.map((f, i) => (
+                <span class="ruota-voce" style={`--i:${i}`}>
+                  <span class="ruota-pop"><span class="ruota-disco">
+                    <img src={f.mini} alt="" width={f.miniW} height={f.miniH} decoding="async">
+                  </span></span>
+                </span>
+              ))}
+            </div>
+            <p class="ruota-centro"><span>Di stagione</span><b>{st.nome}</b></p>
+          </div>
+        </div>
+      )}
+      <div class="testa-n-testo">
+        <p class="occhiello">Novità · {st.nome}</p>
+        <h1 class="titolo" id="titolo-novita" data-righe>Le pizze <em>di&nbsp;stagione</em></h1>
+        <p class="lede" data-entra="0.2">Prodotti del territorio, freschi e di stagione.</p>
+        <div class="azioni" data-entra="0.3">
+          <a class="btn btn-chiama" href={tel} data-magnete><span class="anello" aria-hidden="true"></span>Chiedile al telefono</a>
+          {voci.length > 0 && <a class="btn btn-vuoto" href="#capitoli" data-magnete>Guardale una per una</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Una per una: ogni pizza di stagione è un capitolo a tutto schermo (come il sito attuale);
+       senza voci, l'invito a chiedere al telefono -->
+  <section class="capitoli" id="capitoli" aria-labelledby="titolo-capitoli">
+    <div class="wrap capitoli-testa">
+      <p class="occhiello">Una per una</p>
+      <h2 class="titolo-2" id="titolo-capitoli" data-righe>Dal banco, <em>in questo periodo</em></h2>
+      {INFO.anteprima && !pizze.length && voci.length > 0 && (
+        <p class="nota-anteprima" data-entra="0.1"><span class="da-confermare">da confermare</span> Solo in anteprima: per ora le foto di stagione.</p>
+      )}
+      {!voci.length && !senzaFoto.length && (
+        <p class="lede capitoli-vuoto" data-entra>Le pizze di stagione cambiano con il periodo. <a href={tel}>Chiedi al telefono</a> quelle di oggi.</p>
+      )}
+    </div>
+    {voci.map((v, i) => <Capitolo voce={v} i={i} n={voci.length} diStagione={diStagione} tel={tel} />)}
+    {senzaFoto.length > 0 && (
+      <div class="wrap carta">
+        <ol class="carta-elenco">
+          {senzaFoto.map((p) => (
+            <li class="carta-voce" data-entra>
+              <div class="carta-riga">
+                <h3 class="carta-nome">{p.nome}</h3>
+                {(p.tag || []).filter((t) => GLIFI[t]).map((t) => <span class="glifo" title={GLIFI[t][1]}><span aria-hidden="true">{GLIFI[t][0]}</span><span class="sr">{GLIFI[t][1]}</span></span>)}
+                <span class="carta-puntini" aria-hidden="true"></span>
+                <p class="carta-prezzo cifre">{p.prezzo ? `${euro(p.prezzo)} €` : "– €"}</p>
+              </div>
+              {(p.ingredienti || []).length > 0 && (
+                <p class="carta-ingr">{(p.ingredienti || []).map((x, j) => (
+                  <>{j > 0 && ", "}{eDiStagione(x)
+                    ? <span class="di-stagione">{j === 0 ? maiuscola(x) : x}<span class="sr"> (di stagione)</span></span>
+                    : (j === 0 ? maiuscola(x) : x)}</>
+                ))}</p>
+              )}
+              {p.confermare && <span class="da-confermare">da confermare</span>}
+            </li>
+          ))}
+        </ol>
+        <p class="carta-nota">La classica da 33 cm.</p>
+      </div>
+    )}
+  </section>
+
+  <!-- 4. Ingredienti di stagione: ogni parola scivola alla sua velocità -->
+  {st.ingredienti.length > 0 && (
+    <section class="ingr" aria-labelledby="titolo-ingr">
+      <div class="wrap">
+        <p class="occhiello">Ingredienti di stagione</p>
+        <h2 class="titolo-2" id="titolo-ingr" data-righe>Gli ingredienti <em>del periodo</em></h2>
+        {st.nota && <p class="lede" data-entra>{st.nota}</p>}
+      </div>
+      <ul class="ingr-elenco">
+        {st.ingredienti.map((x, i) => (
+          <li class="ingr-voce" data-v={VELOCITA[i % VELOCITA.length]} style={`--sp:${SPOSTA[i % SPOSTA.length]}`}>
+            <span class="ingr-filo" aria-hidden="true"></span>
+            <span class="ingr-parola"><span>{maiuscola(x)}</span></span>
+            <span class="ingr-n cifre" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="wrap" data-entra><a class="btn btn-vuoto" href={url("menu.html")} data-magnete>Formati e supplementi nel listino</a></div>
+    </section>
+  )}
+
+  <!-- 5. Chiama: titolo, numero, orari, consegna, indirizzo -->
+  <section class="chiama-n" aria-labelledby="titolo-chiama">
+    <div class="chiama-luce" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="occhiello">Si ordina solo al telefono</p>
+      <h2 class="titolo" id="titolo-chiama" data-righe data-righe-manuali>Chiedile <em data-quando>stasera</em>.</h2>
+      <div class="chiama-numero-box"><a class="chiama-numero cifre" href={tel} data-magnete>{INFO.telefono}</a></div>
+      <p class="chiama-stato" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span></p>
+      <p class="lede chiama-orari" data-entra>Ritiro al banco in {INFO.indirizzo}, oppure consegna a casa.</p>
+
+      <div class="info-tre">
+        <div data-entra>
+          <h3 class="piccolo">Orari</h3>
+          <dl class="tabella">
+            {ORDINE.map((g) => {
+              const o = INFO.orari[g];
+              return <div data-giorno={g}><dt>{GIORNI[g]}</dt><dd class="cifre">{o ? `${o[0]}–${o[1]}` : "Chiuso"}</dd></div>;
+            })}
+          </dl>
+        </div>
+        {consegna.length > 0 && (
+          <div data-entra="0.08">
+            <h3 class="piccolo">Consegna a domicilio</h3>
+            <dl class="tabella">
+              {consegna.map((c) => <div><dt>{c.quando}</dt><dd class="cifre">{c.prezzo}</dd></div>)}
+            </dl>
+          </div>
+        )}
+        <div data-entra="0.16">
+          <h3 class="piccolo">Dove</h3>
+          <p class="info-dove">{INFO.indirizzo}<br>{INFO.citta}</p>
+          <a class="info-link" href={url("contatti.html")}>Come arrivare</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---- 1. Apertura ---- */
+  .testa-n { position: relative; overflow: clip; padding: calc(var(--h-header) + 8px) 0 clamp(88px, 14vw, 160px); }
+  .testa-n-luce { position: absolute; left: 50%; top: 28%; width: 120vmax; height: 80vmax; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,122,46,.16), transparent 70%); }
+  .testa-n-griglia { position: relative; display: grid; }
+  .ruota-cornice { display: flex; justify-content: center; -webkit-mask-image: linear-gradient(#000 50%, transparent 94%); mask-image: linear-gradient(#000 50%, transparent 94%); }
+  .ruota { position: relative; width: min(88vw, 470px); aspect-ratio: 1; }
+  .ruota-orbita { position: absolute; inset: 16%; border-radius: 50%; border: 1px solid var(--filo); }
+  .ruota-giro { position: absolute; inset: 0; animation: gira 90s linear infinite; }
+  .ruota-voce { --a: calc(var(--i) * 360deg / var(--n)); position: absolute; left: 35%; top: 35%; width: 30%; height: 30%;
+    transform: rotate(var(--a)) translateY(-113%) rotate(calc(-1 * var(--a))); }
+  .ruota-pop { display: block; width: 100%; height: 100%; }
+  .ruota-disco { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--nero-3);
+    box-shadow: 0 0 0 1px var(--filo), 0 24px 50px -20px rgba(0,0,0,.85); animation: gira 90s linear infinite reverse; }
+  .ruota-disco img { width: 100%; height: 100%; object-fit: cover; scale: 1.25; }
+  .ruota-centro { position: absolute; inset: 33%; margin: 0; border-radius: 50%; container-type: inline-size;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6%; text-align: center;
+    background: radial-gradient(circle at 50% 30%, var(--nero-3), var(--nero)); border: 1px solid var(--filo-forte); }
+  .ruota-centro span { font: 500 .75rem/1.2 var(--sans); color: var(--muto); }
+  .ruota-centro b { font: italic 500 15cqi/1.02 var(--serif); color: var(--crema); }
+  @keyframes gira { to { rotate: 360deg; } }
+  .testa-n-testo { position: relative; }
+  .ruota-cornice + .testa-n-testo { margin-top: clamp(-110px, -20vw, -56px); }
+  .testa-n .titolo { max-width: 12ch; margin-bottom: 24px; }
+  .testa-n .lede { margin-bottom: 28px; }
+  .azioni { display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (min-width: 900px) {
+    .testa-n { min-height: 100svh; display: flex; align-items: center; padding-bottom: 72px; }
+    .testa-n-griglia { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 4vw, 80px); }
+    .ruota-cornice { order: 2; -webkit-mask-image: none; mask-image: none; }
+    .ruota { width: min(44vw, 640px, 76svh); }
+    .ruota-cornice + .testa-n-testo { margin-top: 0; }
+    .testa-n .titolo { font-size: clamp(4rem, 8.4vw, 9.5rem); }
+  }
+
+  /* ---- 2. Capitoli: l'introduzione (i capitoli in components/novita/Capitolo.astro) ---- */
+  .capitoli-testa { padding-block: clamp(100px, 16vw, 200px) clamp(56px, 9vw, 110px); }
+  .capitoli-testa .titolo-2 { max-width: 12ch; margin-bottom: 0; }
+  .capitoli-testa .lede { margin-top: 28px; }
+  .nota-anteprima { max-width: 62ch; margin: 32px 0 0; padding-top: 18px; border-top: 1px solid var(--filo); font-size: .875rem; color: var(--muto); }
+  .da-confermare { display: inline-block; margin-right: 8px; padding: 4px 9px; border: 1px dashed var(--filo-forte); border-radius: 999px;
+    font: 500 .75rem/1 var(--sans); color: var(--muto); vertical-align: 1px; }
+
+  .capitoli-vuoto { max-width: 30ch; font: italic 400 clamp(1.5rem, 4.6vw, 2.6rem)/1.2 var(--serif); color: var(--crema-2); }
+  .capitoli-vuoto a { color: var(--crema); text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  .capitoli-vuoto a:hover { color: var(--lime); }
+
+  /* ---- le pizze di stagione senza foto ---- */
+  .carta { padding-block: clamp(40px, 8vw, 96px) clamp(60px, 10vw, 120px); }
+  .carta-elenco { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--filo); }
+  .carta-voce { padding: 20px 0 18px; border-bottom: 1px solid var(--filo); }
+  .carta-riga { display: flex; align-items: baseline; gap: 10px; }
+  .carta-nome { margin: 0; font: italic 500 clamp(1.5rem, 5vw, 2.4rem)/1.1 var(--serif); }
+  .carta-puntini { flex: 1; min-width: 24px; border-bottom: 1px dotted var(--filo-forte); transform: translateY(-.3em); }
+  .carta-prezzo { margin: 0; font-size: 1.25rem; font-weight: 600; white-space: nowrap; }
+  .carta-ingr { margin: 6px 0 0; font-size: .9375rem; color: var(--crema-2); }
+  .carta-ingr .di-stagione { color: var(--crema); border-bottom: 1px solid var(--brace-2); }
+  .carta-nota { margin: 24px 0 0; font-size: .875rem; color: var(--muto); }
+  .carta-voce .da-confermare { margin-top: 10px; }
+  .glifo { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--filo-forte);
+    font: 600 .6875rem/1 var(--sans); color: var(--crema-2); }
+
+  /* ---- 4. Ingredienti ---- */
+  .ingr { padding-block: clamp(80px, 12vw, 160px) clamp(110px, 18vw, 220px); overflow: clip; }
+  .ingr .titolo-2 { max-width: 12ch; margin-bottom: 28px; }
+  .ingr-elenco { list-style: none; margin: clamp(48px, 8vw, 100px) 0; padding: 0; border-bottom: 1px solid var(--filo); }
+  .ingr-voce { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: clamp(8px, 1.4vw, 18px) var(--margine) clamp(4px, .8vw, 10px); overflow: clip; }
+  .ingr-filo { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--filo); }
+  .ingr-parola { display: block; overflow: clip; margin-left: calc(var(--sp, 0) * 1vw); padding: 0 .14em .08em 0;
+    font: italic 500 clamp(3.4rem, 17vw, 12rem)/1 var(--serif); letter-spacing: -.025em; white-space: nowrap; will-change: transform; }
+  .ingr-parola > span { display: block; }
+  @supports (-webkit-text-stroke: 1px black) {
+    .ingr-voce:nth-child(even) .ingr-parola { color: transparent; -webkit-text-stroke: 1px var(--crema); }
+  }
+  .ingr-n { flex: none; padding-top: .9em; font-size: .8125rem; color: var(--muto); }
+  .piccolo { margin: 0 0 14px; font: 500 .8125rem/1.2 var(--sans); color: var(--muto); }
+
+  /* ---- 5. Chiama ---- */
+  .chiama-n { position: relative; padding-block: clamp(110px, 18vw, 240px) clamp(80px, 12vw, 160px); border-top: 1px solid var(--filo); overflow: clip; }
+  .chiama-luce { position: absolute; left: 50%; top: 40%; width: 120vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,122,46,.2), transparent 70%); }
+  .chiama-n .wrap { position: relative; }
+  .chiama-n .titolo { max-width: 10ch; }
+  .chiama-numero-box { margin: clamp(28px, 5vw, 56px) 0 22px; }
+  .chiama-numero { display: inline-block; font-size: clamp(3rem, 14.5vw, 12rem); line-height: .9; font-weight: 600; letter-spacing: -.03em; color: var(--lime);
+    transform: translate(var(--x, 0), var(--y, 0)); transition: transform .5s var(--ease), color .3s; }
+  .chiama-numero:hover { color: var(--lime-su); }
+  .chiama-stato { margin: 0 0 10px; font-weight: 600; }
+  .chiama-orari { max-width: 46ch; }
+  .info-tre { display: grid; gap: 40px; margin-top: clamp(64px, 10vw, 120px); padding-top: 32px; border-top: 1px solid var(--filo); }
+  .tabella { margin: 0; }
+  .tabella div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--filo); font-size: .9375rem; color: var(--crema-2); }
+  .tabella dt { margin: 0; }
+  .tabella dd { margin: 0; text-align: right; }
+  .tabella [aria-current="date"] { color: var(--crema); }
+  .tabella [aria-current="date"] dt::after { content: " · oggi"; color: var(--muto); }
+  .info-dove { margin: 0 0 6px; color: var(--crema-2); }
+  .info-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--crema); text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 4px; }
+  .info-link:hover { text-decoration-color: var(--lime); }
+  @media (min-width: 900px) { .info-tre { grid-template-columns: repeat(3, 1fr); gap: 56px; } }
+</style>
+
+<script>
+  import { scena, gsap, ScrollTrigger, SplitText, ridotto, dur, telefono } from "../scripts/movimento";
+  import { GIORNI, type Orari } from "../lib/orari";
+
+  /* "stasera" se oggi è aperto e non è ancora l'ora di chiusura, poi "domani", poi il giorno (come js/main.js → quando) */
+  function quando(orari: Orari, d = new Date()) {
+    const minuti = (s: string) => { const [h, m] = s.split(":"); return +h * 60 + +m; };
+    const o = orari[d.getDay()];
+    if (o && d.getHours() * 60 + d.getMinutes() < minuti(o[1])) return "stasera";
+    for (let i = 1; i <= 7; i++) {
+      const g = (d.getDay() + i) % 7;
+      if (orari[g]) return i === 1 ? "domani" : GIORNI[g].toLowerCase();
+    }
+    return "stasera";
+  }
+
+  scena("novita", () => {
+    const k = ridotto ? 0.5 : 1;                       // ampiezza dei movimenti: dimezzata con "riduci movimento"
+    const scrub = ridotto ? true : 0.6;
+    if (telefono()) ScrollTrigger.config({ ignoreMobileResize: true });
+
+    /* 0. Quello che dipende dall'ora: "Chiedile stasera/domani", il giorno di oggi negli orari */
+    const dati = document.getElementById("orari-dati");
+    const orari = dati ? (JSON.parse(dati.textContent || "{}") as Orari) : null;
+    const em = document.querySelector<HTMLElement>("[data-quando]");
+    if (orari && em) em.textContent = quando(orari);
+    const oggi = String(new Date().getDay());
+    document.querySelectorAll<HTMLElement>("[data-giorno]").forEach((el) => {
+      if (el.dataset.giorno === oggi) el.setAttribute("aria-current", "date"); else el.removeAttribute("aria-current");
+    });
+
+    /* 1. Apertura: le pizze entrano sulla ruota; scendendo la ruota si inclina e si allontana */
+    const ruota = document.querySelector<HTMLElement>(".ruota");
+    if (ruota) {
+      gsap.from(".ruota-orbita", { scale: 0.7, autoAlpha: 0, duration: dur(1.8), ease: "expo.out" });
+      gsap.from(".ruota-pop", { scale: 0.3, autoAlpha: 0, duration: dur(1.5), ease: "expo.out", stagger: 0.07, delay: 0.1 });
+      gsap.from(".ruota-centro", { scale: 0.6, autoAlpha: 0, duration: dur(1.3), ease: "expo.out", delay: 0.3 });
+      gsap.to(ruota, { rotation: 30 * k, scale: 0.84, ease: "none",
+        scrollTrigger: { trigger: ".testa-n", start: "top top", end: "bottom top", scrub } });
+    }
+
+    /* 2. Capitoli: la foto a tutto schermo si stringe in un disco che gira, la didascalia si compone,
+       la parola gigante scivola e gli ingredienti salgono a velocità diverse (i "sapori") */
+    gsap.utils.toArray<HTMLElement>(".cap").forEach((cap) => {
+      const palco = cap.querySelector<HTMLElement>(".cap-palco");
+      const quadro = cap.querySelector<HTMLElement>(".cap-quadro");
+      const img = cap.querySelector<HTMLImageElement>(".cap-img");
+      const campo = cap.querySelector<HTMLElement>(".cap-campo");
+      if (!palco || !quadro || !img || !campo) return;
+      const iw = +(img.getAttribute("width") || 4), ih = +(img.getAttribute("height") || 3);
+
+      /* geometria del disco: centro e raggio dal riquadro libero (.cap-campo), scala della foto perché il disco
+         ne mostri l'80% del lato corto (come il disco del sito attuale) */
+      const g = { w: 0, h: 0, cx: 0, cy: 0, r: 0, s: 1 };
+      const misura = () => {
+        const p = palco.getBoundingClientRect(), c = campo.getBoundingClientRect();
+        g.w = p.width; g.h = p.height;
+        g.cx = c.left - p.left + c.width / 2; g.cy = c.top - p.top + c.height / 2;
+        g.r = Math.max(56, (Math.min(c.width, c.height) / 2) * (telefono() ? 0.8 : 0.84));
+        g.s = g.r / (0.4 * Math.min(iw, ih) * Math.max(g.w / iw, g.h / ih));
+        palco.style.setProperty("--cx", `${g.cx.toFixed(1)}px`);
+        palco.style.setProperty("--cy", `${g.cy.toFixed(1)}px`);
+        palco.style.setProperty("--r", `${g.r.toFixed(1)}px`);
+        return g;
+      };
+      misura();
+      cap.classList.add("viva");
+
+      const velo = cap.querySelector(".cap-velo");
+      const cartello = cap.querySelector(".cap-cartello");
+      const luce = cap.querySelector(".cap-luce");
+      const anello = cap.querySelector(".cap-anello");
+      const gigante = cap.querySelector(".cap-gigante");
+      const sapori = cap.querySelectorAll<HTMLElement>(".cap-parola, .cap-lente");
+      const testo = cap.querySelectorAll(".cap-testo > *");
+      const filo = cap.querySelector(".cap-filo i");
+
+      const tl = gsap.timeline({ defaults: { ease: "none" },
+        scrollTrigger: { trigger: cap, start: "top top", end: "bottom bottom", scrub, invalidateOnRefresh: true, onRefresh: () => { misura(); } } });
+      tl.fromTo(quadro,
+          { clipPath: () => { const { w, h } = misura(); return `circle(${(Math.hypot(w, h) / 2 + 2).toFixed(1)}px at ${(w / 2).toFixed(1)}px ${(h / 2).toFixed(1)}px)`; } },
+          { clipPath: () => { const { r, cx, cy } = misura(); return `circle(${r.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`; }, ease: "power2.inOut", duration: 0.55 }, 0)
+        .fromTo(img, { x: 0, y: 0, scale: 1 + 0.06 * k },
+          { x: () => misura().cx - g.w / 2, y: () => misura().cy - g.h / 2, scale: () => misura().s, ease: "power2.inOut", duration: 0.55 }, 0)
+        .fromTo(img, { rotation: 0 }, { rotation: 26 * k, duration: 1 }, 0)
+        .fromTo(velo, { opacity: 1 }, { opacity: 0, duration: 0.45 }, 0)
+        .fromTo(cartello, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -40 * k, duration: 0.22 }, 0.03)
+        .fromTo(luce, { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.35 }, 0.3)
+        .fromTo(gigante, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.3)
+        .fromTo(anello, { autoAlpha: 0, scale: 0.88 }, { autoAlpha: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 0.42)
+        .fromTo(sapori, { autoAlpha: 0, scale: 0.6 },
+          { autoAlpha: (_i: number, el: Element) => (el.classList.contains("dietro") ? (el.classList.contains("cap-lente") ? 0.8 : 0.7) : 1), scale: 1, stagger: 0.04, duration: 0.25, ease: "power2.out" }, 0.38)
+        .fromTo(testo, { y: 30 * k, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.05, duration: 0.22, ease: "power2.out" }, 0.45)
+        .fromTo(filo, { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
+
+      /* la parola gigante scivola di lato per tutto il passaggio del capitolo */
+      const parola = cap.querySelector(".cap-gigante span");
+      if (parola) gsap.fromTo(parola, { xPercent: 40 * k }, { xPercent: -40 * k, ease: "none",
+        scrollTrigger: { trigger: cap, start: "top bottom", end: "bottom top", scrub } });
+      /* ingredienti e tondi: ognuno alla sua velocità (data-v), i lenti dietro, i veloci davanti */
+      sapori.forEach((el) => {
+        const v = +(el.dataset.v || 0.3);
+        gsap.fromTo(el, { y: () => v * g.r * 1.1 * k }, { y: () => -v * g.r * 1.1 * k, ease: "none",
+          scrollTrigger: { trigger: cap, start: "top top", end: "bottom bottom", scrub, invalidateOnRefresh: true } });
+      });
+    });
+
+    /* 3. Ingredienti di stagione: ogni riga entra dal basso e poi scivola alla sua velocità, una sì e una no al contrario */
+    gsap.utils.toArray<HTMLElement>(".ingr-voce").forEach((li, i) => {
+      const parola = li.querySelector<HTMLElement>(".ingr-parola");
+      const dentro = li.querySelector<HTMLElement>(".ingr-parola > span");
+      const filo = li.querySelector<HTMLElement>(".ingr-filo");
+      const v = +(li.dataset.v || 0.5), verso = i % 2 ? -1 : 1;
+      if (parola) gsap.fromTo(parola, { x: () => verso * v * innerWidth * 0.14 * k }, { x: () => -verso * v * innerWidth * 0.14 * k, ease: "none",
+        scrollTrigger: { trigger: li, start: "top bottom", end: "bottom top", scrub, invalidateOnRefresh: true } });
+      if (dentro) gsap.from(dentro, { yPercent: 110, duration: dur(1.2), ease: "expo.out",
+        scrollTrigger: { trigger: li, start: "top 92%", once: true } });
+      if (filo) gsap.from(filo, { scaleX: 0, transformOrigin: "0 50%", duration: dur(1.4), ease: "expo.out",
+        scrollTrigger: { trigger: li, start: "top 95%", once: true } });
+    });
+
+    /* 4. Chiama: il titolo (scritto "stasera/domani" prima di dividerlo in righe), il numero che cresce, la luce */
+    const titolo = document.querySelector<HTMLElement>("#titolo-chiama");
+    if (titolo) SplitText.create(titolo, {
+      type: "lines", mask: "lines", linesClass: "riga", autoSplit: true,
+      onSplit: (s) => gsap.from(s.lines, { yPercent: 115, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
+        scrollTrigger: { trigger: titolo, start: "top 88%", once: true } })
+    });
+    gsap.from(".chiama-numero-box", { scale: 0.86, autoAlpha: 0, transformOrigin: "0 50%", duration: dur(1.4), ease: "expo.out",
+      scrollTrigger: { trigger: ".chiama-numero-box", start: "top 90%", once: true } });
+    gsap.fromTo(".chiama-luce", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: "none",
+      scrollTrigger: { trigger: ".chiama-n", start: "top bottom", end: "center center", scrub: true } });
+  });
+</script>

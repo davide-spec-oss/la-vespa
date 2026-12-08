@@ -1,0 +1,107 @@
+---
+/* Impaginazione comune: intestazione, indice a tutto schermo (telefono), barra "Chiama" fissa, piè di pagina,
+   sipario d'apertura, grana. Transizioni tra pagine con il ClientRouter di Astro (dissolvenza al nero). */
+import { ClientRouter } from "astro:transitions";
+import "../styles/globale.css";
+import { INFO, url } from "../lib/dati";
+import { riepilogo } from "../lib/orari";
+import Consenso from "../components/Consenso.astro";
+
+interface Props { titolo: string; descrizione: string; pagina: string }
+const { titolo, descrizione, pagina } = Astro.props;
+const r = riepilogo(INFO.orari);
+const voci = [
+  { href: "index.html", nome: "Home", id: "home" },
+  { href: "menu.html", nome: "Menu", id: "menu" },
+  { href: "novita.html", nome: "Novità", id: "novita" },
+  { href: "storia.html", nome: "Storia", id: "storia" },
+  { href: "contatti.html", nome: "Contatti", id: "contatti" }
+];
+const tel = `tel:${INFO.telefonoLink}`;
+const anno = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{titolo}</title>
+  <meta name="description" content={descrizione}>
+  <meta name="theme-color" content="#0b0907">
+  {INFO.anteprima && <meta name="robots" content="noindex">}
+  <link rel="icon" href={url("img/logo/icona-32.png")} sizes="32x32">
+  <link rel="apple-touch-icon" href={url("img/logo/icona-180.png")}>
+  <link rel="preload" href={url("font/fraunces-corsivo-latin.woff2")} as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={url("font/archivo-latin.woff2")} as="font" type="font/woff2" crossorigin>
+  <meta property="og:title" content={titolo}>
+  <meta property="og:description" content={descrizione}>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content={new URL(Astro.url.pathname.replace(/index.html$/, ""), Astro.site).href}>
+  <meta property="og:image" content={new URL(url("img/og/la-vespa-1200x630.jpg"), Astro.site).href}>
+  <link rel="canonical" href={new URL(Astro.url.pathname.replace(/index.html$/, ""), Astro.site).href}>
+  <ClientRouter fallback="swap" />
+  <slot name="testa" />
+</head>
+<body>
+  <a class="salta" href="#contenuto">Vai al contenuto</a>
+  <Consenso />
+  <script type="application/json" id="orari-dati" set:html={JSON.stringify(INFO.orari)} />
+
+  <div class="sipario" aria-hidden="true" transition:persist="sipario">
+    <div class="sipario-luce"></div>
+    <p class="sipario-nome">{"La Vespa".split("").map((c) => <span>{c === " " ? " " : c}</span>)}</p>
+    <p class="sipario-conta cifre">000</p>
+  </div>
+
+  <header class="testa">
+    <a class="marchio" href={url("index.html")} aria-label="La Vespa, pizzeria da asporto – home">
+      <img src={url("img/logo/mascotte-64.png")} alt="" width="34" height="34">
+      <span>La Vespa</span>
+    </a>
+    <nav class="navi" aria-label="Pagine">
+      {voci.slice(1).map((v) => <a href={url(v.href)} aria-current={v.id === pagina ? "page" : undefined}>{v.nome}</a>)}
+    </nav>
+    <div class="testa-destra">
+      <a class="btn btn-chiama" href={tel} data-magnete><span class="anello" aria-hidden="true"></span>Chiama</a>
+      <button class="apri-indice" type="button" aria-expanded="false" aria-controls="indice">Indice <i aria-hidden="true"></i></button>
+    </div>
+  </header>
+
+  <nav class="indice" id="indice" aria-label="Indice">
+    <ol>
+      {voci.map((v) => <li><a href={url(v.href)} aria-current={v.id === pagina ? "page" : undefined}>{v.nome}</a></li>)}
+    </ol>
+    <p class="indice-piede">{INFO.indirizzo} · {INFO.citta.replace(/^\d+\s*/, "")}<br>{r.apertura} · {r.chiuso.toLowerCase()}</p>
+  </nav>
+
+  {INFO.anteprima && <p class="anteprima">Anteprima</p>}
+
+  <main id="contenuto" data-pagina={pagina}>
+    <slot />
+  </main>
+
+  <footer class="piede">
+    <div class="wrap">
+      <p class="piede-grande" aria-hidden="true">La Vespa</p>
+      <div class="piede-griglia">
+        <div><h2>Ordina</h2><p><a href={tel} class="cifre">{INFO.telefono}</a></p></div>
+        <div><h2>Dove</h2><p>{INFO.indirizzo}<br>{INFO.citta}</p></div>
+        <div><h2>Orari</h2><p>{r.apertura}<br>{r.chiuso}</p></div>
+        <div><h2>Pagine</h2><p>{voci.slice(1).map((v, i) => <>{i > 0 && " · "}<a href={url(v.href)}>{v.nome}</a></>)}</p></div>
+      </div>
+      <div class="piede-fondo">
+        <span>© {anno} {INFO.nome}{INFO.piva ? ` · P. IVA ${INFO.piva}` : ""}</span>
+        <span class="piede-legale"><a href={url("privacy.html")}>Privacy e cookie</a> · <button type="button" class="piede-pref" data-consenso-apri>Preferenze cookie</button></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="barra" data-stato-box>
+    <p class="barra-stato"><b><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span></b>{INFO.servizi.join(" · ")}</p>
+    <a class="btn btn-chiama" href={tel}><span class="anello" aria-hidden="true"></span>Chiama e ordina</a>
+  </div>
+
+  <div class="grana" aria-hidden="true"></div>
+  <script>import "../scripts/movimento";</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+---
+/* Banner dei cookie (GDPR, ePrivacy, linee guida del Garante 10/6/2021). Stesse regole del sito attuale (js/consenso.js):
+   - compare alla prima visita, in basso, senza bloccare la pagina;
+   - "Rifiuta" e "Accetta" hanno lo stesso peso; la X chiude e vale come rifiuto; niente caselle già spuntate;
+   - la scelta vale 6 mesi (memoria "vespa-consenso", components/pagine/consenso.ts), poi si richiede;
+   - "Preferenze cookie" nel piè di pagina (ogni elemento con data-consenso-apri) lo riapre con la scelta da cambiare.
+   Oggi l'unica voce è la mappa di Google in Contatti. Una voce nuova (es. statistiche) = un'altra casella qui
+   + VERSIONE più alta in consenso.ts, così il banner richiede la scelta. */
+import { url } from "../lib/dati";
+---
+<section class="consenso" id="consenso" aria-labelledby="consenso-titolo" aria-describedby="consenso-testo" hidden transition:persist="consenso">
+  <button class="consenso-chiudi" type="button" data-c="rifiuta" aria-label="Chiudi: rifiuta i cookie non necessari">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+  <h2 class="consenso-titolo" id="consenso-titolo">Cookie</h2>
+  <p class="consenso-testo" id="consenso-testo">Niente profilazione né statistiche. Chiediamo il permesso solo per la mappa di Google,
+    nella pagina Contatti. <a href={url("privacy.html#cookie")}>Informativa</a></p>
+  <label class="consenso-voce" data-solo-preferenze hidden>
+    <input type="checkbox" data-voce="mappa">
+    <span><b>Mappa di Google</b><br>Caricandola, Google riceve il tuo indirizzo IP e può usare cookie propri.</span>
+  </label>
+  <div class="consenso-azioni" data-solo-banner>
+    <button class="btn btn-vuoto consenso-btn" type="button" data-c="rifiuta">Rifiuta</button>
+    <button class="btn btn-vuoto consenso-btn" type="button" data-c="accetta">Accetta</button>
+  </div>
+  <div class="consenso-azioni" data-solo-preferenze hidden>
+    <button class="btn btn-vuoto consenso-btn" type="button" data-c="salva">Salva la scelta</button>
+  </div>
+</section>
+
+<style is:global>
+  .consenso {
+    position: fixed; z-index: 49; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 20px 20px 18px; border-radius: 18px; background: rgba(20, 17, 14, 0.97); border: 1px solid var(--filo-forte);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); color: var(--crema);
+    opacity: 0; transform: translateY(24px); transition: opacity 0.5s var(--ease), transform 0.6s var(--ease), bottom 0.6s var(--ease);
+  }
+  .consenso.aperto { opacity: 1; transform: none; }
+  .consenso[hidden] { display: none; }
+  /* sul telefono, quando compare la barra "Chiama", il banner le sta sopra e non la copre */
+  body:has(.barra.vista) .consenso { bottom: calc(max(10px, env(safe-area-inset-bottom)) + var(--h-barra) + 10px); }
+  .consenso-titolo { margin: 0 44px 8px 0; font: italic 400 1.5rem/1.1 var(--serif); }
+  .consenso-testo { margin: 0 0 16px; font-size: 0.9375rem; line-height: 1.5; color: var(--crema-2); }
+  .consenso-testo a { color: var(--crema); text-decoration: underline; text-underline-offset: 3px; }
+  .consenso-azioni { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .consenso-azioni[hidden], .consenso-voce[hidden] { display: none; }
+  .consenso-azioni:has(> :only-child) { grid-template-columns: 1fr; }
+  .consenso-btn { min-height: 48px; padding: 0 18px; width: 100%; }
+  .consenso-chiudi { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center;
+    border-radius: 50%; color: var(--crema-2); }
+  .consenso-chiudi:hover { color: var(--crema); background: var(--nero-3); }
+  .consenso-chiudi svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; fill: none; }
+  .consenso-voce { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 16px; padding: 14px; border-radius: 12px;
+    border: 1px solid var(--filo); font-size: 0.875rem; line-height: 1.45; color: var(--crema-2); cursor: pointer; }
+  .consenso-voce b { color: var(--crema); font-weight: 600; }
+  .consenso-voce input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--lime); }
+  @media (min-width: 900px) {
+    .consenso { left: var(--margine); right: auto; bottom: 24px; width: 400px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .consenso { transition-duration: 0.2s; transform: none; } }
+</style>
+
+<script>
+  import { scelte, salva } from "./pagine/consenso";
+
+  /* Lo script gira una volta sola: il riquadro resta tra una pagina e l'altra (transition:persist). */
+  const box = document.querySelector<HTMLElement>("#consenso")!;
+  const voci = () => [...box.querySelectorAll<HTMLInputElement>("[data-voce]")];
+  let fuocoPrima: Element | null = null;
+
+  function mostra(preferenze: boolean) {
+    const s = scelte() || {};
+    voci().forEach((c) => (c.checked = !!s[c.dataset.voce!]));
+    box.querySelectorAll<HTMLElement>("[data-solo-preferenze]").forEach((el) => (el.hidden = !preferenze));
+    box.querySelectorAll<HTMLElement>("[data-solo-banner]").forEach((el) => (el.hidden = preferenze));
+    box.dataset.modo = preferenze ? "preferenze" : "banner";
+    box.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("aperto")));
+    if (preferenze) { fuocoPrima = document.activeElement; voci()[0]?.focus(); }
+  }
+
+  function chiudi() {
+    box.classList.remove("aperto");
+    setTimeout(() => { if (!box.classList.contains("aperto")) box.hidden = true; }, 450);
+    if (fuocoPrima instanceof HTMLElement && document.contains(fuocoPrima)) fuocoPrima.focus();
+    fuocoPrima = null;
+  }
+
+  const tutte = (si: boolean) => Object.fromEntries(voci().map((c) => [c.dataset.voce!, si]));
+
+  box.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLElement>("[data-c]");
+    if (!b) return;
+    const c = b.dataset.c;
+    if (c === "rifiuta") salva(tutte(false));
+    else if (c === "accetta") salva(tutte(true));
+    else if (c === "salva") salva(Object.fromEntries(voci().map((i) => [i.dataset.voce!, i.checked])));
+    chiudi();
+  });
+  /* Esc chiude le preferenze senza cambiare nulla (il banner della prima visita resta finché non si sceglie) */
+  box.addEventListener("keydown", (e) => { if (e.key === "Escape" && box.dataset.modo === "preferenze") { e.preventDefault(); chiudi(); } });
+
+  /* "Preferenze cookie": riapre il riquadro con la scelta da cambiare */
+  document.addEventListener("click", (e) => {
+    if (!(e.target as Element).closest?.("[data-consenso-apri]")) return;
+    e.preventDefault();
+    mostra(true);
+  });
+
+  /* Prima visita (o scelta scaduta dopo 6 mesi): il banner arriva dopo l'apertura della pagina */
+  if (!scelte()) setTimeout(() => { if (!scelte()) mostra(false); }, 1400);
+</script>

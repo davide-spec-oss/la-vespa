@@ -1,0 +1,429 @@
+---
+/* HOME – "Cinema scuro" con l'ordine e il 3D del sito attuale (index.html), e poco testo.
+   1 copertina con la clip VERA del forno · 2 quattro cose della pizza · 3 Strato per strato (3D) ·
+   4 Come si ordina (scatola 3D) · 5 Il listino · 6 Di stagione · 7 Tre misure (tagliere 3D) · 8 Il forno ·
+   9 Dal banco · 10 Il locale · 11 Stasera, chiama · 12 Orari, consegna, dove.
+   Il film Blender del forno è stato scartato dal cliente ("completamente finto", 2026-12-08): non si usa più.
+   Il 3D è scripts/home3d/pizza3d.js (porting di js/pizza3d.js), avviato da scripts/home3d/regia.ts
+   solo quando una scena si avvicina allo schermo e solo con WebGL. */
+import Base from "../layouts/Base.astro";
+import Strati from "../components/home/Strati.astro";
+import Ordine from "../components/home/Ordine.astro";
+import Formati from "../components/home/Formati.astro";
+import "../components/home/palco.css";
+import { INFO, MENU, FOTO, url, vociListino } from "../lib/dati";
+import { riepilogo, GIORNI } from "../lib/orari";
+
+const r = riepilogo(INFO.orari);
+const foto = FOTO.galleria.filter((f) => f.vetrina !== false).slice(0, 8);
+const tel = `tel:${INFO.telefonoLink}`;
+const nFormati = ((MENU.formati as unknown[] | undefined) || []).length || 3;
+
+/* le quattro cose della pizza (dai cartellini di "Strato per strato" del sito attuale) */
+const fatti = [
+  { nome: "Ingredienti", riga: "Anche del territorio, a km 0 e di stagione" },
+  { nome: "Mozzarella", riga: "Di latte veneto" },
+  { nome: "Pomodoro", riga: "Italiano, come l'olio" },
+  { nome: "Impasto sottile", riga: "Con la farina di un mulino locale" }
+];
+
+/* orari compatti: giorni di fila con lo stesso orario in una riga */
+const ORDINE = [1, 2, 3, 4, 5, 6, 0];
+const gruppi: { da: number; a: number; ore: string }[] = [];
+ORDINE.forEach((g) => {
+  const o = INFO.orari[g];
+  const ore = o ? `${o[0]}–${o[1]}` : "Chiuso";
+  const ultimo = gruppi[gruppi.length - 1];
+  if (ultimo && ultimo.ore === ore) ultimo.a = g; else gruppi.push({ da: g, a: g, ore });
+});
+const consegna = (MENU.consegna as { quando: string; prezzo: string }[] | undefined) || [];
+
+/* dati per il 3D (percorsi già risolti con url()) */
+const f3 = FOTO as Record<string, unknown>;
+const percorso = (k: string, riserva: string) => url(typeof f3[k] === "string" && f3[k] ? (f3[k] as string) : riserva);
+const dati3d = {
+  foto: {
+    pizza3d: percorso("pizza3d", "img/3d/pizza.jpg"),
+    ...(typeof f3.pizza3dGrande === "string" && f3.pizza3dGrande ? { pizza3dGrande: url(f3.pizza3dGrande) } : {}),
+    scatola: percorso("scatola", "img/3d/scatola.jpg"),
+    logo: percorso("logo", "img/logo/logo.png"),
+    mascotte: percorso("mascotte", "img/logo/mascotte.png")
+  },
+  info: { telefono: INFO.telefono },
+  formati: MENU.formati || null
+};
+---
+<Base pagina="home" titolo="La Vespa – Pizzeria da asporto a Mottinello Nuovo" descrizione="Pizza sottile cotta nel forno a legna, da asporto e a domicilio. Via Statue 147, Mottinello Nuovo. Si ordina al telefono.">
+  <link slot="testa" rel="preload" as="image" href={url("img/forno/forno-loop.jpg")}>
+  <script type="application/json" id="dati-3d" set:html={JSON.stringify(dati3d)} />
+
+  <!-- 1. Copertina: la clip vera del forno a legna -->
+  <section class="film" aria-labelledby="titolo-home">
+    <div class="film-palco">
+      <div class="film-quadro">
+        <video class="film-video" src={url("img/forno/forno-loop.mp4")} poster={url("img/forno/forno-loop.jpg")}
+          muted loop playsinline autoplay preload="auto" disableremoteplayback aria-hidden="true"></video>
+      </div>
+      <div class="film-velo"></div>
+      <div class="film-buio" aria-hidden="true"></div>
+      <div class="film-luce" aria-hidden="true"></div>
+      <div class="film-testo wrap">
+        <p class="occhiello film-pezzo">Pizzeria da asporto · dal 2012</p>
+        <h1 class="titolo" id="titolo-home">La pizza <em>sottile</em>, da portare a casa.</h1>
+        <div class="film-piede film-pezzo">
+          <p class="lede">Si ordina al telefono: la ritiri al banco o te la portiamo a casa.</p>
+          <div class="film-azioni">
+            <a class="btn btn-chiama" href={tel} data-magnete><span class="anello" aria-hidden="true"></span>Chiama e ordina</a>
+            <a class="btn btn-vuoto" href={url("menu.html")} data-magnete>Sfoglia il listino</a>
+          </div>
+        </div>
+      </div>
+      <p class="film-scorri film-pezzo" aria-hidden="true"><span></span>Scorri</p>
+      <p class="film-stato film-pezzo" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span></p>
+    </div>
+  </section>
+
+  <!-- 2. Le quattro cose della pizza, una riga ciascuna -->
+  <section class="fatti wrap" aria-label="Cosa c'è nella pizza">
+    <ul class="fatti-elenco">
+      {fatti.map((f, i) => (
+        <li data-entra={String(i * 0.08)}>
+          <span class="cifre">0{i + 1}</span>
+          <b>{f.nome}</b>
+          <span class="fatti-riga">{f.riga}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 3. Strato per strato (3D) -->
+  <Strati />
+
+  <!-- 4. Come si ordina (scatola 3D) -->
+  <Ordine />
+
+  <!-- 5. Il listino in numeri -->
+  <section class="numeri wrap" aria-labelledby="titolo-listino">
+    <p class="occhiello">Il listino</p>
+    <h2 class="titolo-2" id="titolo-listino" data-righe>Un listino lungo, <em>tre formati</em></h2>
+    <dl class="numeri-griglia">
+      <div><dt>voci nel listino</dt><dd class="cifre" data-conta={vociListino()}>{vociListino()}</dd></div>
+      <div><dt>formati</dt><dd class="cifre" data-conta={nFormati}>{nFormati}</dd></div>
+      <div><dt>sere su 7</dt><dd class="cifre" data-conta={r.sere}>{r.sere}</dd></div>
+    </dl>
+    <a class="btn btn-vuoto" href={url("menu.html")} data-magnete data-entra>Sfoglia il listino</a>
+  </section>
+
+  <!-- 6. Di stagione: gli ingredienti scorrono come un titolo di testa -->
+  <section class="stagione" aria-labelledby="titolo-stagione">
+    <div class="wrap">
+      <p class="occhiello">Di stagione · {MENU.stagione.nome}</p>
+      <h2 class="titolo-2" id="titolo-stagione" data-righe>Le pizze <em>di stagione</em></h2>
+    </div>
+    <div class="nastro" aria-hidden="true">
+      <p class="nastro-riga">{[...MENU.stagione.ingredienti, ...MENU.stagione.ingredienti].map((g) => <span>{g}<i>✦</i></span>)}</p>
+    </div>
+    <div class="wrap stagione-piede">
+      <p class="lede" data-entra>Cambiano con il periodo: al telefono ti diciamo quelle disponibili.</p>
+      <a class="btn btn-vuoto" href={url("novita.html")} data-magnete data-entra="0.1">Guarda le novità</a>
+    </div>
+  </section>
+
+  <!-- 7. Tre misure (tagliere 3D) -->
+  <Formati />
+
+  <!-- 8. Il forno a legna -->
+  <section class="forno" aria-labelledby="titolo-forno">
+    <figure class="forno-foto">
+      <img src={url("img/pizze/pizza-pala-forno.jpg")}
+        srcset={`${url("img/pizze/mini/pizza-pala-forno.jpg")} 800w, ${url("img/pizze/pizza-pala-forno.jpg")} 1600w`}
+        sizes="100vw" width="1600" height="1200" loading="lazy" decoding="async"
+        alt="Una pizza appena sfornata sulla pala, davanti alla bocca del forno a legna con la fiamma e la brace">
+    </figure>
+    <div class="wrap forno-testo">
+      <p class="occhiello">Il forno</p>
+      <h2 class="titolo-2" id="titolo-forno" data-righe>Cotta nel <em>forno a legna</em></h2>
+      <p class="lede" data-entra>Legna, brace viva e fiamma: ogni pizza esce da qui sulla pala.</p>
+    </div>
+  </section>
+
+  <!-- 9. Dal banco: lo scorrimento verticale porta le foto di lato -->
+  <section class="pizze" aria-labelledby="titolo-pizze">
+    <div class="pizze-palco">
+      <div class="pizze-testa wrap">
+        <p class="occhiello">Dal banco</p>
+        <h2 class="titolo-2" id="titolo-pizze" data-righe>Appena uscite <em>dal forno</em></h2>
+      </div>
+      <ol class="pizze-fila">
+        {foto.map((f, i) => (
+          <li class="pizza">
+            <figure>
+              <div class="pizza-foto"><img src={url(f.file)} alt={f.testo} loading="lazy" decoding="async"></div>
+              <figcaption><span class="cifre">{String(i + 1).padStart(2, "0")}</span>{f.testo}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+      <div class="pizze-avanzamento" aria-hidden="true"><span></span></div>
+    </div>
+  </section>
+
+  <!-- 10. Il locale: l'insegna verde su Via Statue -->
+  <section class="locale wrap" aria-labelledby="titolo-locale">
+    <figure class="locale-foto">
+      <img src={url("img/locale/insegna.jpg")}
+        srcset={`${url("img/locale/mini/insegna.jpg")} 540w, ${url("img/locale/insegna.jpg")} 1200w`}
+        sizes="(min-width: 900px) 42vw, 100vw" width="1200" height="1600" loading="lazy" decoding="async"
+        alt="L'insegna verde della pizzeria La Vespa su Via Statue">
+    </figure>
+    <div class="locale-testo">
+      <p class="occhiello">Il locale</p>
+      <h2 class="titolo-2" id="titolo-locale" data-righe>Cerca l'insegna verde <em>su Via Statue</em></h2>
+      <p class="lede" data-entra>Dal 2012 in Via Statue, dove c'era un meccanico di Vespe: da qui il nome.</p>
+      <a class="btn btn-vuoto" href={url("storia.html")} data-magnete data-entra="0.1">La nostra storia</a>
+    </div>
+  </section>
+
+  <!-- 11. Stasera, chiama -->
+  <section class="chiama" aria-labelledby="titolo-chiama">
+    <div class="chiama-luce" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="occhiello">Si ordina solo al telefono</p>
+      <h2 class="titolo" id="titolo-chiama" data-righe>Stasera, <em>chiama.</em></h2>
+      <a class="chiama-numero cifre" href={tel} data-magnete>{INFO.telefono}</a>
+      <p class="lede chiama-orari" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span><br>Ritiro al banco in {INFO.indirizzo}, oppure consegna a casa.</p>
+    </div>
+  </section>
+
+  <!-- 12. Orari, consegna, dove -->
+  <section class="info wrap" aria-label="Orari, consegna e indirizzo">
+    <div>
+      <h2>Orari</h2>
+      <dl>
+        {gruppi.map((g) => <div><dt>{g.da === g.a ? GIORNI[g.da] : `${GIORNI[g.da]} – ${GIORNI[g.a]}`}</dt><dd class={g.ore === "Chiuso" ? "chiuso" : "cifre"}>{g.ore}</dd></div>)}
+      </dl>
+    </div>
+    {consegna.length > 0 && (
+      <div>
+        <h2>Consegna a domicilio</h2>
+        <dl>{consegna.map((c) => <div><dt>{c.quando}</dt><dd>{c.prezzo}</dd></div>)}</dl>
+      </div>
+    )}
+    <div>
+      <h2>Dove</h2>
+      <p>{INFO.indirizzo}<br>{INFO.citta}</p>
+      <a class="info-link" href={url("contatti.html")}>Come arrivare</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---- 1. Copertina ---- */
+  .film { position: relative; height: 190svh; }
+  .film-palco { position: sticky; top: 0; height: 100svh; overflow: clip; display: flex; align-items: flex-end; }
+  .film-quadro { position: absolute; inset: 0; }
+  .film-video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  .film-velo { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(11,9,7,.6) 0%, rgba(11,9,7,.08) 20%, rgba(11,9,7,.5) 42%, rgba(11,9,7,.9) 68%, rgba(11,9,7,.97) 100%); }
+  @media (min-width: 900px) { .film-velo { background: linear-gradient(180deg, rgba(11,9,7,.55) 0%, rgba(11,9,7,0) 28%, rgba(11,9,7,.35) 55%, rgba(11,9,7,.94) 100%), linear-gradient(90deg, rgba(11,9,7,.6), rgba(11,9,7,0) 60%); } }
+  .film-buio { position: absolute; inset: 0; background: var(--nero); opacity: 0; pointer-events: none; }
+  .film-luce { position: absolute; left: 50%; bottom: -20%; opacity: .7; width: 140vmax; height: 60%; transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,122,46,.2), transparent 70%); }
+  .film-testo { position: relative; padding-bottom: calc(var(--h-barra) + 64px); }
+  .film .titolo { max-width: 11ch; margin-bottom: 28px; text-shadow: 0 2px 40px rgba(0,0,0,.35); }
+  .film-piede { display: grid; gap: 24px; }
+  .film-azioni { display: flex; flex-wrap: wrap; gap: 10px; }
+  .film-scorri, .film-stato { position: absolute; top: calc(var(--h-header) + 18px); font-size: .8125rem; color: var(--crema-2); margin: 0; }
+  .film-stato { right: var(--margine); }
+  .film-scorri { left: var(--margine); display: none; align-items: center; gap: 12px; }
+  .film-scorri span { width: 1px; height: 44px; background: linear-gradient(var(--crema), transparent); animation: goccia 1.8s var(--ease) infinite; transform-origin: top; }
+  @keyframes goccia { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+  @media (min-width: 900px) {
+    .film-testo { padding-bottom: 72px; }
+    .film-piede { grid-template-columns: 1fr auto; align-items: end; }
+    .film-scorri { display: flex; top: auto; bottom: 72px; left: auto; right: var(--margine); writing-mode: vertical-rl; }
+    .film-scorri span { order: 2; }
+  }
+  /* schermi bassi (telefono in orizzontale): il titolo si misura sull'altezza, la frase si toglie */
+  @media (max-height: 620px) {
+    .film .titolo { font-size: min(10vw, 13svh); margin-bottom: 14px; max-width: none; }
+    .film .lede { display: none; }
+    .film-testo { padding-bottom: 20px; padding-top: calc(var(--h-header) + 8px); }
+    .film .occhiello { margin-bottom: 10px; }
+    .film-azioni .btn { min-height: 44px; padding: 0 20px; }
+    .film-azioni .btn-vuoto { display: none; }
+    .film-piede { grid-template-columns: 1fr; }
+  }
+
+  /* ---- 2. Le quattro cose ---- */
+  .fatti { padding-block: clamp(90px, 14vw, 170px) clamp(40px, 6vw, 80px); }
+  .fatti-elenco { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--filo); }
+  .fatti-elenco li { display: grid; align-content: start; gap: 8px; padding: 22px 14px 26px 0; border-bottom: 1px solid var(--filo); }
+  .fatti-elenco li:nth-child(odd) { border-right: 1px solid var(--filo); }
+  .fatti-elenco li:nth-child(even) { padding-left: 16px; }
+  .fatti-elenco .cifre { font-size: .8125rem; color: var(--lime); }
+  .fatti-elenco b { font: italic 500 clamp(1.6rem, 6.4vw, 2.8rem)/1.02 var(--serif); letter-spacing: -.01em; }
+  .fatti-riga { font-size: .9375rem; line-height: 1.4; color: var(--crema-2); }
+  @media (min-width: 900px) {
+    .fatti-elenco { grid-template-columns: repeat(4, 1fr); }
+    .fatti-elenco li { padding: 28px 24px 32px; border-right: 1px solid var(--filo); }
+    .fatti-elenco li:first-child { padding-left: 0; }
+    .fatti-elenco li:last-child { border-right: 0; }
+  }
+
+  /* ---- 5. Numeri ---- */
+  .numeri { padding-block: clamp(110px, 16vw, 200px); }
+  .numeri .titolo-2 { max-width: 14ch; }
+  .numeri-griglia { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: clamp(44px, 7vw, 88px) 0; border-top: 1px solid var(--filo); }
+  .numeri-griglia div { padding-top: 20px; }
+  .numeri-griglia dd { margin: 0; font-size: clamp(3.4rem, 15vw, 11rem); line-height: .9; font-weight: 500; letter-spacing: -.03em; }
+  .numeri-griglia dt { font-size: .875rem; color: var(--crema-2); margin-bottom: 8px; }
+
+  /* ---- 6. Stagione ---- */
+  .stagione { padding-block: clamp(90px, 13vw, 170px); overflow: clip; }
+  .nastro { margin: clamp(36px, 6vw, 80px) 0; border-block: 1px solid var(--filo); padding: clamp(14px, 2vw, 26px) 0; }
+  .nastro-riga { display: flex; width: max-content; margin: 0; font: italic 500 clamp(3.6rem, 13vw, 11rem)/1 var(--serif); letter-spacing: -.02em; will-change: transform; }
+  .nastro-riga span { display: inline-flex; align-items: center; gap: .35em; padding-right: .35em; }
+  .nastro-riga i { font-style: normal; font-size: .3em; color: var(--lime); }
+  .stagione-piede { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+
+  /* ---- 8. Forno ---- */
+  .forno { position: relative; overflow: clip; }
+  .forno-foto { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: clip; }
+  .forno-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; will-change: transform; }
+  .forno-foto::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(11,9,7,.55) 0%, rgba(11,9,7,0) 30%, rgba(11,9,7,.2) 55%, rgba(11,9,7,.96) 100%); }
+  .forno-testo { position: relative; margin-top: -38%; padding-bottom: clamp(80px, 12vw, 160px); }
+  .forno-testo .lede { margin-top: 20px; }
+  @media (min-width: 900px) {
+    .forno-foto { aspect-ratio: 16 / 9; max-height: 100svh; width: 100%; }
+    .forno-testo { margin-top: -24%; }
+  }
+
+  /* ---- 9. Pizze in fila ---- */
+  .pizze-palco { position: relative; height: 100svh; overflow: clip; display: flex; flex-direction: column; justify-content: center; gap: clamp(24px, 4vh, 48px); }
+  .pizze-testa { flex: none; }
+  .pizze-fila { display: flex; gap: clamp(14px, 2vw, 28px); margin: 0; padding: 0 var(--margine); list-style: none; width: max-content; will-change: transform; }
+  .pizza { width: min(72vw, 420px); flex: none; }
+  .pizza figure { margin: 0; }
+  .pizza-foto { aspect-ratio: 4 / 5; overflow: clip; border-radius: 4px; background: var(--nero-3); }
+  .pizza-foto img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); will-change: transform; }
+  .pizza figcaption { display: flex; gap: 14px; margin-top: 14px; font-size: .9375rem; color: var(--crema-2); line-height: 1.35; }
+  .pizza figcaption span { color: var(--lime); }
+  .pizze-avanzamento { position: absolute; left: var(--margine); right: var(--margine); bottom: calc(var(--h-barra) + 28px); height: 1px; background: var(--filo); }
+  .pizze-avanzamento span { display: block; height: 100%; background: var(--crema); transform: scaleX(0); transform-origin: left; }
+  @media (min-width: 900px) { .pizze-avanzamento { bottom: 40px; } .pizza { width: min(30vw, 440px); } }
+  @media (max-height: 620px) { .pizza { width: min(40vw, 300px); } .pizza-foto { aspect-ratio: 4 / 3; } }
+
+  /* ---- 10. Locale ---- */
+  .locale { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: clamp(110px, 16vw, 200px); }
+  .locale-foto { margin: 0; min-height: 0; aspect-ratio: 3 / 4; max-height: 82svh; overflow: clip; border-radius: 4px; background: var(--nero-3); }
+  .locale-foto img { width: 100%; height: 115%; object-fit: cover; will-change: transform; }
+  .locale-testo .lede { margin: 22px 0 30px; }
+  @media (min-width: 900px) {
+    .locale { grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: center; }
+    .locale-foto { grid-column: 1 / 6; }
+    .locale-testo { grid-column: 7 / 13; }
+  }
+
+  /* ---- 11. Chiama ---- */
+  .chiama { position: relative; padding-block: clamp(110px, 18vw, 240px); overflow: clip; }
+  .chiama-luce { position: absolute; left: 50%; top: 55%; width: 120vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,122,46,.22), transparent 70%); }
+  .chiama .wrap { position: relative; }
+  .chiama-numero { display: inline-block; margin: clamp(28px, 5vw, 56px) 0 28px; font-size: clamp(3rem, 14.5vw, 12rem); line-height: .9; font-weight: 600; letter-spacing: -.03em; color: var(--lime);
+    transform: translate(var(--x, 0), var(--y, 0)); transition: transform .5s var(--ease); }
+  .chiama-orari { max-width: 46ch; }
+
+  /* ---- 12. Orari, consegna, dove ---- */
+  .info { display: grid; gap: 36px; padding-block: 8px clamp(80px, 12vw, 140px); font-size: .9375rem; }
+  .info h2 { font: 500 .8125rem/1 var(--sans); color: var(--muto); margin: 0 0 14px; }
+  .info dl { margin: 0; border-top: 1px solid var(--filo); }
+  .info dl div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--filo); }
+  .info dt { color: var(--crema-2); }
+  .info dd { margin: 0; color: var(--crema); text-align: right; }
+  .info dd.chiuso { color: var(--muto); }
+  .info p { margin: 0 0 14px; color: var(--crema-2); }
+  .info-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--crema); border-bottom: 1px solid var(--lime); }
+  @media (min-width: 900px) { .info { grid-template-columns: repeat(3, 1fr); column-gap: clamp(32px, 4vw, 64px); } }
+</style>
+
+<script>
+  import { scena, gsap, ScrollTrigger, SplitText, ridotto, dur, telefono } from "../scripts/movimento";
+  import { avvia3d, strati, scatola, formati } from "../scripts/home3d/regia";
+
+  scena("home", () => {
+    const ac = new AbortController();
+
+    /* 1. Copertina: entrata dei testi, poi i testi salgono e si spengono. Il video non si ingrandisce:
+       scalare un video a tutto schermo durante lo scorrimento lo fa scattare sul telefono. */
+    const titolo = document.querySelector<HTMLElement>("#titolo-home")!;
+    const pezzi = gsap.utils.toArray<HTMLElement>(".film-pezzo");
+    /* Il video gira solo quando si vede: fuori schermo si ferma e lascia la potenza alle scene 3D.
+       Se il telefono blocca l'avvio automatico (risparmio energetico), parte al primo tocco. */
+    const video = document.querySelector<HTMLVideoElement>(".film-video");
+    if (video) {
+      const vai = () => { video.play().catch(() => {}); };
+      const io = new IntersectionObserver(([e]) => (e.isIntersecting ? vai() : video.pause()), { threshold: 0.05 });
+      io.observe(video);
+      addEventListener("touchstart", vai, { once: true, passive: true, signal: ac.signal });
+      ac.signal.addEventListener("abort", () => io.disconnect());
+    }
+    const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
+    intro.fromTo(".film-buio", { opacity: 0.85 }, { opacity: 0, duration: dur(2), ease: "power2.out" }, 0);
+    const s = SplitText.create(titolo, { type: "lines,words", mask: "lines", linesClass: "riga" });
+    intro.from(s.words, { yPercent: 120, rotate: 4, duration: dur(1.3), stagger: 0.06 }, 0.35);
+    intro.from(pezzi, { y: 30, autoAlpha: 0, duration: dur(1.1), stagger: 0.08 }, 0.9);
+    gsap.timeline({ scrollTrigger: { trigger: ".film", start: "top top", end: "bottom bottom", scrub: ridotto ? true : 0.8 } })
+      .to(".film-velo", { opacity: 0.35 }, 0)
+      .to(".film-testo", { yPercent: -18, autoAlpha: 0, ease: "power1.in" }, 0)
+      .to(".film-luce", { opacity: 1 }, 0)
+      .to(".film-buio", { opacity: 0.88, duration: 0.4, ease: "power2.in" }, 0.6);
+
+    /* 3, 4, 7. I tre momenti 3D: avvio pigro, strati con lo scorrimento, scatola, formati */
+    avvia3d(ac.signal);
+    strati();
+    scatola(ac.signal);
+    formati(ac.signal);
+
+    /* 5. Numeri che contano */
+    gsap.utils.toArray<HTMLElement>("[data-conta]").forEach((el) => {
+      const n = { v: 0 }, fine = +el.dataset.conta!;
+      gsap.to(n, { v: fine, duration: dur(1.8), ease: "power3.out", onUpdate: () => (el.textContent = String(Math.round(n.v))),
+        scrollTrigger: { trigger: el, start: "top 85%", once: true } });
+    });
+
+    /* 6. Nastro degli ingredienti: va di lato con lo scorrimento */
+    gsap.fromTo(".nastro-riga", { xPercent: 0 }, { xPercent: -50, ease: "none",
+      scrollTrigger: { trigger: ".nastro", start: "top bottom", end: "bottom top", scrub: ridotto ? true : 0.5 } });
+
+    /* 8. Forno: la foto si avvicina mentre si scende */
+    gsap.fromTo(".forno-foto img", { scale: 1.16 }, { scale: 1, ease: "none",
+      scrollTrigger: { trigger: ".forno", start: "top bottom", end: "bottom 60%", scrub: ridotto ? true : 0.6 } });
+
+    /* 9. Pizze: lo scorrimento verticale porta la fila di lato, le foto scorrono dentro la cornice */
+    const fila = document.querySelector<HTMLElement>(".pizze-fila")!;
+    const distanza = () => Math.max(0, fila.scrollWidth - innerWidth);
+    const lato = gsap.to(fila, { x: () => -distanza(), ease: "none",
+      scrollTrigger: { trigger: ".pizze-palco", start: "top top", end: () => "+=" + distanza(), pin: true, scrub: ridotto ? true : 0.6, invalidateOnRefresh: true, anticipatePin: 1 } });
+    gsap.utils.toArray<HTMLElement>(".pizza-foto img").forEach((img) => {
+      gsap.fromTo(img, { xPercent: -8 }, { xPercent: 8, ease: "none",
+        scrollTrigger: { trigger: img.closest(".pizza"), containerAnimation: lato, start: "left right", end: "right left", scrub: true } });
+    });
+    gsap.to(".pizze-avanzamento span", { scaleX: 1, ease: "none",
+      scrollTrigger: { trigger: ".pizze-palco", start: "top top", end: () => "+=" + distanza(), scrub: true } });
+
+    /* 10. Locale: l'insegna scorre piano dentro la cornice */
+    gsap.fromTo(".locale-foto img", { yPercent: -10 }, { yPercent: 0, ease: "none",
+      scrollTrigger: { trigger: ".locale-foto", start: "top bottom", end: "bottom top", scrub: true } });
+
+    /* 11. Chiama: il numero cresce entrando */
+    gsap.from(".chiama-numero", { scale: 0.86, autoAlpha: 0, duration: dur(1.4), ease: "expo.out",
+      scrollTrigger: { trigger: ".chiama-numero", start: "top 90%", once: true } });
+    gsap.fromTo(".chiama-luce", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: "none",
+      scrollTrigger: { trigger: ".chiama", start: "top bottom", end: "center center", scrub: true } });
+
+    if (telefono()) ScrollTrigger.config({ ignoreMobileResize: true });
+    return () => ac.abort();
+  });
+</script>

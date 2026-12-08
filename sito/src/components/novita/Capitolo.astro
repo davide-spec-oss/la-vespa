@@ -1,0 +1,174 @@
+---
+/* NOVITÀ – un capitolo "Una per una": la foto vera di una pizza di stagione a tutto schermo, ferma (sticky) mentre
+   si scende; la regia (pagina novita.astro) la stringe in un disco che gira, dietro scorre la parola gigante,
+   intorno gli ingredienti scivolano a velocità diverse (i "sapori" del sito attuale) e si compone la didascalia.
+   Senza JavaScript: la foto a tutto schermo con la didascalia sopra, tutto leggibile. */
+import { euro } from "../../lib/dati";
+import { immagine, maiuscola, tinta, type Voce } from "./aiuti";
+
+interface Props { voce: Voce; i: number; n: number; diStagione: string[]; tel: string }
+const { voce, i, n, tel } = Astro.props;   // diStagione: non serve più (meno testo: gli ingredienti girano già intorno al disco)
+
+const img = immagine(voce.file);
+const due = (x: number) => String(x).padStart(2, "0");
+const primo = String(voce.ingredienti[0] || voce.nome).split(/\s+/)[0];
+const gigante = maiuscola(primo.toLowerCase());
+const colore = tinta([primo, ...voce.ingredienti, voce.nome]);
+/* sul computer il disco sta a sinistra nei capitoli dispari, a destra nei pari; parole e tondi si specchiano */
+const lato = i % 2 ? "destra" : "sinistra";
+const m = lato === "sinistra" ? -1 : 1;
+/* posti intorno al disco, in raggi dal centro (dx, dy); k = corpo, v = velocità, dietro = passa dietro la pizza */
+const POSTI_PAROLE = [
+  { dx: 0.3, dy: -1.32, k: 1.15, v: 0.8, dietro: false },
+  { dx: -0.5, dy: -0.9, k: 0.8, v: 0.3, dietro: true },
+  { dx: 0.8, dy: 0.18, k: 0.92, v: 0.5, dietro: false }
+];
+/* tondi con un ingrandimento della foto vera (dal sito attuale): s = lato in raggi, pos = punto della foto */
+const POSTI_LENTI = [
+  { dx: -0.8, dy: 0.66, s: 0.38, v: 0.55, pos: "38% 36%", dietro: false },
+  { dx: 0.94, dy: -0.62, s: 0.26, v: 0.22, pos: "64% 30%", dietro: true }
+];
+const parole = voce.ingredienti.slice(0, POSTI_PAROLE.length).map((x) => x.toLowerCase());
+const p = voce.pizza;
+const GLIFI: Record<string, [string, string]> = { vegetariana: ["V", "Vegetariana"], piccante: ["P", "Piccante"] };
+---
+<article class="cap" data-lato={lato} aria-labelledby={`cap-${i}`} style={`--tinta:${colore}; --lettere:${gigante.length}`}>
+  <div class="cap-palco">
+    <p class="cap-gigante cap-deco" aria-hidden="true"><span>{gigante}</span></p>
+    <div class="cap-luce cap-deco" aria-hidden="true"></div>
+
+    <div class="cap-quadro">
+      <img class="cap-img" src={img.src} srcset={img.srcset} sizes="100vw" alt={voce.alt} width={img.w} height={img.h}
+        loading="lazy" decoding="async" style={`--ar:${(img.w / img.h).toFixed(4)}`}>
+      <span class="cap-velo" aria-hidden="true"></span>
+    </div>
+
+    <div class="cap-anello cap-deco" aria-hidden="true"></div>
+    {parole.map((parola, j) => {
+      const s = POSTI_PAROLE[j], dx = s.dx * m;
+      return <span class:list={["cap-parola cap-deco", dx >= 0 ? "a-sx" : "a-dx", s.dietro && "dietro"]} aria-hidden="true"
+        data-v={s.v} style={`--dx:${dx}; --dy:${s.dy}; --k:${s.k}`}>{parola}</span>;
+    })}
+    {POSTI_LENTI.map((l) => (
+      <span class:list={["cap-lente cap-deco", l.dietro && "dietro"]} aria-hidden="true" data-v={l.v}
+        style={`--dx:${l.dx * m}; --dy:${l.dy}; --s:${l.s}; background-image:url('${img.mini}'); background-position:${l.pos}`}></span>
+    ))}
+
+    <p class="cap-cartello" aria-hidden="true">{due(i + 1)}<small>/{due(n)}</small></p>
+
+    <div class="cap-campo" aria-hidden="true"></div>
+
+    <div class="cap-testo">
+      <p class="cap-n cifre"><b>{due(i + 1)}</b><span aria-hidden="true"> / </span><span class="sr"> di </span>{due(n)}<span class="cap-filo" aria-hidden="true"><i></i></span></p>
+      <h3 class="cap-nome" id={`cap-${i}`}>{voce.nome}</h3>
+      {voce.descr && <p class="cap-descr">{voce.descr}</p>}
+      <p class="cap-piede">
+        {p ? (
+          <>
+            {(p.tag || []).filter((t) => GLIFI[t]).map((t) => <span class="glifo" title={GLIFI[t][1]}><span aria-hidden="true">{GLIFI[t][0]}</span><span class="sr">{GLIFI[t][1]}</span></span>)}
+            <span class="cap-prezzo cifre">{p.prezzo ? `${euro(p.prezzo)} €` : "– €"}</span>
+            <span>la classica da 33 cm</span>
+            {p.confermare && <span class="da-confermare">da confermare</span>}
+          </>
+        ) : (
+          <>Di stagione · <a href={tel}>chiedila al telefono</a></>
+        )}
+      </p>
+    </div>
+  </div>
+</article>
+
+<style>
+  .cap { position: relative; height: 180svh; }
+  .cap-palco {
+    --cx: 50%; --cy: 40%; --r: 120px;
+    position: sticky; top: 0; height: 100svh; overflow: clip;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 18px;
+    padding: calc(var(--h-header) + 4px) var(--margine) calc(var(--h-barra) + 30px);
+  }
+  .cap-campo { min-height: 0; }
+
+  /* la foto: a tutto schermo; la regia la ritaglia in un cerchio (clip-path) e la rimpicciolisce sul disco */
+  .cap-quadro { position: absolute; inset: 0; z-index: 1; overflow: clip; background: var(--nero-2); }
+  .cap-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; will-change: transform; }
+  /* con le unità del contenitore l'immagine è la foto intera in "cover" (non un ritaglio): stringendola resta tutta */
+  @supports (width: 1cqw) {
+    .cap-quadro { container-type: size; }
+    .cap-img {
+      --lw: max(100cqw, 100cqh * var(--ar)); --lh: max(100cqw / var(--ar), 100cqh);
+      inset: auto; width: var(--lw); height: var(--lh); object-fit: fill;
+      left: calc(50cqw - var(--lw) / 2); top: calc(50cqh - var(--lh) / 2);
+    }
+  }
+  .cap-velo { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(11,9,7,.72) 0%, rgba(11,9,7,.08) 28%, rgba(11,9,7,.2) 48%, rgba(11,9,7,.93) 80%); }
+
+  /* decorazioni: compaiono solo quando la regia è partita (classe .viva), posizionate sul disco (--cx --cy --r) */
+  .cap:not(.viva) .cap-deco { display: none; }
+  .cap-gigante {
+    position: absolute; z-index: 0; left: calc(var(--cx) - 50vw); width: 100vw; top: calc(var(--cy) - var(--r)); margin: -0.5em 0 0;
+    display: flex; justify-content: center; white-space: nowrap; pointer-events: none; user-select: none;
+    font: italic 500 min(calc(118vw / (var(--lettere, 7) * .5)), 15rem)/1 var(--serif); letter-spacing: -.035em;
+    color: color-mix(in srgb, var(--tinta) 34%, var(--nero));
+  }
+  .cap-gigante span { display: block; will-change: transform; }
+  .cap-luce { position: absolute; z-index: 0; pointer-events: none; border-radius: 50%;
+    left: calc(var(--cx) - var(--r) * 1.8); top: calc(var(--cy) - var(--r) * 1.8); width: calc(var(--r) * 3.6); height: calc(var(--r) * 3.6);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tinta) 40%, transparent), transparent 72%); }
+  .cap-anello { position: absolute; z-index: 2; pointer-events: none; border-radius: 50%; border: 1px solid var(--filo-forte);
+    left: calc(var(--cx) - var(--r) - 12px); top: calc(var(--cy) - var(--r) - 12px); width: calc(var(--r) * 2 + 24px); height: calc(var(--r) * 2 + 24px); }
+
+  .cap-parola { position: absolute; z-index: 2; top: calc(var(--cy) + var(--dy) * var(--r)); pointer-events: none; white-space: nowrap;
+    font: italic 400 calc(clamp(1.05rem, 4.4vw, 2.1rem) * var(--k, 1))/1 var(--serif); color: var(--crema);
+    text-shadow: 0 2px 18px rgba(0,0,0,.75); will-change: transform; }
+  .cap-parola.a-sx { left: calc(var(--cx) + var(--dx) * var(--r)); }
+  .cap-parola.a-dx { right: calc(100% - var(--cx) - var(--dx) * var(--r)); }
+  .cap-parola.dietro { z-index: 0; color: var(--crema-2); opacity: .7; }
+
+  .cap-lente { position: absolute; z-index: 2; pointer-events: none; border-radius: 50%;
+    width: calc(var(--s) * var(--r)); height: calc(var(--s) * var(--r));
+    left: calc(var(--cx) + (var(--dx) - var(--s) / 2) * var(--r)); top: calc(var(--cy) + (var(--dy) - var(--s) / 2) * var(--r));
+    background-repeat: no-repeat; background-size: 520%; background-color: var(--nero-3);
+    box-shadow: 0 0 0 3px var(--nero), 0 0 0 4px var(--filo-forte), 0 18px 30px -12px rgba(0,0,0,.8); will-change: transform; }
+  .cap-lente.dietro { z-index: 0; filter: blur(2px); opacity: .8; }
+
+  /* il cartello d'inizio capitolo, sulla foto a tutto schermo */
+  .cap-cartello { position: absolute; z-index: 2; left: var(--margine); top: calc(var(--h-header) + 6px); margin: 0; pointer-events: none;
+    display: flex; align-items: flex-start; gap: .1em; font: italic 500 clamp(4.6rem, 26vw, 13rem)/.85 var(--serif); letter-spacing: -.03em;
+    color: var(--crema); text-shadow: 0 4px 40px rgba(0,0,0,.45); }
+  .cap-cartello small { font: 500 .875rem/1 var(--sans); font-stretch: 80%; letter-spacing: 0; color: var(--crema-2); padding-top: .7em; }
+
+  /* la didascalia */
+  .cap-testo { position: relative; z-index: 3; align-self: end; max-width: 34rem; }
+  .cap-n { display: flex; align-items: center; gap: 2px; margin: 0 0 14px; font-size: .875rem; color: var(--crema-2); }
+  .cap-n b { font-weight: 600; color: var(--crema); }
+  .cap-filo { flex: 1; max-width: 140px; height: 1px; margin-left: 14px; background: var(--filo); }
+  .cap-filo i { display: block; height: 100%; background: var(--crema); transform-origin: 0 50%; }
+  .cap-nome { margin: 0; max-width: 15ch; font: italic 500 clamp(1.8rem, 7.2vw, 3.6rem)/1.02 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+  .cap-descr { margin: 12px 0 0; max-width: 40ch; font-size: .9375rem; color: var(--crema-2); text-wrap: pretty; }
+  .cap-piede { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; font-size: .875rem; color: var(--muto); }
+  .cap-piede a { display: inline-flex; align-items: center; min-height: 44px; color: var(--crema);
+    text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 4px; transition: text-decoration-color .3s; }
+  .cap-piede a:hover { text-decoration-color: var(--lime); }
+  .cap-prezzo { font-size: 1.375rem; font-weight: 600; color: var(--crema); }
+  .glifo { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--filo-forte); font: 600 .6875rem/1 var(--sans); color: var(--crema-2); }
+  .da-confermare { padding: 4px 9px; border: 1px dashed var(--filo-forte); border-radius: 999px; font: 500 .75rem/1 var(--sans); color: var(--muto); }
+
+  /* schermi bassi (telefono in orizzontale) e computer: disco da una parte, didascalia dall'altra */
+  @media (min-width: 900px), (orientation: landscape) and (max-height: 600px) {
+    .cap-palco { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-rows: minmax(0, 1fr); gap: clamp(24px, 4vw, 72px);
+      padding-bottom: calc(var(--h-barra) + 20px); }
+    .cap-campo { align-self: stretch; }
+    .cap-testo { align-self: center; }
+    .cap[data-lato="destra"] .cap-campo { order: 2; }
+    .cap-gigante { font-size: min(calc(70vw / (var(--lettere, 7) * .5)), 17rem); }
+    .cap-parola { font-size: calc(clamp(1.05rem, 2.2vw, 2.1rem) * var(--k, 1)); }
+    .cap-cartello { font-size: clamp(4rem, 16vh, 13rem); }
+  }
+  @media (min-width: 900px) {
+    .cap-palco { padding-bottom: 56px; }
+    .cap-velo { background: linear-gradient(180deg, rgba(11,9,7,.6) 0%, rgba(11,9,7,.05) 26%, rgba(11,9,7,.25) 60%, rgba(11,9,7,.85) 100%); }
+    .cap[data-lato="sinistra"] .cap-velo { background: linear-gradient(180deg, rgba(11,9,7,.6), rgba(11,9,7,0) 26%), linear-gradient(270deg, rgba(11,9,7,.9) 10%, rgba(11,9,7,.1) 60%); }
+    .cap[data-lato="destra"] .cap-velo { background: linear-gradient(180deg, rgba(11,9,7,.6), rgba(11,9,7,0) 26%), linear-gradient(90deg, rgba(11,9,7,.9) 10%, rgba(11,9,7,.1) 60%); }
+  }
+</style>

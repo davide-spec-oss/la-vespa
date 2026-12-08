@@ -1,0 +1,39 @@
+---
+/* Tabella degli orari della settimana (da data/info.js), da lunedì a domenica.
+   La riga di oggi la segna il browser (segnaOggi() in tempo.ts): aria-current="date" e la scritta "oggi". */
+import { INFO } from "../../lib/dati";
+import { GIORNI } from "../../lib/orari";
+
+const ORDINE = [1, 2, 3, 4, 5, 6, 0];
+---
+<table class="tabella" data-orari>
+  <caption class="sr">Orari di apertura, giorno per giorno</caption>
+  <tbody>
+    {ORDINE.map((g) => {
+      const o = INFO.orari[g];
+      return (
+        <tr data-giorno={g}>
+          <th scope="row">{GIORNI[g]}<span class="oggi" data-oggi hidden> · oggi</span></th>
+          <td class={o ? "cifre" : "chiuso"}>{o ? `${o[0]}–${o[1]}` : "Chiuso"}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+
+<style>
+  .tabella { width: 100%; border-collapse: collapse; font-size: 1rem; }
+  tr { border-bottom: 1px solid var(--filo); }
+  tr:first-child { border-top: 1px solid var(--filo); }
+  th, td { height: 50px; padding: 0; vertical-align: middle; }
+  th { text-align: left; font-weight: 400; color: var(--crema-2); }
+  td { text-align: right; white-space: nowrap; color: var(--crema); font-size: 1.0625rem; font-weight: 500; }
+  td.chiuso { color: var(--muto); font-weight: 400; font-size: 1rem; }
+  .oggi { font: italic 500 1rem/1 var(--serif); color: var(--brace-2); }
+  .oggi[hidden] { display: none; }
+  /* oggi: la riga si accende, con un filo crema a sinistra */
+  tr[aria-current="date"] { border-bottom-color: var(--filo-forte); }
+  tr[aria-current="date"] th { padding-left: 14px; color: var(--crema); font-weight: 600;
+    background: linear-gradient(var(--crema), var(--crema)) 0 50% / 2px 18px no-repeat; }
+  @media (forced-colors: active) { tr[aria-current="date"] th { background: none; text-decoration: underline; } }
+</style>

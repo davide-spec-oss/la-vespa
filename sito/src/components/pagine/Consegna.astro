@@ -1,0 +1,28 @@
+---
+/* Costi della consegna a domicilio (da data/menu.js, "consegna"), come nella pagina Contatti del sito attuale. */
+import { MENU } from "../../lib/dati";
+
+const righe = (MENU.consegna as { quando: string; prezzo: string }[] | undefined) || [];
+---
+{righe.length > 0 && (
+  <table class="tabella">
+    <caption class="sr">Costo della consegna a domicilio</caption>
+    <tbody>
+      {righe.map((c) => (
+        <tr>
+          <th scope="row">{c.quando}</th>
+          <td>{c.prezzo}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
+
+<style>
+  .tabella { width: 100%; border-collapse: collapse; font-size: 1rem; }
+  tr { border-bottom: 1px solid var(--filo); }
+  tr:first-child { border-top: 1px solid var(--filo); }
+  th, td { height: 50px; padding: 0; vertical-align: middle; }
+  th { text-align: left; font-weight: 400; color: var(--crema-2); padding-right: 16px; }
+  td { text-align: right; white-space: nowrap; color: var(--crema); font-weight: 500; font-variant-numeric: tabular-nums; }
+</style>

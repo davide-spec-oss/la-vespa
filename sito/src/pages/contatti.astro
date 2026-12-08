@@ -1,0 +1,310 @@
+---
+/* CONTATTI – "Cinema scuro". Da contatti.html (sito attuale): il numero grande, indirizzo, servizi, email, orari con oggi
+   segnato, costi di consegna, e la mappa di Google che si carica SOLO al clic (prima nessuna richiesta a Google),
+   con la stessa memoria del consenso del sito attuale (localStorage "vespa-consenso", components/pagine/consenso.ts). */
+import Base from "../layouts/Base.astro";
+import Orari from "../components/pagine/Orari.astro";
+import Consegna from "../components/pagine/Consegna.astro";
+import { INFO, FOTO, url } from "../lib/dati";
+import { riepilogo } from "../lib/orari";
+import { srcset } from "../components/pagine/foto";
+
+const r = riepilogo(INFO.orari);
+const tel = `tel:${INFO.telefonoLink}`;
+
+/* mappa: stesso indirizzo dell'iframe di js/contatti.js; il src lo mette lo script solo dopo il clic */
+const query = INFO.mappaQuery || [INFO.nome, INFO.indirizzo, INFO.citta].filter(Boolean).join(", ");
+const mappaSrc = "https://maps.google.com/maps?q=" + encodeURIComponent(query) + "&z=15&output=embed";
+const mappaLink = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+const percorso = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(query);
+
+const NOMI_SOCIAL: Record<string, string> = { facebook: "Facebook", instagram: "Instagram" };
+const social = Object.entries(INFO.social || {}).filter(([, u]) => u);
+const [utente, dominio] = (INFO.email || "").split("@");
+const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || "img/locale/insegna.jpg";
+---
+<Base pagina="contatti" titolo="Contatti e orari – La Vespa, pizzeria da asporto"
+  descrizione={`Telefono, indirizzo, orari e costi di consegna della pizzeria La Vespa, ${INFO.indirizzo.replace(",", "")}, Mottinello Nuovo. ${r.chiuso}.`}>
+
+  <!-- 1. Apertura: il numero grande -->
+  <section class="apre" aria-labelledby="titolo-contatti">
+    <div class="apre-luce" aria-hidden="true"></div>
+    <div class="wrap apre-contenuto">
+      <p class="occhiello" data-entra>Contatti</p>
+      {INFO.avviso && <p class="avviso" role="status">{INFO.avviso}</p>}
+      <h1 class="titolo" id="titolo-contatti" data-righe>Chiama, al resto <em>pensiamo noi</em></h1>
+      <a class="numero cifre" href={tel} aria-label={`Chiama lo ${INFO.telefono}`} data-magnete>
+        <span class="numero-filo su" aria-hidden="true"></span>
+        <span class="numero-testo">{INFO.telefono}</span>
+        <span class="numero-filo giu" aria-hidden="true"></span>
+      </a>
+      <div class="apre-piede">
+        <div class="apre-righe" data-entra="0.3">
+          <p class="apre-frase">Ordini solo al telefono. Ritiro al banco o consegna a casa.</p>
+          <p class="apre-stato" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span></p>
+        </div>
+        <div class="apre-azione" data-entra="0.4"><a class="btn btn-chiama" href={tel} data-magnete><span class="anello" aria-hidden="true"></span>Chiama ora</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Recapiti: l'insegna da cercare, poi telefono, indirizzo, servizi, email, orari e consegna -->
+  <section class="recapiti" aria-labelledby="titolo-recapiti">
+    <div class="wrap recapiti-griglia">
+      <figure class="foto foto-insegna">
+        <div class="foto-quadro" data-rivela>
+          <img src={url(INSEGNA)} srcset={srcset(INSEGNA, 540, 1200)} sizes="(min-width: 900px) 38vw, 100vw"
+            width="1200" height="1600" loading="lazy" decoding="async" alt="L'insegna verde della Vespa su Via Statue">
+        </div>
+        <figcaption>Cerca l'insegna verde, davanti al locale.</figcaption>
+      </figure>
+
+      <div class="recapiti-testo">
+        <h2 class="titolo-2" id="titolo-recapiti" data-righe>Dove <em>e come</em></h2>
+        <dl class="voci">
+          <div>
+            <dt>Telefono, per gli ordini</dt>
+            <dd><a class="voce-tel cifre" href={tel}>{INFO.telefono}</a></dd>
+          </div>
+          <div>
+            <dt>Indirizzo</dt>
+            <dd>
+              {INFO.indirizzo}<br>{INFO.citta}
+              <a class="link" href={mappaLink}><span>Apri in Google Maps</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+            </dd>
+          </div>
+          {INFO.email && (
+            <div>
+              <dt>Email, non per gli ordini</dt>
+              <dd><a class="voce-mail" href={`mailto:${INFO.email}`}>{utente}<wbr>@{dominio}</a></dd>
+            </div>
+          )}
+          {social.length > 0 && (
+            <div>
+              <dt>Social</dt>
+              <dd class="voce-social">
+                {social.map(([k, u]) => (
+                  <a class="link" href={u} rel="noopener"><span>{NOMI_SOCIAL[k] || k}</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+                ))}
+              </dd>
+            </div>
+          )}
+        </dl>
+
+        <div class="tabelle">
+          <div><h2 class="tabelle-titolo">Orari</h2><Orari /></div>
+          <div><h2 class="tabelle-titolo">Consegna a domicilio</h2><Consegna /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Come arrivare: la mappa di Google si carica solo al clic -->
+  <section class="arrivare" id="arrivare" aria-labelledby="titolo-mappa">
+    <div class="wrap">
+      <h2 class="titolo-2" id="titolo-mappa" data-righe>Come <em>arrivare</em></h2>
+
+      <div class="mappa-cornice">
+        <div class="mappa-segnaposto">
+          <span class="mappa-onde" aria-hidden="true"><i></i><i></i><i></i></span>
+          <svg class="mappa-pin" viewBox="0 0 48 64" aria-hidden="true">
+            <path d="M24 2C12 2 3 11 3 23c0 15 21 38 21 38s21-23 21-38C45 11 36 2 24 2z" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="24" cy="23" r="7" fill="currentColor"/>
+          </svg>
+          <div class="mappa-testo">
+            <p class="mappa-indirizzo">{INFO.indirizzo}<span>{INFO.citta}</span></p>
+            <p class="mappa-nota">La mappa è di Google: si carica solo se la apri. Aprendola, Google riceve il tuo indirizzo IP e può usare cookie propri
+              (<a href={url("privacy.html#cookie")}>informativa</a>). Puoi ritirare il consenso quando vuoi: con "Nascondi la mappa", qui sotto, o dalla pagina Privacy.</p>
+            <div class="mappa-azioni">
+              <button class="btn btn-crema" type="button" data-mappa-carica>Mostra la mappa</button>
+              <a class="btn btn-vuoto" href={percorso}>Come arrivare</a>
+            </div>
+          </div>
+        </div>
+        <iframe id="mappa" class="mappa" title="Mappa della pizzeria La Vespa" data-src={mappaSrc} loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+      </div>
+
+      <div class="mappa-sotto">
+        <a class="link" href={mappaLink}><span>Apri in Google Maps</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <button class="link" type="button" data-mappa-togli hidden><span>Nascondi la mappa</span></button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---- 1. Apertura ---- */
+  .apre { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: calc(var(--h-header) + 40px) 0 clamp(48px, 7vw, 96px); overflow: clip; }
+  .apre-luce { position: absolute; left: 50%; bottom: -32%; width: 140vmax; height: 80%; transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 122, 46, .26), rgba(255, 122, 46, 0) 70%); animation: respiro 4s ease-in-out infinite alternate; }
+  @keyframes respiro { from { opacity: .6; } to { opacity: 1; } }
+  .apre-contenuto { position: relative; }
+  .apre .titolo { max-width: 14ch; }
+  @media (min-width: 900px) { .apre .titolo { font-size: min(12.5vw, 8.5rem); } }
+  .avviso { display: flex; align-items: baseline; gap: 12px; max-width: 44ch; margin: 0 0 28px; padding: 14px 18px; border: 1px solid var(--filo-forte);
+    border-radius: 4px; background: rgba(255, 122, 46, .08); color: var(--crema); }
+  .avviso::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--brace-2); transform: translateY(-1px); }
+
+  .numero { position: relative; display: block; width: fit-content; max-width: 100%; margin: clamp(28px, 5vw, 56px) 0 clamp(28px, 5vw, 48px);
+    padding-block: clamp(14px, 2.4vw, 28px); font-size: clamp(3rem, 15vw, 13rem); line-height: .9; font-weight: 600; letter-spacing: -.03em;
+    color: var(--lime); white-space: nowrap; transform: translate(var(--x, 0px), var(--y, 0px)); transition: transform .5s var(--ease), color .3s; }
+  .numero:hover { color: var(--lime-su); }
+  @media (min-width: 900px) { .numero { font-size: min(13vw, 10rem); } }
+  .numero-testo { display: block; }
+  .numero-filo { position: absolute; left: 0; right: 0; height: 1px; background: var(--filo-forte); transform-origin: left; }
+  .numero-filo.su { top: 0; }
+  .numero-filo.giu { bottom: 0; }
+
+  .apre-piede { display: grid; gap: 24px; }
+  .apre-righe { display: grid; gap: 16px; }
+  .apre-frase { margin: 0; max-width: 36ch; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); color: var(--crema-2); }
+  .apre-stato { display: inline-flex; align-items: center; width: fit-content; min-height: 40px; margin: 0; padding: 0 16px;
+    border: 1px solid var(--filo); border-radius: 999px; font-size: .9375rem; color: var(--crema-2); }
+  @media (min-width: 900px) {
+    .apre-piede { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 48px; }
+  }
+  /* schermi bassi: il numero si misura sull'altezza */
+  @media (max-height: 620px) { .apre { min-height: 0; } .numero { font-size: min(15vw, 16svh); } }
+
+  /* ---- 2. Recapiti ---- */
+  .recapiti { padding-block: clamp(100px, 15vw, 200px); border-top: 1px solid var(--filo); }
+  .recapiti-griglia { display: grid; gap: clamp(64px, 10vw, 96px); }
+  .foto { margin: 0; }
+  .foto-quadro { position: relative; overflow: clip; border-radius: 4px; background: var(--nero-3); aspect-ratio: 4 / 5; }
+  .foto-quadro img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .foto figcaption { margin-top: 14px; max-width: 34ch; font-size: .9375rem; line-height: 1.4; color: var(--crema-2); }
+  .recapiti .titolo-2 { max-width: 10ch; }
+
+  .voci { margin: clamp(36px, 6vw, 56px) 0 0; border-top: 1px solid var(--filo); }
+  .voci > div { display: grid; gap: 6px; padding: 18px 0; border-bottom: 1px solid var(--filo); }
+  .voci dt { font-size: .875rem; color: var(--muto); }
+  .voci dd { margin: 0; font-size: 1.125rem; line-height: 1.45; color: var(--crema); overflow-wrap: anywhere; }
+  .voci dd .link { display: flex; width: fit-content; margin-top: 4px; font-size: 1rem; }
+  .voce-tel { display: inline-flex; align-items: center; min-height: 48px; font-size: clamp(2rem, 8vw, 2.75rem); font-weight: 600; letter-spacing: -.01em; color: var(--lime); transition: color .3s; }
+  .voce-tel:hover { color: var(--lime-su); }
+  .voce-mail { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 6px; }
+  .voce-mail:hover { text-decoration-color: var(--crema); }
+  .voce-social { display: flex; flex-wrap: wrap; gap: 0 24px; }
+  @media (min-width: 560px) { .voci > div { grid-template-columns: 12rem minmax(0, 1fr); gap: 16px; align-items: baseline; } }
+
+  .tabelle { display: grid; gap: 56px; margin-top: clamp(64px, 10vw, 104px); }
+  .tabelle-titolo { margin: 0 0 18px; font: italic 500 clamp(1.75rem, 4vw, 2.3rem)/1.1 var(--serif); }
+
+  @media (min-width: 900px) {
+    .recapiti-griglia { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(48px, 7vw, 120px); align-items: start; }
+    .foto-insegna { position: sticky; top: calc(var(--h-header) + 32px); }
+    .foto-insegna .foto-quadro { aspect-ratio: 3 / 4; }
+  }
+
+  /* ---- link con freccia ---- */
+  .link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--crema); font-size: 1rem; }
+  .link span { text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 6px; transition: text-decoration-color .3s; }
+  .link svg { width: 18px; height: 18px; flex: none; transition: transform .4s var(--ease); }
+  .link:hover span { text-decoration-color: var(--crema); }
+  .link:hover svg { transform: translate(3px, -3px); }
+
+  /* ---- 3. Come arrivare ---- */
+  .arrivare { padding-block: clamp(100px, 14vw, 180px) clamp(80px, 12vw, 160px); border-top: 1px solid var(--filo); }
+  .arrivare .titolo-2 { margin-bottom: clamp(36px, 6vw, 64px); }
+  .mappa-cornice { --px: 76%; --py: 22%; position: relative; min-height: 540px; display: flex; overflow: clip; border-radius: 6px;
+    background: var(--nero-2); border: 1px solid var(--filo); }
+  .mappa-segnaposto { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(24px, 5vw, 64px); }
+  .mappa-segnaposto[hidden] { display: none; }
+  /* cerchi intorno al punto, come un radar, che sfumano verso i bordi */
+  .mappa-segnaposto::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-radial-gradient(circle at var(--px) var(--py), rgba(242, 236, 225, 0) 0 52px, var(--filo) 52px 53px),
+      radial-gradient(circle at var(--px) var(--py), rgba(255, 122, 46, .16), rgba(255, 122, 46, 0) 45%);
+    -webkit-mask-image: radial-gradient(circle at var(--px) var(--py), #000 0 18%, transparent 62%);
+    mask-image: radial-gradient(circle at var(--px) var(--py), #000 0 18%, transparent 62%); }
+  .mappa-pin { position: absolute; left: var(--px); top: var(--py); width: 36px; height: 48px; translate: -50% -88%; color: var(--crema); }
+  .mappa-onde { position: absolute; left: var(--px); top: var(--py); width: 0; height: 0; }
+  .mappa-onde i { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; border: 1px solid var(--crema-2);
+    opacity: 0; animation: onda 3.6s var(--ease) infinite; }
+  .mappa-onde i:nth-child(2) { animation-delay: 1.2s; }
+  .mappa-onde i:nth-child(3) { animation-delay: 2.4s; }
+  @keyframes onda { from { transform: scale(.2); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+  .mappa-testo { position: relative; display: grid; gap: 20px; max-width: 34rem; }
+  .mappa-indirizzo { margin: 0; font: italic 500 clamp(2rem, 8vw, 3.6rem)/1 var(--serif); letter-spacing: -.01em; }
+  .mappa-indirizzo span { display: block; margin-top: 10px; font: 400 1rem/1.4 var(--sans); color: var(--crema-2); letter-spacing: 0; }
+  .mappa-nota { margin: 0; max-width: 46ch; font-size: .9375rem; line-height: 1.55; color: var(--crema-2); }
+  .mappa-nota a { color: var(--crema); text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 4px; }
+  .mappa-azioni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .btn-crema { background: var(--crema); color: var(--nero); }
+  .btn-crema:hover { background: #fff; }
+  .mappa { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--nero-2);
+    filter: invert(90%) hue-rotate(180deg) contrast(90%); }
+  .mappa[hidden] { display: none; }
+  .mappa-sotto { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 12px; }
+  .mappa-sotto [hidden] { display: none; }
+  @media (min-width: 900px) {
+    .mappa-cornice { --px: 74%; --py: 50%; min-height: 0; aspect-ratio: 16 / 8; }
+    .mappa-segnaposto { justify-content: center; }
+  }
+  @media (forced-colors: active) { .mappa { filter: none; } }
+</style>
+
+<script>
+  import { scena, gsap, SplitText, dur } from "../scripts/movimento";
+  import { rivela, scaglia, ampio, scrub } from "../components/pagine/effetti";
+  import { segnaOggi } from "../components/pagine/tempo";
+  import { ha, salva } from "../components/pagine/consenso";
+
+  scena("contatti", () => {
+    segnaOggi();
+
+    /* 1. Il numero: i fili si disegnano, le cifre salgono una alla volta */
+    gsap.from(".numero-filo", { scaleX: 0, duration: dur(1.4), ease: "expo.inOut", stagger: 0.12, delay: 0.15 });
+    const cifre = document.querySelector<HTMLElement>(".numero-testo");
+    if (cifre) {
+      const s = SplitText.create(cifre, { type: "chars", charsClass: "cifra", tag: "span", aria: "none" });
+      gsap.from(s.chars, { yPercent: ampio(70), autoAlpha: 0, duration: dur(1.1), ease: "expo.out", stagger: 0.045, delay: 0.35 });
+    }
+    gsap.to(".apre-luce", { yPercent: ampio(24), ease: "none",
+      scrollTrigger: { trigger: ".apre", start: "top top", end: "bottom top", scrub: true } });
+
+    /* 2. Recapiti: l'insegna si svela, le righe salgono */
+    rivela();
+    scaglia(".voci > div", ".voci");
+    document.querySelectorAll(".tabelle > div").forEach((blocco) => scaglia(blocco.querySelectorAll("tr"), blocco));
+
+    /* 3. La cornice della mappa si apre arrivando a schermo, il segnaposto entra */
+    gsap.fromTo(".mappa-cornice", { clipPath: "inset(5% 6% 5% 6% round 28px)" },
+      { clipPath: "inset(0% 0% 0% 0% round 6px)", ease: "none",
+        scrollTrigger: { trigger: ".mappa-cornice", start: "top bottom", end: "top 55%", scrub } });
+    gsap.from(".mappa-pin", { y: -ampio(48), autoAlpha: 0, duration: dur(1.3), ease: "bounce.out",
+      scrollTrigger: { trigger: ".mappa-cornice", start: "top 70%", once: true } });
+    gsap.from(".mappa-testo > *", { y: ampio(24), autoAlpha: 0, duration: dur(1), ease: "expo.out", stagger: 0.08,
+      scrollTrigger: { trigger: ".mappa-cornice", start: "top 70%", once: true } });
+
+    /* La mappa: nessuna richiesta a Google prima del clic. Il clic vale come consenso (il testo accanto spiega cosa
+       riceve Google) e si ricorda per 6 mesi; "Nascondi la mappa" lo ritira e la mappa sparisce. */
+    const ac = new AbortController();
+    const mappa = document.querySelector<HTMLIFrameElement>("#mappa");
+    const segnaposto = document.querySelector<HTMLElement>(".mappa-segnaposto");
+    const carica = document.querySelector<HTMLButtonElement>("[data-mappa-carica]");
+    const togli = document.querySelector<HTMLButtonElement>("[data-mappa-togli]");
+    if (mappa && segnaposto && carica && togli) {
+      const mostra = (fuoco: boolean) => {
+        if (!mappa.getAttribute("src")) mappa.src = mappa.dataset.src || "";
+        mappa.hidden = false; segnaposto.hidden = true; togli.hidden = false;
+        if (fuoco) mappa.focus();   // il fuoco passa alla mappa, così non si perde
+      };
+      const nascondi = (fuoco: boolean) => {
+        mappa.removeAttribute("src");
+        mappa.hidden = true; segnaposto.hidden = false; togli.hidden = true;
+        if (fuoco) carica.focus();
+      };
+      carica.addEventListener("click", () => { salva({ mappa: true }); mostra(true); }, { signal: ac.signal });
+      togli.addEventListener("click", () => { salva({ mappa: false }); nascondi(true); }, { signal: ac.signal });
+      if (ha("mappa")) mostra(false);
+      /* scelta cambiata dal banner o da "Preferenze cookie" mentre si è su questa pagina */
+      document.addEventListener("vespa-consenso", () => (ha("mappa") ? mostra(false) : nascondi(false)), { signal: ac.signal });
+    }
+    return () => ac.abort();
+  });
+</script>

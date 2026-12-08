@@ -1,0 +1,163 @@
+/* Movimento comune a tutte le pagine: scorrimento morbido (Lenis), GSAP + ScrollTrigger + SplitText,
+   intestazione che si nasconde, barra "Chiama", indice, bottoni magnetici, stato di apertura, sipario.
+   Con "riduci movimento" le animazioni restano (richiesta del cliente) ma più brevi e senza Lenis.
+   Ogni pagina registra le sue scene con scena(): girano a ogni "astro:page-load" dentro un gsap.context
+   che si chiude prima del cambio pagina (niente ScrollTrigger orfani). */
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import Lenis from "lenis";
+import { statoApertura, type Orari } from "../lib/orari";
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+export { gsap, ScrollTrigger, SplitText };
+
+export const ridotto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const telefono = () => matchMedia("(max-width: 899px)").matches;
+export const dur = (s: number) => (ridotto ? s * 0.6 : s);
+
+let lenis: Lenis | null = null;
+export const scorri = (dove: string | HTMLElement | number) =>
+  lenis ? lenis.scrollTo(dove as never, { offset: -8 }) : (typeof dove === "number" ? scrollTo(0, dove) : (typeof dove === "string" ? document.querySelector(dove) : dove)?.scrollIntoView());
+
+type Scena = () => void | (() => void);
+const scene = new Map<string, Scena[]>();        // per pagina: gli script di pagina girano una volta sola, le scene a ogni visita
+const qui = (pagina: string) => !!document.querySelector(`[data-pagina="${pagina}"]`);
+export function scena(pagina: string, fn: Scena) {
+  scene.set(pagina, [...(scene.get(pagina) || []), fn]);
+  if (pronto && qui(pagina)) avviaScena(fn);
+}
+
+let ctx: gsap.Context | null = null;
+let pulizie: Array<() => void> = [];
+let pronto = false;
+let ac: AbortController | null = null;
+
+function avviaScena(fn: Scena) {
+  ctx?.add(() => { const fine = fn(); if (typeof fine === "function") pulizie.push(fine); });
+}
+
+function avviaLenis() {
+  if (ridotto || lenis) return;
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, autoRaf: false });   // sul telefono resta lo scorrimento nativo
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis!.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+
+/* titoli che si compongono riga per riga */
+function righe(radice: ParentNode) {
+  radice.querySelectorAll<HTMLElement>("[data-righe]").forEach((el) => {
+    if (el.closest("[data-righe-manuali]")) return;
+    SplitText.create(el, {
+      type: "lines", mask: "lines", linesClass: "riga", autoSplit: true,
+      onSplit: (s) => gsap.from(s.lines, {
+        yPercent: 115, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
+        scrollTrigger: { trigger: el, start: "top 88%", once: true }
+      })
+    });
+  });
+  radice.querySelectorAll<HTMLElement>("[data-entra]").forEach((el) => {
+    gsap.from(el, { y: 40, autoAlpha: 0, duration: dur(1.1), ease: "expo.out", delay: +(el.dataset.entra || 0),
+      scrollTrigger: { trigger: el, start: "top 92%", once: true } });
+  });
+}
+
+function intestazione(segnale: AbortSignal) {
+  const testa = document.querySelector<HTMLElement>(".testa");
+  const barra = document.querySelector<HTMLElement>(".barra");
+  if (!testa) return;
+  let ultimo = scrollY;
+  const su = () => {
+    const y = scrollY, giu = y > ultimo + 4, sopra = y < ultimo - 4;
+    testa.classList.toggle("su-sfondo", y > 40);
+    if (giu && y > 300 && !document.documentElement.hasAttribute("data-indice-aperto")) testa.classList.add("via");
+    else if (sopra || y < 300) testa.classList.remove("via");
+    barra?.classList.toggle("vista", y > innerHeight * 0.6);
+    ultimo = y;
+  };
+  addEventListener("scroll", su, { passive: true, signal: segnale });
+  su();
+}
+
+function indice(segnale: AbortSignal) {
+  const html = document.documentElement;
+  const bottone = document.querySelector<HTMLButtonElement>(".apri-indice");
+  if (!bottone) return;
+  const chiudi = () => { html.removeAttribute("data-indice-aperto"); bottone.setAttribute("aria-expanded", "false"); lenis?.start(); };
+  bottone.addEventListener("click", () => {
+    const apri = !html.hasAttribute("data-indice-aperto");
+    if (apri) { html.setAttribute("data-indice-aperto", ""); bottone.setAttribute("aria-expanded", "true"); lenis?.stop(); }
+    else chiudi();
+  }, { signal: segnale });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") chiudi(); }, { signal: segnale });
+  document.querySelectorAll(".indice a").forEach((a) => a.addEventListener("click", chiudi, { signal: segnale }));
+  chiudi();
+}
+
+/* bottoni magnetici: solo con mouse */
+function magneti(segnale: AbortSignal) {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  document.querySelectorAll<HTMLElement>("[data-magnete]").forEach((b) => {
+    b.addEventListener("pointermove", (e) => {
+      const r = b.getBoundingClientRect();
+      b.style.setProperty("--x", `${(e.clientX - r.left - r.width / 2) * 0.28}px`);
+      b.style.setProperty("--y", `${(e.clientY - r.top - r.height / 2) * 0.4}px`);
+    }, { signal: segnale });
+    b.addEventListener("pointerleave", () => { b.style.setProperty("--x", "0px"); b.style.setProperty("--y", "0px"); }, { signal: segnale });
+  });
+}
+
+/* stato di apertura calcolato nel browser (la pagina statica non sa che ore sono) */
+function stato() {
+  const dati = document.getElementById("orari-dati");
+  if (!dati) return;
+  const s = statoApertura(JSON.parse(dati.textContent || "{}") as Orari);
+  document.querySelectorAll<HTMLElement>("[data-stato]").forEach((el) => {
+    el.textContent = s.testo;
+    el.closest("[data-stato-box]")?.setAttribute("data-aperto", String(s.aperto));
+  });
+}
+
+/* sipario: la prima pagina della visita si apre dal buio, col bagliore del forno */
+function sipario(): Promise<void> {
+  const el = document.querySelector<HTMLElement>(".sipario");
+  if (!el) return Promise.resolve();
+  if (sessionStorage.getItem("vespa-sipario")) { el.hidden = true; return Promise.resolve(); }
+  sessionStorage.setItem("vespa-sipario", "1");
+  const lettere = el.querySelectorAll(".sipario-nome span");
+  const conta = el.querySelector<HTMLElement>(".sipario-conta");
+  const n = { v: 0 };
+  return new Promise((fine) => {
+    const tl = gsap.timeline({ onComplete: () => { el.hidden = true; fine(); } });
+    tl.from(lettere, { yPercent: 110, duration: dur(1), ease: "expo.out", stagger: 0.05 })
+      .to(n, { v: 100, duration: dur(1.3), ease: "power2.inOut", onUpdate: () => { if (conta) conta.textContent = String(Math.round(n.v)).padStart(3, "0"); } }, 0)
+      .to(lettere, { yPercent: -110, duration: dur(0.7), ease: "expo.in", stagger: 0.03 }, ">-0.1")
+      .to(el, { clipPath: "inset(0 0 100% 0)", duration: dur(0.9), ease: "expo.inOut" }, ">-0.35");
+  });
+}
+
+async function suPagina() {
+  ac?.abort(); ac = new AbortController();
+  ctx = gsap.context(() => {});
+  pulizie = [];
+  avviaLenis();
+  lenis?.scrollTo(0, { immediate: true });
+  intestazione(ac.signal); indice(ac.signal); magneti(ac.signal); stato();
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
+    const id = a.getAttribute("href")!; if (id.length < 2) return; e.preventDefault(); scorri(id);
+  }, { signal: ac.signal }));
+  await sipario();
+  pronto = true;
+  ctx.add(() => righe(document));
+  scene.forEach((fns, pagina) => { if (qui(pagina)) fns.forEach(avviaScena); });
+  await document.fonts.ready;
+  ScrollTrigger.refresh();
+}
+
+document.addEventListener("astro:page-load", suPagina);
+document.addEventListener("astro:before-swap", () => {
+  pronto = false;
+  pulizie.forEach((f) => f()); pulizie = [];
+  ctx?.revert(); ctx = null;
+});

@@ -12,3 +12,11 @@ desktop.ini
 .DS_Store
 .adal/
 .agents/
+# nuovo sito (Astro) e Blender: pacchetti, build, file pesanti
+sito/node_modules/
+sito/dist/
+sito/.astro/
+blender/**/*.blend
+blender/**/*.blend1
+blender/out/
+blender/risorse/

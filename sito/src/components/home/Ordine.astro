@@ -1,0 +1,48 @@
+---
+/* "Come si ordina": la scatola da asporto 3D (scripts/home3d/pizza3d.js → scatola, data-modo="tocco").
+   Si apre quando è tutta a schermo, si richiude quando esce; un tocco (o Invio) la apre e la chiude,
+   trascinandola gira. I tre passi si accendono con lo scorrimento. Regia in scripts/home3d/regia.ts. */
+import { INFO, url } from "../../lib/dati";
+
+const passi = ["Ci chiami e ordini", "La prepariamo e la inforniamo", "La ritiri o te la portiamo"];
+---
+<section class="ordine wrap" id="ordine" data-passi aria-labelledby="titolo-ordine">
+  <div class="ordine-testo">
+    <p class="occhiello">Come si ordina</p>
+    <h2 class="titolo-2" id="titolo-ordine" data-righe>Si ordina <em>al telefono</em></h2>
+  </div>
+  <figure class="ordine-scena">
+    <div class="palco3d">
+      <div class="scena3d scena--scatola" data-scena="scatola" data-modo="tocco" role="button" tabindex="0" aria-pressed="false"
+        aria-label="La scatola da asporto della Vespa: si apre quando arriva a schermo e mostra la pizza; toccala per aprirla o chiuderla">
+        <img class="riserva" src={url("img/3d/pizza.jpg")} alt="" loading="lazy" decoding="async" width="1024" height="1024">
+        <canvas></canvas>
+      </div>
+    </div>
+    <figcaption class="trascina">Toccala per aprirla o chiuderla, trascinala per girarla.</figcaption>
+  </figure>
+  <ol class="passi">
+    {passi.map((p, i) => <li class="passo" data-entra={String(i * 0.08)}><span class="cifre">0{i + 1}</span><b>{p}</b></li>)}
+  </ol>
+  <a class="btn btn-chiama ordine-chiama" href={`tel:${INFO.telefonoLink}`} data-magnete><span class="anello" aria-hidden="true"></span>Chiama e ordina</a>
+</section>
+
+<style>
+  .ordine { display: grid; gap: 28px; padding-block: clamp(110px, 16vw, 200px); }
+  .ordine-scena { margin: 0; min-width: 0; }
+  .scena--scatola { aspect-ratio: 1 / 0.92; max-height: 620px; }
+  .scena--scatola:focus-visible { outline-offset: -4px; }
+  .passi { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--filo); }
+  .passo { display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--filo);
+    color: var(--crema-2); transition: color 0.5s var(--ease); }
+  .passo span { font-size: 0.875rem; color: var(--muto); transition: color 0.5s var(--ease); }
+  .passo b { font: italic 500 clamp(1.5rem, 5.6vw, 2.4rem)/1.1 var(--serif); }
+  .passo.attivo { color: var(--crema); }
+  .passo.attivo span { color: var(--lime); }
+  .ordine-chiama { justify-self: start; }
+  @media (min-width: 900px) {
+    .ordine { grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 36px; align-items: center; }
+    .ordine-testo, .passi, .ordine-chiama { grid-column: 1 / 7; }
+    .ordine-scena { grid-column: 7 / 13; grid-row: 1 / 4; }
+  }
+</style>

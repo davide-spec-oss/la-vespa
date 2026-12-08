@@ -1,0 +1,397 @@
+---
+/* STORIA – "Cinema scuro". Testi e foto di storia.html (sito attuale): dal 2012 in Via Statue, il meccanico di Vespe,
+   il logo, il locale, il forno, le materie prime. Capitoli con i numeri grandi, foto che si svelano, parallasse. */
+import Base from "../layouts/Base.astro";
+import Orari from "../components/pagine/Orari.astro";
+import Consegna from "../components/pagine/Consegna.astro";
+import { INFO, FOTO, url } from "../lib/dati";
+import { riepilogo } from "../lib/orari";
+import { srcset, srcsetPizza } from "../components/pagine/foto";
+
+const r = riepilogo(INFO.orari);
+const tel = `tel:${INFO.telefonoLink}`;
+
+const LOCALE = { insegna: "img/locale/insegna.jpg", bancoCucina: "img/locale/banco-cucina.jpg", banconeSera: "img/locale/bancone-sera.jpg",
+  ...((FOTO.locale as Record<string, string> | undefined) || {}) };
+const FORNO = { verticale: "img/forno/forno-verticale.jpg", ...((FOTO.forno as Record<string, string> | undefined) || {}) };
+const LOGO = (FOTO.logo as string | undefined) || "img/logo/logo.png";
+const quattro = FOTO.galleria.filter((f) => f.vetrina !== false).slice(0, 4);
+
+const citazione = "Un listino un po' diverso dalle altre pizzerie.";
+const tappe = [
+  { n: "01", sr: "Più di 30 anni", pre: "Più di", grande: "30", post: "anni", conta: 30, testo: "Di lavoro nel settore della pizza." },
+  { n: "02", sr: "2012", grande: "2012", testo: "Nasce la Pizzeria La Vespa, in Via Statue." },
+  { n: "03", sr: "Oggi", grande: "Oggi", parola: true, testo: "Prodotti del territorio, a km 0 e di stagione." }
+];
+const fatti = [
+  ["Mozzarella", "Di latte veneto"],
+  ["Farina", "Grano 100% italiano, mulino locale"],
+  ["Pomodoro e olio", "Italiani"],
+  ["Impasti", "Integrale o semintegrale alla curcuma, su richiesta"],
+  ["Birre", "Artigianali"]
+];
+/* didascalie corte: solo il nome, prima dei due punti */
+const corta = (t: string) => t.split(":")[0].trim();
+---
+<Base pagina="storia" titolo="La nostra storia – La Vespa, pizzeria da asporto"
+  descrizione="Dal 2012 La Vespa è la pizzeria da asporto di Via Statue 147 a Mottinello Nuovo: più di trent'anni nel settore, prodotti del territorio, mozzarella di latte veneto e farina di un mulino locale.">
+  <link slot="testa" rel="preload" as="image" href={url(LOCALE.insegna)} imagesrcset={srcset(LOCALE.insegna, 540, 1200)} imagesizes="100vw">
+
+  <article class="racconto-tutto">
+    <!-- 1. Apertura: il titolo e l'insegna, che si allarga a tutto schermo scorrendo -->
+    <header class="apre">
+      <div class="wrap apre-testo">
+        <p class="occhiello" data-entra>Dal 2012 in Via Statue</p>
+        <h1 class="titolo" data-righe>Perché si chiama <em>La Vespa</em></h1>
+      </div>
+      <figure class="tavola">
+        <div class="tavola-quadro">
+          <div class="tavola-pan">
+            <img class="tavola-img" src={url(LOCALE.insegna)} srcset={srcset(LOCALE.insegna, 540, 1200)} sizes="100vw"
+              width="1200" height="1600" fetchpriority="high" decoding="async" alt="L'insegna verde della Vespa su Via Statue">
+          </div>
+        </div>
+        <figcaption class="wrap tavola-dida"><span>L'insegna su Via Statue</span><span class="cifre">{INFO.indirizzo}</span></figcaption>
+      </figure>
+    </header>
+
+    <!-- 2. Il racconto -->
+    <section class="racconto" aria-labelledby="titolo-racconto">
+      <div class="wrap">
+        <h2 class="occhiello" id="titolo-racconto">La nostra storia</h2>
+        <p class="prosa-grande" data-righe>In questo stabile, una volta, c'era <em>un meccanico di Vespe.</em></p>
+      </div>
+      <blockquote class="citazione">
+        <p class="wrap citazione-testo">{citazione.split(" ").map((p) => <span class="cit-parola">{p} </span>)}</p>
+      </blockquote>
+    </section>
+
+    <!-- 3. Le tappe: i numeri grandi -->
+    <section class="tappe" aria-label="Le tappe">
+      <div class="wrap">
+        <p class="occhiello">Le tappe</p>
+        <ol class="tappe-lista">
+          {tappe.map((t) => (
+            <li class="tappa">
+              <div class="tappa-filo" aria-hidden="true"><span></span></div>
+              <p class="tappa-n cifre" aria-hidden="true">{t.n}</p>
+              <h2 class="tappa-titolo">
+                <span class="sr">{t.sr}</span>
+                <span class="tappa-vis" aria-hidden="true" data-lento="36">
+                  {t.pre && <span class="tappa-piccolo">{t.pre}</span>}
+                  <span class:list={["tappa-grande", t.parola ? "parola" : "cifre"]} data-conta={t.conta} data-lettere={t.conta ? undefined : ""}>{t.grande}</span>
+                  {t.post && <span class="tappa-piccolo">{t.post}</span>}
+                </span>
+              </h2>
+              <p class="tappa-testo">{t.testo}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </article>
+
+  <!-- 4. Il locale: il banco e il logo -->
+  <section class="locale" aria-labelledby="titolo-locale">
+    <div class="wrap">
+      <p class="occhiello">Il locale</p>
+      <h2 class="titolo-2" id="titolo-locale" data-righe>Dove una volta si riparavano <em>le Vespe</em></h2>
+      <div class="locale-griglia">
+        <figure class="foto foto-banco">
+          <div class="foto-quadro" data-rivela>
+            <img src={url(LOCALE.bancoCucina)} srcset={srcset(LOCALE.bancoCucina, 640, 740)} sizes="(min-width: 900px) 600px, 100vw"
+              width="740" height="629" loading="lazy" decoding="async" alt="Il banco visto dall'ingresso">
+          </div>
+          <figcaption><span class="cifre">A</span>Il banco visto dall'ingresso</figcaption>
+        </figure>
+        <figure class="logo-tavola">
+          <div class="logo-carta" data-lento="30">
+            <span class="logo-crocini" aria-hidden="true"></span>
+            <img class="logo-img" src={url(LOGO)} width="440" height="671" loading="lazy" decoding="async"
+              alt="Il logo della Vespa: un personaggio disegnato con i capelli bianchi, in piedi su una pizza">
+          </div>
+          <figcaption><span class="cifre">B</span>Il logo della Vespa, lo stesso dell'insegna</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Il forno e il banco di sera -->
+  <section class="forno" aria-labelledby="titolo-forno">
+    <div class="forno-luce" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="occhiello">Il forno</p>
+      <h2 class="titolo-2" id="titolo-forno" data-righe>Il fuoco acceso, <em>il banco pronto</em></h2>
+      <div class="forno-griglia">
+        <figure class="foto foto-forno" data-lento="24">
+          <div class="foto-quadro" data-rivela>
+            <img src={url(FORNO.verticale)} srcset={srcset(FORNO.verticale, 560, 1000)} sizes="(min-width: 900px) 40vw, 100vw"
+              width="1000" height="1322" loading="lazy" decoding="async"
+              alt="La bocca del forno a legna con le fiamme e la brace, incorniciata dall'acciaio sul muro viola">
+          </div>
+          <figcaption><span class="cifre">C</span>Il forno a legna, acceso</figcaption>
+        </figure>
+        <figure class="foto foto-sera" data-lento="56">
+          <div class="foto-quadro" data-rivela>
+            <img src={url(LOCALE.banconeSera)} srcset={srcset(LOCALE.banconeSera, 800, 1600)} sizes="(min-width: 900px) 55vw, 100vw"
+              width="1600" height="1200" loading="lazy" decoding="async"
+              alt="Il banco della Vespa di sera, con le lampade accese, i cartoni delle pizze impilati e gli addobbi di Natale">
+          </div>
+          <figcaption><span class="cifre">D</span>Il banco di sera, sotto le feste</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. La dispensa: le materie prime e quattro pizze vere -->
+  <section class="dispensa" aria-labelledby="titolo-dispensa">
+    <div class="wrap dispensa-griglia">
+      <div class="dispensa-testo">
+        <p class="occhiello">La dispensa</p>
+        <h2 class="titolo-2" id="titolo-dispensa" data-righe>Materie prime <em>del territorio</em></h2>
+        <ul class="fatti">
+          {fatti.map(([nome, nota]) => <li><b>{nome}</b><span>{nota}</span></li>)}
+        </ul>
+        <a class="btn btn-vuoto" href={url("menu.html")} data-magnete>Sfoglia il listino</a>
+      </div>
+      {quattro.length > 0 && (
+        <ul class="quattro">
+          {quattro.map((f, i) => (
+            <li>
+              <figure class="foto">
+                <div class="foto-quadro" data-rivela>
+                  <img src={url(f.file)} srcset={srcsetPizza(f.file)} sizes="(min-width: 1000px) 25vw, 50vw"
+                    width="1400" height="1050" loading="lazy" decoding="async" alt={f.testo}>
+                </div>
+                <figcaption><span class="cifre">{String(i + 1).padStart(2, "0")}</span>{corta(f.testo)}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+
+  <!-- 7. Chiusura: si ordina al telefono -->
+  <section class="chiama" aria-labelledby="titolo-assaggia" data-righe-manuali>
+    <div class="chiama-luce" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="occhiello">Si ordina solo al telefono</p>
+      <p class="chiama-stato" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span></p>
+      <h2 class="titolo" id="titolo-assaggia" data-righe>Assaggiala <em data-quando>stasera</em>.</h2>
+      <p class="lede chiama-orari" data-entra>Ritiro al banco in {INFO.indirizzo}, oppure consegna a casa.</p>
+      <div class="chiama-azioni" data-entra="0.1">
+        <a class="btn btn-chiama" href={tel} data-magnete><span class="anello" aria-hidden="true"></span>Chiama per ordinare</a>
+        <a class="chiama-numero cifre" href={tel}>{INFO.telefono}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Orari, consegna, indirizzo -->
+  <section class="info" aria-label="Orari, consegna e indirizzo">
+    <div class="wrap info-griglia">
+      <div class="info-blocco"><h2 class="info-titolo">Orari</h2><Orari /></div>
+      <div class="info-blocco"><h2 class="info-titolo">Consegna a domicilio</h2><Consegna /></div>
+      <div class="info-blocco">
+        <h2 class="info-titolo">Dove</h2>
+        <p class="info-dove">{INFO.indirizzo}<br>{INFO.citta}</p>
+        <a class="link" href={url("contatti.html")}><span>Come arrivare</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---- 1. Apertura ---- */
+  .apre { padding-top: calc(var(--h-header) + clamp(40px, 9vw, 120px)); }
+  .apre .titolo { max-width: 11ch; margin-bottom: 0; }
+  .tavola { margin: clamp(48px, 8vw, 104px) 0 0; }
+  .tavola-quadro { position: relative; aspect-ratio: 4 / 5; overflow: clip; background: var(--nero-3); }
+  .tavola-quadro::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(11, 9, 7, 0) 55%, rgba(11, 9, 7, .55) 100%); }
+  .tavola-pan { position: absolute; inset: -10% 0; will-change: transform; }
+  .tavola-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+  .tavola-dida { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; font-size: .9375rem; color: var(--crema-2); }
+  .tavola-dida .cifre { color: var(--muto); }
+  @media (min-width: 720px) { .tavola-quadro { aspect-ratio: 3 / 2; } }
+  @media (min-width: 1100px) { .tavola-quadro { aspect-ratio: 16 / 9; } }
+
+  /* ---- 2. Racconto ---- */
+  .racconto { padding-top: clamp(110px, 18vw, 230px); }
+  .prosa-grande { margin: 0; max-width: 24ch; font: italic 400 clamp(1.8rem, 7vw, 4rem)/1.16 var(--serif); letter-spacing: -.01em; text-wrap: pretty; }
+  .prosa-grande em { font-style: normal; color: var(--brace-2); }
+
+  .citazione { margin: clamp(80px, 13vw, 170px) 0 0; padding-block: clamp(56px, 9vw, 120px); border-block: 1px solid var(--filo); }
+  .citazione-testo { margin: 0; font: italic 500 clamp(2.6rem, 11.5vw, 9.5rem)/.98 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
+
+  /* ---- 3. Tappe ---- */
+  .tappe { padding-block: clamp(110px, 16vw, 200px) clamp(40px, 6vw, 80px); }
+  .tappe-lista { list-style: none; margin: clamp(24px, 4vw, 48px) 0 0; padding: 0; }
+  .tappa { position: relative; display: grid; gap: 18px; padding: clamp(28px, 5vw, 56px) 0 clamp(56px, 9vw, 110px); }
+  .tappa-filo { position: absolute; inset: 0 0 auto; height: 1px; background: var(--filo); }
+  .tappa-filo span { display: block; height: 100%; background: var(--crema-2); transform-origin: left; }
+  .tappa-n { margin: 0; font-size: .875rem; color: var(--muto); }
+  .tappa-titolo { margin: 0; font-weight: 400; }
+  .tappa-vis { display: block; }
+  .tappa-piccolo { display: block; font: italic 400 clamp(1.5rem, 5vw, 2.6rem)/1.1 var(--serif); color: var(--crema-2); }
+  .tappa-grande { display: block; width: fit-content; font-size: 42vw; line-height: .84; font-weight: 500; letter-spacing: -.045em; color: var(--crema); }
+  .tappa-grande.parola { font: italic 500 38vw/.9 var(--serif); letter-spacing: -.03em; color: var(--brace-2); padding-right: .08em; }
+  .tappa-testo { margin: 0; max-width: 30ch; font-size: clamp(1.0625rem, 1.4vw, 1.3rem); color: var(--crema-2); text-wrap: pretty; }
+  @media (min-width: 900px) {
+    .tappa { grid-template-columns: 72px minmax(0, 1fr) minmax(0, 20rem); column-gap: 32px; align-items: end; }
+    .tappa-n { align-self: start; padding-top: 10px; }
+    .tappa-grande { font-size: min(19vw, 18rem); }
+    .tappa-grande.parola { font-size: min(17vw, 16rem); }
+    .tappa-testo { padding-bottom: 1.4em; }
+  }
+
+  /* ---- foto con didascalia (locale, forno, dispensa) ---- */
+  .foto { margin: 0; }
+  .foto-quadro { position: relative; overflow: clip; border-radius: 4px; background: var(--nero-3); }
+  .foto-quadro img { width: 100%; height: 100%; object-fit: cover; }
+  .foto figcaption, .logo-tavola figcaption { display: flex; gap: 12px; margin-top: 14px; font-size: .9375rem; line-height: 1.35; color: var(--crema-2); }
+  .foto figcaption .cifre, .logo-tavola figcaption .cifre { flex: none; color: var(--muto); }
+
+  /* ---- 4. Il locale ---- */
+  .locale { padding-block: clamp(100px, 15vw, 200px); border-top: 1px solid var(--filo); }
+  .locale .titolo-2 { max-width: 13ch; margin-bottom: 28px; }
+  .locale-griglia { display: grid; gap: clamp(64px, 10vw, 96px); margin-top: clamp(48px, 8vw, 104px); align-items: center; }
+  .foto-banco .foto-quadro { aspect-ratio: 20 / 17; }
+  .foto-banco { max-width: 640px; }
+  .logo-tavola { margin: 0; display: grid; justify-items: center; }
+  .logo-carta { position: relative; width: min(78%, 330px); aspect-ratio: 4 / 5; display: grid; place-items: center; padding: 10%; border-radius: 3px;
+    background: var(--crema); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .8); }
+  .logo-img { width: 100%; height: 100%; object-fit: contain; }
+  .logo-crocini { position: absolute; inset: -14px; pointer-events: none; --c: var(--filo-forte);
+    background:
+      linear-gradient(var(--c), var(--c)) left top / 18px 1px no-repeat, linear-gradient(var(--c), var(--c)) left top / 1px 18px no-repeat,
+      linear-gradient(var(--c), var(--c)) right top / 18px 1px no-repeat, linear-gradient(var(--c), var(--c)) right top / 1px 18px no-repeat,
+      linear-gradient(var(--c), var(--c)) left bottom / 18px 1px no-repeat, linear-gradient(var(--c), var(--c)) left bottom / 1px 18px no-repeat,
+      linear-gradient(var(--c), var(--c)) right bottom / 18px 1px no-repeat, linear-gradient(var(--c), var(--c)) right bottom / 1px 18px no-repeat; }
+  .logo-tavola figcaption { margin-top: 32px; max-width: 28ch; }
+  @media (min-width: 900px) {
+    .locale-griglia { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(48px, 7vw, 120px); }
+    .logo-carta { width: 100%; }
+  }
+
+  /* ---- 5. Il forno ---- */
+  .forno { position: relative; padding-block: clamp(100px, 15vw, 200px); background: var(--nero-2); overflow: clip; }
+  .forno .wrap { position: relative; }
+  .forno-luce { position: absolute; left: 28%; top: 62%; width: 120vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 122, 46, .2), rgba(255, 122, 46, 0) 70%); animation: brace-forno 3.4s ease-in-out infinite alternate; }
+  @keyframes brace-forno { from { opacity: .55; } to { opacity: 1; } }
+  .forno .titolo-2 { max-width: 12ch; }
+  .forno-griglia { display: grid; gap: clamp(48px, 8vw, 72px); margin-top: clamp(48px, 8vw, 104px); }
+  .foto-forno .foto-quadro { aspect-ratio: 1000 / 1322; }
+  .foto-sera .foto-quadro { aspect-ratio: 4 / 3; }
+  @media (min-width: 900px) {
+    .forno-griglia { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 5vw, 88px); align-items: end; }
+    .foto-sera { margin-bottom: 14%; }
+  }
+
+  /* ---- 6. La dispensa ---- */
+  .dispensa { padding-block: clamp(100px, 15vw, 200px); }
+  .dispensa-griglia { display: grid; gap: clamp(64px, 10vw, 104px); }
+  .dispensa .titolo-2 { max-width: 11ch; }
+  .fatti { list-style: none; margin: clamp(36px, 6vw, 56px) 0 40px; padding: 0; border-top: 1px solid var(--filo); }
+  .fatti li { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--filo); }
+  .fatti b { font: italic 500 clamp(1.375rem, 4.4vw, 1.75rem)/1.15 var(--serif); color: var(--crema); }
+  .fatti span { font-size: 1rem; color: var(--crema-2); }
+  @media (min-width: 560px) { .fatti li { grid-template-columns: 13rem minmax(0, 1fr); gap: 16px; align-items: baseline; } }
+  .quattro { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 1.8vw, 24px); align-items: start; }
+  .quattro .foto-quadro { aspect-ratio: 4 / 5; }
+  .quattro li:nth-child(even) { margin-top: clamp(40px, 8vw, 96px); }
+  .quattro figcaption { font-size: .875rem; gap: 8px; }
+  @media (min-width: 1000px) {
+    .dispensa-griglia { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(48px, 6vw, 120px); align-items: start; }
+    .quattro { margin-top: 40px; }
+  }
+
+  /* ---- 7. Chiusura ---- */
+  .chiama { position: relative; padding-block: clamp(120px, 18vw, 240px); overflow: clip; border-top: 1px solid var(--filo); }
+  .chiama-luce { position: absolute; left: 50%; top: 60%; width: 120vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 122, 46, .2), rgba(255, 122, 46, 0) 70%); }
+  .chiama .wrap { position: relative; }
+  .chiama-stato { display: inline-flex; align-items: center; min-height: 40px; margin: 0 0 clamp(28px, 4vw, 44px); padding: 0 16px;
+    border: 1px solid var(--filo); border-radius: 999px; font-size: .9375rem; color: var(--crema-2); }
+  .chiama .titolo { max-width: 9ch; }
+  .chiama-orari { margin-top: clamp(28px, 4vw, 44px); max-width: 44ch; }
+  .chiama-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 40px; }
+  .chiama-numero { display: inline-flex; align-items: center; min-height: 48px; font-size: clamp(1.75rem, 6vw, 2.6rem); font-weight: 600; letter-spacing: -.01em; transition: color .3s; }
+  .chiama-numero:hover { color: var(--lime); }
+
+  /* ---- 8. Info ---- */
+  .info { padding-block: clamp(80px, 12vw, 150px); border-top: 1px solid var(--filo); }
+  .info-griglia { display: grid; gap: 64px; }
+  .info-titolo { margin: 0 0 18px; font: italic 500 clamp(1.75rem, 4vw, 2.3rem)/1.1 var(--serif); }
+  .info-dove { margin: 0 0 8px; font-size: 1.0625rem; color: var(--crema-2); }
+  .link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--crema); }
+  .link span { text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 6px; transition: text-decoration-color .3s; }
+  .link svg { width: 18px; height: 18px; transition: transform .4s var(--ease); }
+  .link:hover span { text-decoration-color: var(--crema); }
+  .link:hover svg { transform: translateX(4px); }
+  @media (min-width: 900px) { .info-griglia { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(32px, 4vw, 72px); } }
+</style>
+
+<script>
+  import { scena, gsap, SplitText, ridotto, dur } from "../scripts/movimento";
+  import { rivela, lento, conta, scaglia, ampio, scrub } from "../components/pagine/effetti";
+  import { segnaOggi, scriviQuando } from "../components/pagine/tempo";
+
+  scena("storia", () => {
+    segnaOggi();
+
+    /* 1. L'insegna: la cornice si allarga a tutto schermo, la foto scorre dentro, all'inizio si assesta */
+    gsap.fromTo(".tavola-quadro", { clipPath: "inset(3% 5% 3% 5% round 10px)" },
+      { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none",
+        scrollTrigger: { trigger: ".tavola", start: "top 92%", end: "top 12%", scrub } });
+    gsap.fromTo(".tavola-pan", { yPercent: -ampio(6) }, { yPercent: ampio(6), ease: "none",
+      scrollTrigger: { trigger: ".tavola", start: "top bottom", end: "bottom top", scrub: true } });
+    gsap.from(".tavola-img", { scale: ridotto ? 1.06 : 1.2, duration: dur(2.2), ease: "expo.out" });
+
+    /* 2. La citazione: le parole si accendono una alla volta (visibili anche senza JS) */
+    gsap.fromTo(".cit-parola", { opacity: 0.14 }, { opacity: 1, stagger: 0.1, ease: "none",
+      scrollTrigger: { trigger: ".citazione-testo", start: "top 80%", end: "bottom 50%", scrub: true } });
+
+    /* 3. Le tappe: il filo si disegna, il numero conta o sale lettera per lettera, poi il testo */
+    gsap.utils.toArray<HTMLElement>(".tappa").forEach((tappa) => {
+      gsap.fromTo(tappa.querySelector(".tappa-filo span"), { scaleX: 0 }, { scaleX: 1, ease: "none",
+        scrollTrigger: { trigger: tappa, start: "top 88%", end: "top 45%", scrub: true } });
+      const grande = tappa.querySelector<HTMLElement>(".tappa-grande")!;
+      const fine = Number(grande.dataset.conta);
+      if (fine) conta(grande, fine);
+      else if (grande.hasAttribute("data-lettere")) {
+        const s = SplitText.create(grande, { type: "chars", charsClass: "lettera", tag: "span", aria: "none" });
+        gsap.from(s.chars, { yPercent: ampio(70), rotate: ampio(8), autoAlpha: 0, transformOrigin: "50% 100%", duration: dur(1.2), ease: "expo.out", stagger: 0.07,
+          scrollTrigger: { trigger: tappa, start: "top 78%", once: true } });
+      }
+      gsap.from(tappa.querySelectorAll(".tappa-n, .tappa-piccolo, .tappa-testo"), { y: ampio(24), autoAlpha: 0, duration: dur(1), ease: "expo.out", stagger: 0.08,
+        scrollTrigger: { trigger: tappa, start: "top 78%", once: true } });
+    });
+
+    /* 4–6. Foto che si svelano, parallasse leggera (numeri e figure), il logo che ondeggia appena */
+    rivela();
+    lento();
+    gsap.fromTo(".logo-img", { rotate: -ampio(4) }, { rotate: ampio(3), ease: "none",
+      scrollTrigger: { trigger: ".logo-tavola", start: "top bottom", end: "bottom top", scrub: true } });
+    gsap.from(".logo-crocini", { scale: 1.12, autoAlpha: 0, duration: dur(1.2), ease: "expo.out",
+      scrollTrigger: { trigger: ".logo-tavola", start: "top 80%", once: true } });
+    scaglia(".fatti li", ".fatti");
+
+    /* 7. Chiusura: prima "stasera / domani / martedì", poi il titolo riga per riga (data-righe-manuali: lo divido qui,
+       dopo aver scritto la parola), e la luce che sale */
+    scriviQuando();
+    const titolo = document.querySelector<HTMLElement>("#titolo-assaggia");
+    if (titolo) {
+      const s = SplitText.create(titolo, { type: "lines", mask: "lines", linesClass: "riga" });
+      gsap.from(s.lines, { yPercent: 115, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
+        scrollTrigger: { trigger: titolo, start: "top 88%", once: true } });
+    }
+    gsap.fromTo(".chiama-luce", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: "none",
+      scrollTrigger: { trigger: ".chiama", start: "top bottom", end: "center center", scrub: true } });
+
+    /* 8. Righe delle tabelle */
+    document.querySelectorAll(".info-blocco").forEach((blocco) => scaglia(blocco.querySelectorAll("tr"), blocco));
+  });
+</script>

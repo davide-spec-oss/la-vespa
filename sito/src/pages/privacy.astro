@@ -1,0 +1,250 @@
+---
+/* PRIVACY E COOKIE – il testo legale di privacy.html (sito attuale) PAROLA PER PAROLA, solo con il nuovo aspetto.
+   Informativa ex artt. 13 e 14 del Regolamento UE 2016/679 (GDPR) e art. 122 del Codice privacy.
+   Da ricontrollare se cambiano: hosting, email, servizi esterni (mappa, statistiche), dati del titolare.
+   I dati (titolare, indirizzo, P. IVA, email, telefono) arrivano da data/info.js come nel sito attuale. */
+import Base from "../layouts/Base.astro";
+import { INFO } from "../lib/dati";
+
+const tel = `tel:${INFO.telefonoLink}`;
+const [utente, dominio] = (INFO.email || "").split("@");
+const indice = [
+  ["titolare", "Chi tratta i dati"],
+  ["dati", "Quali dati e perché"],
+  ["cookie", "Cookie e strumenti simili"],
+  ["destinatari", "A chi arrivano i dati"],
+  ["diritti", "I tuoi diritti"]
+];
+---
+<Base pagina="privacy" titolo="Privacy e cookie – La Vespa, pizzeria da asporto"
+  descrizione="Informativa privacy e cookie del sito della pizzeria La Vespa: quali dati tratta il sito, perché, per quanto tempo e come esercitare i tuoi diritti.">
+  <Fragment slot="testa">{!INFO.anteprima && <meta name="robots" content="noindex, follow">}</Fragment>
+
+  <div class="avanzamento" aria-hidden="true"><span></span></div>
+
+  <article class="legale">
+    <header class="wrap legale-testa">
+      <p class="occhiello" data-entra>Privacy e cookie</p>
+      <h1 class="titolo" data-righe>Privacy <em>e cookie</em></h1>
+      <div class="legale-sotto">
+        <p class="lede" data-entra="0.15">Il sito della Vespa serve a leggere il menu e a trovare il numero di telefono: niente moduli, niente account,
+          niente pagamenti online, niente statistiche e nessun cookie di profilazione.</p>
+        <p class="legale-data" data-entra="0.25">Ultimo aggiornamento: <span class="cifre">8 dicembre 2026</span></p>
+      </div>
+    </header>
+
+    <div class="wrap legale-corpo">
+      <nav class="legale-indice" aria-labelledby="titolo-indice">
+        <h2 class="legale-indice-titolo" id="titolo-indice">In questa pagina</h2>
+        <ol>
+          {indice.map(([id, nome], i) => (
+            <li><a href={`#${id}`} data-voce={id}><span class="cifre" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{nome}</a></li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="legale-testo">
+        <section class="parte" data-parte="titolare">
+          <h2 id="titolare"><span class="parte-n cifre">1.</span> Chi tratta i dati</h2>
+          <p>Titolare del trattamento: <b>{INFO.titolare}</b>, <span>{INFO.nome}</span>,{" "}
+            <span>{INFO.indirizzo}, {INFO.citta}</span>, P. IVA <span>{INFO.piva || "da inserire"}</span>.<br>
+            Contatti: {INFO.email && <a href={`mailto:${INFO.email}`}>{utente}<wbr>@{dominio}</a>}, telefono <a class="cifre" href={tel}>{INFO.telefono}</a>.</p>
+        </section>
+
+        <section class="parte" data-parte="dati">
+          <h2 id="dati"><span class="parte-n cifre">2.</span> Quali dati e perché</h2>
+          <h3>Navigazione sul sito</h3>
+          <p>Il servizio che ospita il sito (GitHub Pages, di GitHub Inc.) registra in automatico, per farlo funzionare e per sicurezza,
+            alcuni dati tecnici di ogni visita: indirizzo IP, data e ora, pagina richiesta, tipo di browser. Il sito non li usa per altro
+            e non li incrocia con altri dati. Base giuridica: legittimo interesse a offrire un sito funzionante e sicuro (art. 6.1.f GDPR).
+            GitHub li conserva secondo la propria <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">informativa</a>;
+            può trattarli negli Stati Uniti, con le garanzie del Data Privacy Framework UE–USA e delle clausole contrattuali standard.</p>
+          <p>Caratteri, foto, video e programmi del sito sono tutti ospitati sul sito stesso: aprendo le pagine il tuo browser non contatta
+            altri servizi (per esempio Google Fonts).</p>
+
+          <h3>Ordini al telefono ed email</h3>
+          <p>Quando chiami per ordinare o ci scrivi, usiamo nome, numero di telefono, indirizzo di consegna e quello che ordini solo per
+            preparare e consegnare l'ordine o per risponderti (art. 6.1.b GDPR). Li teniamo per il tempo necessario, salvo quanto la legge
+            impone di conservare (per esempio i documenti fiscali). La casella email è gestita da Google (Gmail).</p>
+
+          <h3>Mappa di Google, solo se la apri</h3>
+          <p>Nella pagina Contatti la mappa si carica solo con il tuo consenso (art. 6.1.a GDPR e art. 122 Codice privacy): prima, nessuna
+            richiesta parte verso Google. Aprendola, Google LLC riceve il tuo indirizzo IP e può usare cookie propri, come titolare autonomo
+            (<a href="https://policies.google.com/privacy">informativa di Google</a>), anche negli Stati Uniti con le garanzie del Data Privacy Framework.
+            Puoi ritirare il consenso quando vuoi: la mappa sparisce.</p>
+        </section>
+
+        <section class="parte" data-parte="cookie">
+          <h2 id="cookie"><span class="parte-n cifre">3.</span> Cookie e strumenti simili</h2>
+          <p>Il sito non imposta cookie suoi. Salva nel tuo browser soltanto la scelta che fai nel riquadro dei cookie e, finché resta
+            aperta la scheda, un segno tecnico che evita di ripetere l'animazione d'apertura a ogni pagina.</p>
+          <div class="legale-tabella" role="region" aria-label="Elenco di cookie e strumenti simili" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">Nome</th><th scope="col">Di chi</th><th scope="col">A cosa serve</th><th scope="col">Durata</th></tr></thead>
+              <tbody>
+                <tr><td><code>vespa-consenso</code><br><small>memoria del browser</small></td><td>Sito</td><td>Tecnico: ricorda la tua scelta sui cookie. Non serve consenso.</td><td>6 mesi, poi la scelta si richiede</td></tr>
+                <tr><td><code>vespa-sipario</code><br><small>memoria della scheda</small></td><td>Sito</td><td>Tecnico: evita di ripetere l'animazione d'apertura a ogni pagina. Non contiene dati personali. Non serve consenso.</td><td>Fino alla chiusura della scheda</td></tr>
+                <tr><td>Cookie di Google Maps</td><td>Google</td><td>Funzionamento della mappa ed eventuali usi decisi da Google. Solo con il tuo consenso.</td><td>Decisa da Google</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><button type="button" class="btn btn-vuoto" data-preferenze aria-expanded="false" aria-controls="preferenze">Cambia le preferenze sui cookie</button></p>
+
+          <!-- il riquadro dei cookie (stesse voci e stessi testi del banner del sito attuale, js/consenso.js) -->
+          <div class="preferenze" id="preferenze" hidden>
+            <label class="pref-voce">
+              <input type="checkbox" checked disabled>
+              <span><b>Necessari</b> <small>Sempre attivi</small><br>Ricordano la scelta che fai qui, nel tuo browser. Nessun cookie.</span>
+            </label>
+            <label class="pref-voce">
+              <input type="checkbox" data-voce-consenso="mappa">
+              <span><b>Mappa di Google</b><br>Mostra la mappa nella pagina Contatti. Caricandola, Google riceve il tuo indirizzo IP e può usare cookie propri.</span>
+            </label>
+            <div class="pref-azioni">
+              <button type="button" class="btn btn-vuoto" data-salva-preferenze>Salva le scelte</button>
+              <p class="pref-esito" role="status"></p>
+            </div>
+          </div>
+
+          <p>Puoi anche cancellare i dati salvati dalle impostazioni del browser.</p>
+        </section>
+
+        <section class="parte" data-parte="destinatari">
+          <h2 id="destinatari"><span class="parte-n cifre">4.</span> A chi arrivano i dati</h2>
+          <p>Non vendiamo né cediamo i dati e non li usiamo per pubblicità. Li trattano, per conto nostro o in autonomia, solo i servizi
+            descritti sopra: GitHub (hosting) e Google (mappa, se la apri, ed email). Nessuna decisione viene presa in modo automatizzato.</p>
+        </section>
+
+        <section class="parte" data-parte="diritti">
+          <h2 id="diritti"><span class="parte-n cifre">5.</span> I tuoi diritti</h2>
+          <p>Puoi chiedere in qualsiasi momento di accedere ai tuoi dati, correggerli, cancellarli, limitarne l'uso, opporti al trattamento,
+            riceverli in un formato leggibile e ritirare il consenso dato (artt. 15–22 GDPR), scrivendo a {INFO.email && <a href={`mailto:${INFO.email}`}>{utente}<wbr>@{dominio}</a>}.
+            Rispondiamo entro un mese. Se pensi che i tuoi dati siano trattati in modo non corretto puoi presentare reclamo al{" "}
+            <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+        </section>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  /* barra di lettura in cima */
+  .avanzamento { position: fixed; left: 0; right: 0; top: 0; z-index: 52; height: 2px; pointer-events: none; }
+  .avanzamento span { display: block; height: 100%; background: var(--crema); transform: scaleX(0); transform-origin: left; }
+
+  .legale { padding: calc(var(--h-header) + clamp(40px, 9vw, 120px)) 0 clamp(100px, 14vw, 180px); }
+  .legale-testa { padding-bottom: clamp(56px, 9vw, 112px); border-bottom: 1px solid var(--filo); }
+  .legale-testa .titolo { max-width: 9ch; margin-bottom: clamp(28px, 4vw, 48px); }
+  .legale-sotto { display: grid; gap: 20px; }
+  .legale-sotto .lede { max-width: 50ch; }
+  .legale-data { margin: 0; font-size: .875rem; color: var(--muto); }
+  @media (min-width: 900px) {
+    .legale-sotto { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 48px; }
+  }
+
+  .legale-corpo { display: grid; gap: clamp(48px, 7vw, 72px); padding-top: clamp(48px, 7vw, 96px); }
+
+  /* indice */
+  .legale-indice-titolo { margin: 0 0 14px; font: 500 .875rem/1 var(--sans); color: var(--crema-2); }
+  .legale-indice ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--filo); }
+  .legale-indice li { border-bottom: 1px solid var(--filo); }
+  .legale-indice a { position: relative; display: flex; align-items: center; gap: 16px; min-height: 52px; color: var(--crema-2); transition: color .3s, padding-left .5s var(--ease); }
+  .legale-indice a .cifre { font-size: .875rem; color: var(--muto); }
+  .legale-indice a::before { content: ""; position: absolute; left: 0; top: 50%; width: 10px; height: 1px; background: var(--crema); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+  .legale-indice a:hover, .legale-indice a[aria-current="true"] { color: var(--crema); }
+  .legale-indice a[aria-current="true"] { padding-left: 20px; }
+  .legale-indice a[aria-current="true"]::before { transform: scaleX(1); }
+
+  @media (min-width: 1000px) {
+    .legale-corpo { grid-template-columns: minmax(0, 17rem) minmax(0, 68ch); column-gap: clamp(56px, 8vw, 140px); align-items: start; }
+    .legale-indice { position: sticky; top: calc(var(--h-header) + 32px); }
+  }
+
+  /* testo lungo: 68 caratteri al massimo, interlinea ampia */
+  .legale-testo { max-width: 68ch; font-size: 1.0625rem; line-height: 1.7; color: var(--crema-2); }
+  .parte + .parte { margin-top: clamp(56px, 8vw, 96px); }
+  .legale-testo h2 { margin: 0 0 22px; padding-top: 22px; border-top: 1px solid var(--filo); font: italic 500 clamp(1.9rem, 5.6vw, 2.9rem)/1.08 var(--serif);
+    letter-spacing: -.01em; color: var(--crema); scroll-margin-top: calc(var(--h-header) + 24px); text-wrap: balance; }
+  .parte-n { font-style: normal; font-size: .5em; font-weight: 500; vertical-align: .45em; color: var(--muto); margin-right: .2em; }
+  .legale-testo h3 { margin: 36px 0 10px; font: 600 1.125rem/1.3 var(--sans); color: var(--crema); }
+  .legale-testo p { margin: 0 0 1em; text-wrap: pretty; }
+  .legale-testo b { font-weight: 600; color: var(--crema); }
+  .legale-testo a:not(.btn) { color: var(--crema); text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 4px;
+    overflow-wrap: anywhere; transition: text-decoration-color .3s; }
+  .legale-testo a:not(.btn):hover { text-decoration-color: var(--crema); }
+
+  .legale-tabella { margin: 24px 0 28px; overflow-x: auto; border: 1px solid var(--filo); border-radius: 4px; -webkit-overflow-scrolling: touch; }
+  .legale-tabella table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: .9375rem; line-height: 1.5; }
+  .legale-tabella th, .legale-tabella td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--filo); }
+  .legale-tabella tbody tr:last-child td { border-bottom: 0; }
+  .legale-tabella th { font-weight: 600; font-size: .875rem; color: var(--crema); background: var(--nero-2); }
+  .legale-tabella code { font: 500 .9375rem/1.4 var(--sans); font-stretch: 85%; color: var(--crema); }
+  .legale-tabella small { font-size: .8125rem; color: var(--crema-2); }
+
+  /* riquadro dei cookie */
+  .preferenze { display: grid; gap: 14px; margin: 0 0 28px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--filo-forte); border-radius: 6px; background: var(--nero-2); }
+  .preferenze[hidden] { display: none; }
+  .pref-voce { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; font-size: .9375rem; line-height: 1.5; cursor: pointer; }
+  .pref-voce input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--crema); cursor: inherit; }
+  .pref-voce input:disabled { cursor: not-allowed; }
+  .pref-voce b { color: var(--crema); font-weight: 600; }
+  .pref-voce small { font-size: .8125rem; color: var(--crema-2); margin-left: 6px; }
+  .pref-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 6px; }
+  .pref-esito { margin: 0; font-size: .9375rem; color: var(--crema); }
+</style>
+
+<script>
+  import { scena, gsap, ScrollTrigger, dur, scorri } from "../scripts/movimento";
+  import { ampio } from "../components/pagine/effetti";
+  import { scelte, salva } from "../components/pagine/consenso";
+
+  scena("privacy", () => {
+    /* barra di lettura */
+    gsap.to(".avanzamento span", { scaleX: 1, ease: "none",
+      scrollTrigger: { trigger: ".legale-testo", start: "top 70%", end: "bottom bottom", scrub: true } });
+
+    /* indice: le voci entrano, quella della parte che stai leggendo si accende */
+    gsap.from(".legale-indice li", { x: -ampio(16), autoAlpha: 0, duration: dur(0.9), ease: "expo.out", stagger: 0.06,
+      scrollTrigger: { trigger: ".legale-indice", start: "top 90%", once: true } });
+    gsap.utils.toArray<HTMLElement>(".parte").forEach((parte) => {
+      const voce = document.querySelector<HTMLElement>(`.legale-indice a[data-voce="${parte.dataset.parte}"]`);
+      if (!voce) return;
+      ScrollTrigger.create({ trigger: parte, start: "top 45%", end: "bottom 45%",
+        onToggle: (st) => { if (st.isActive) voce.setAttribute("aria-current", "true"); else voce.removeAttribute("aria-current"); } });
+      gsap.from(parte.children, { y: ampio(20), autoAlpha: 0, duration: dur(0.9), ease: "expo.out", stagger: 0.05,
+        scrollTrigger: { trigger: parte, start: "top 88%", once: true } });
+    });
+
+    /* arrivando da un altro indirizzo con #cookie (es. dalla mappa in Contatti): vai alla parte giusta */
+    const id = decodeURIComponent(location.hash.slice(1));
+    const meta = id ? document.getElementById(id) : null;
+    if (meta) requestAnimationFrame(() => scorri(meta));
+
+    /* il riquadro dei cookie: oggi c'è solo la mappa di Google (stessa memoria della pagina Contatti) */
+    const ac = new AbortController();
+    const apri = document.querySelector<HTMLButtonElement>("[data-preferenze]");
+    const box = document.querySelector<HTMLElement>("#preferenze");
+    const salvaBtn = document.querySelector<HTMLButtonElement>("[data-salva-preferenze]");
+    const esito = document.querySelector<HTMLElement>(".pref-esito");
+    const caselle = [...document.querySelectorAll<HTMLInputElement>("[data-voce-consenso]")];
+    const leggi = () => { const s = scelte() || {}; caselle.forEach((c) => (c.checked = !!s[c.dataset.voceConsenso!])); };
+    if (apri && box) {
+      apri.addEventListener("click", () => {
+        const aperto = box.hidden;
+        box.hidden = !aperto;
+        apri.setAttribute("aria-expanded", String(aperto));
+        if (aperto) {
+          leggi();
+          if (esito) esito.textContent = "";
+          gsap.from(box, { y: ampio(12), autoAlpha: 0, duration: dur(0.6), ease: "expo.out" });
+          caselle[0]?.focus();
+        }
+      }, { signal: ac.signal });
+    }
+    salvaBtn?.addEventListener("click", () => {
+      salva(Object.fromEntries(caselle.map((c) => [c.dataset.voceConsenso!, c.checked])));
+      if (esito) esito.textContent = "Scelte salvate.";
+    }, { signal: ac.signal });
+    return () => ac.abort();
+  });
+</script>

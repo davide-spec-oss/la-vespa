@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.astro/
+# copiate da ../img e ../font a ogni avvio (scripts/risorse.mjs): la fonte resta una sola
+public/img/
+public/font/

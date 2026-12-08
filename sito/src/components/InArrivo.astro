@@ -1,0 +1,23 @@
+---
+/* Segnaposto delle pagine non ancora rifatte (fasi 3–4 del piano): stesso aspetto, nessun contenuto inventato. */
+import Base from "../layouts/Base.astro";
+import { INFO, url } from "../lib/dati";
+interface Props { pagina: string; nome: string; titolo: string }
+const { pagina, nome, titolo } = Astro.props;
+---
+<Base pagina={pagina} titolo={`${nome} – La Vespa, pizzeria da asporto`} descrizione={`${nome} della Pizzeria La Vespa, Mottinello Nuovo.`}>
+  <section class="arrivo wrap">
+    <p class="occhiello">{nome}</p>
+    <h1 class="titolo" data-righe set:html={titolo} />
+    <p class="lede" data-entra>Questa pagina del nuovo sito è in lavorazione. Intanto si ordina come sempre al telefono.</p>
+    <div class="azioni" data-entra="0.1">
+      <a class="btn btn-chiama" href={`tel:${INFO.telefonoLink}`} data-magnete><span class="anello" aria-hidden="true"></span>Chiama {INFO.telefono}</a>
+      <a class="btn btn-vuoto" href={url("index.html")} data-magnete>Torna alla home</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .arrivo { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding-top: calc(var(--h-header) + 40px); padding-bottom: 80px; }
+  .arrivo .titolo { max-width: 12ch; }
+  .azioni { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>

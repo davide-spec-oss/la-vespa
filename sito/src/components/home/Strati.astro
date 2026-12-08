@@ -1,0 +1,95 @@
+---
+/* "Strato per strato": la pizza 3D (scripts/home3d/pizza3d.js → strati) che si apre con lo scorrimento.
+   Stessa struttura del sito attuale: pizza3d.js misura ".strati-testa > div" per lasciare libero il titolo
+   e muove i cartellini li[data-strato]. La regia (progresso, fermo) è in scripts/home3d/regia.ts. */
+import { url } from "../../lib/dati";
+
+const strati = [
+  { i: 3, nome: "Ingredienti" },
+  { i: 2, nome: "Mozzarella" },
+  { i: 1, nome: "Pomodoro" },
+  { i: 0, nome: "Impasto sottile" }
+];
+---
+<section class="strati pin" id="strati" aria-labelledby="titolo-strati">
+  <div class="fermo">
+    <div class="scena3d scena--strati" data-scena="strati" data-modo="scroll">
+      <img class="riserva" src={url("img/3d/pizza.jpg")} alt="" loading="lazy" decoding="async" width="1024" height="1024">
+      <canvas role="img" aria-label="Una pizza della Vespa che si apre nei suoi strati: ingredienti, mozzarella, pomodoro e impasto sottile"></canvas>
+      <ol class="cartellini">
+        {strati.map((s) => <li data-strato={s.i}><div><b>{s.nome}</b></div></li>)}
+      </ol>
+    </div>
+    <div class="wrap strati-testa">
+      <div>
+        <p class="occhiello">Strato per strato</p>
+        <h2 class="titolo-2" id="titolo-strati" data-righe>Dentro una pizza <em>della Vespa</em></h2>
+        <p class="scorri" aria-hidden="true"><span></span>Scorri e la pizza si apre</p>
+      </div>
+    </div>
+    <div class="corsa" aria-hidden="true"><span></span></div>
+  </div>
+</section>
+
+<style>
+  .strati { position: relative; }
+  .fermo { position: relative; height: 100svh; min-height: 520px; overflow: clip;
+    background: radial-gradient(80% 55% at 60% 70%, rgba(255, 122, 46, 0.13), rgba(255, 122, 46, 0) 70%); }
+  .strati.pin { height: 260svh; }
+  .strati.pin .fermo { position: sticky; top: 0; }
+  @media (min-width: 900px) { .strati.pin { height: 300svh; } }
+
+  /* velo dietro al titolo: in alto sul telefono, a sinistra sul computer */
+  .fermo::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(11, 9, 7, 0.92) 0%, rgba(11, 9, 7, 0.75) 26%, rgba(11, 9, 7, 0) 44%); }
+  @media (min-width: 900px) {
+    .fermo::before { background: linear-gradient(90deg, rgba(11, 9, 7, 0.92) 0, rgba(11, 9, 7, 0.8) calc(var(--margine) + 30rem), rgba(11, 9, 7, 0) calc(var(--margine) + 30rem + 14%)); }
+  }
+
+  .scena--strati { position: absolute; inset: 0; }
+  .scena--strati .riserva { inset: auto; left: 50%; top: 62%; width: min(72vw, 44svh); height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); }
+  @media (min-width: 900px) { .scena--strati .riserva { left: 62%; top: 54%; width: min(42vw, 56svh); } }
+
+  .strati-testa { position: relative; z-index: 2; height: 100%; display: flex; align-items: flex-start;
+    padding-top: calc(var(--h-header) + 20px); pointer-events: none; }
+  .strati-testa > div { max-width: 30rem; pointer-events: auto; }
+  .strati-testa .occhiello { margin-bottom: 14px; }
+  @media (min-width: 900px) { .strati-testa { align-items: center; padding-top: 0; } }
+
+  .scorri { display: flex; align-items: center; gap: 12px; margin: 18px 0 0; font-size: 0.875rem; color: var(--crema-2);
+    opacity: calc(1 - var(--progresso, 0) * 6); }
+  .scorri span { width: 1px; height: 28px; background: linear-gradient(var(--crema), transparent); transform-origin: top;
+    animation: goccia-strati 1.8s var(--ease) infinite; }
+  @keyframes goccia-strati { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(0); transform-origin: bottom; } }
+  @media (prefers-reduced-motion: reduce) { .scorri span { animation-duration: 3s; } }
+
+  /* cartellini: numero lime, nome in Archivo. Con il 3D stanno accanto al loro strato (pizza3d.js) */
+  .cartellini { list-style: none; margin: 0; padding: 0; counter-reset: strato; }
+  .cartellini li > div::before { counter-increment: strato; content: "0" counter(strato); display: block; margin-bottom: 4px;
+    font: 500 0.75rem/1 var(--sans); color: var(--lime); }
+  .cartellini b { display: block; font: italic 500 clamp(1.125rem, 2vw, 1.5rem)/1.15 var(--serif); color: var(--crema); }
+  .scena--strati:not(.pronta) .cartellini { position: absolute; z-index: 2; left: var(--margine); right: var(--margine); bottom: calc(var(--h-barra) + 28px);
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .scena--strati.in-arrivo:not(.pronta):not(.senza-3d) .cartellini { visibility: hidden; }
+  .scena--strati.pronta .cartellini li { position: absolute; z-index: 2; left: 0; top: 0; padding: 0 0 8px 44px;
+    border-bottom: 1px solid var(--filo-forte); opacity: 0; pointer-events: none; }
+  .scena--strati.pronta .cartellini li::after { content: ""; position: absolute; left: -4px; bottom: -4.5px; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+  .scena--strati.pronta .cartellini li.a-sinistra { padding: 0 24px 8px 0; text-align: right; }
+  .scena--strati.pronta .cartellini li.a-sinistra::after { left: auto; right: -4px; }
+  .scena--strati.pronta .cartellini li.a-sinistra > div { max-width: 8rem; }
+  @media (min-width: 900px) { .scena--strati.pronta .cartellini li { padding-left: 56px; } .scena--strati.pronta .cartellini li.a-sinistra { padding-right: 56px; } }
+
+  /* barretta di avanzamento */
+  .corsa { position: absolute; z-index: 3; left: var(--margine); right: var(--margine); bottom: calc(var(--h-barra) + 24px); height: 1px; background: var(--filo); }
+  .corsa span { display: block; height: 100%; background: var(--lime); transform-origin: left; transform: scaleX(var(--progresso, 0)); }
+  @media (min-width: 900px) { .corsa { bottom: 36px; } }
+
+  /* senza 3D (WebGL assente, errore o niente JS): niente fermo, la foto e sotto i quattro cartellini */
+  .strati:is(:has(.senza-3d), :not(:has(.in-arrivo, .pronta))) { height: auto; }
+  .strati:is(:has(.senza-3d), :not(:has(.in-arrivo, .pronta))) .fermo { position: relative; height: auto; min-height: 0; display: flex; flex-direction: column-reverse; padding-bottom: 64px; }
+  .strati:is(:has(.senza-3d), :not(:has(.in-arrivo, .pronta))) .fermo::before, .strati:is(:has(.senza-3d), :not(:has(.in-arrivo, .pronta))) .corsa, .strati:is(:has(.senza-3d), :not(:has(.in-arrivo, .pronta))) .scorri { display: none; }
+  .strati:is(:has(.senza-3d), :not(:has(.in-arrivo, .pronta))) .scena--strati { position: relative; inset: auto; }
+  .strati:is(:has(.senza-3d), :not(:has(.in-arrivo, .pronta))) .scena--strati .riserva { position: relative; left: auto; top: auto; transform: none; margin: 32px auto; width: min(80vw, 420px); }
+  .strati:is(:has(.senza-3d), :not(:has(.in-arrivo, .pronta))) .scena--strati .cartellini { position: static; margin: 0 var(--margine); }
+  .strati:is(:has(.senza-3d), :not(:has(.in-arrivo, .pronta))) .strati-testa { height: auto; }
+</style>

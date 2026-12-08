@@ -1,0 +1,203 @@
+/* =========================================================
+   La Vespa – "Cinema scuro"
+   Nero caldo, testo crema, la luce arancio del fuoco solo come luce (mai su bottoni o testo),
+   il lime dell'insegna solo per "Chiama". Fraunces corsivo per quello che dice la casa, Archivo per i dati.
+   ========================================================= */
+@import "./caratteri.css";
+
+:root {
+  color-scheme: dark;
+  --nero: #0b0907;
+  --nero-2: #14110e;
+  --nero-3: #1e1a16;
+  --filo: rgba(242, 236, 225, 0.14);
+  --filo-forte: rgba(242, 236, 225, 0.32);
+  --crema: #f2ece1;          /* 17.3:1 sul nero */
+  --crema-2: #bfb6a8;        /* 9.6:1 */
+  --muto: #8f877b;           /* 5.4:1: didascalie, mai sotto i 14px */
+  --brace: #ff7a2e;          /* solo luce: aloni, riflessi, bagliori */
+  --brace-2: #ffb36b;
+  --lime: #8cc63e;           /* insegna di Via Statue: bottone "Chiama" (testo nero 10.6:1) */
+  --lime-su: #a4d95c;
+
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Archivo", Arial, sans-serif;
+  --margine: clamp(20px, 5vw, 64px);
+  --h-header: 64px;
+  --h-barra: 68px;           /* barra "Chiama" fissa in basso sul telefono */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--nero); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+body {
+  margin: 0; min-height: 100svh; background: var(--nero); color: var(--crema);
+  font: 400 1.0625rem/1.55 var(--sans); font-stretch: 100%;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img, video, canvas, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 2px; }
+::selection { background: var(--lime); color: var(--nero); }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.salta { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; background: var(--crema); color: var(--nero); border-radius: 2px; }
+.salta:focus { top: 12px; }
+
+/* ---------- Grana da pellicola ----------
+   Sul telefono è ferma e senza fusione: un livello in "overlay" grande quanto lo schermo, sopra un video,
+   obbliga a ricomporre ogni fotogramma e il video scatta. Si muove solo sul computer. */
+.grana {
+  position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .grana { inset: -50%; opacity: 0.07; mix-blend-mode: overlay; animation: grana 0.9s steps(6) infinite; }
+}
+@keyframes grana {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-4%, 3%); } 40% { transform: translate(3%, -5%); }
+  60% { transform: translate(-6%, -2%); } 80% { transform: translate(5%, 4%); } 100% { transform: translate(0, 0); }
+}
+
+/* ---------- Tipografia ---------- */
+.titolo {
+  font: italic 500 clamp(2.9rem, 12.5vw, 10.5rem)/0.92 var(--serif);
+  letter-spacing: -0.02em; margin: 0; text-wrap: balance;
+}
+.titolo em, .titolo-2 em { font-style: normal; font-weight: 400; color: var(--brace-2); }
+.titolo-2 { font: italic 500 clamp(2.3rem, 8.4vw, 6.6rem)/0.98 var(--serif); letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.occhiello {
+  display: inline-flex; align-items: center; gap: 12px; margin: 0 0 22px;
+  font: 500 0.8125rem/1 var(--sans); font-stretch: 85%; letter-spacing: 0.04em; color: var(--crema-2);
+}
+.occhiello::before { content: ""; width: 28px; height: 1px; background: var(--lime); }
+.lede { font-size: clamp(1.0625rem, 1.3vw, 1.25rem); color: var(--crema-2); max-width: 36ch; margin: 0; text-wrap: pretty; }
+.cifre { font-family: var(--sans); font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--margine); }
+
+/* righe dei titoli: SplitText le maschera; prima che parta il JS restano visibili */
+[data-righe] .riga { overflow: clip; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+
+/* ---------- Bottoni ---------- */
+.btn {
+  --x: 0px; --y: 0px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; padding: 0 28px;
+  border-radius: 999px; font: 600 1rem/1 var(--sans); letter-spacing: 0.01em; white-space: nowrap;
+  transform: translate(var(--x), var(--y)); transition: background-color 0.3s var(--ease), color 0.3s var(--ease), transform 0.5s var(--ease);
+}
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn-chiama { background: var(--lime); color: var(--nero); box-shadow: 0 0 0 0 rgba(140, 198, 62, 0.5); }
+.btn-chiama:hover { background: var(--lime-su); }
+.btn-vuoto { border: 1px solid var(--filo-forte); color: var(--crema); }
+.btn-vuoto:hover { background: var(--crema); color: var(--nero); }
+.btn-chiama .anello { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--nero); }
+.btn-chiama .anello::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid var(--nero); animation: anello 2s var(--ease) infinite; }
+@keyframes anello { from { transform: scale(0.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+
+/* ---------- Intestazione ---------- */
+.testa {
+  position: fixed; inset: 0 0 auto; z-index: 50; height: var(--h-header);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 var(--margine);
+  transition: transform 0.6s var(--ease), background-color 0.4s var(--ease);
+}
+.testa::before { content: ""; position: absolute; inset: 0 0 -30px; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(11, 9, 7, 0.85), rgba(11, 9, 7, 0)); opacity: 0; transition: opacity 0.4s; }
+.testa.su-sfondo::before { opacity: 1; }
+.testa.via { transform: translateY(-100%); }
+.marchio { display: flex; align-items: center; gap: 10px; font: italic 600 1.375rem/1 var(--serif); }
+.marchio img { width: 34px; height: 34px; border-radius: 50%; background: var(--lime); }
+.navi { display: none; gap: 34px; font-size: 0.9375rem; }
+.navi a { position: relative; color: var(--crema-2); transition: color 0.3s; }
+.navi a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: var(--lime); transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease); }
+.navi a:hover, .navi a[aria-current="page"] { color: var(--crema); }
+.navi a:hover::after, .navi a[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
+.testa-destra { display: flex; align-items: center; gap: 10px; }
+.testa .btn { min-height: 44px; padding: 0 20px; font-size: 0.9375rem; }
+.testa .btn-chiama { display: none; }
+.apri-indice { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 6px 0 14px; font-size: 0.9375rem; }
+.apri-indice i { position: relative; width: 22px; height: 10px; }
+.apri-indice i::before, .apri-indice i::after { content: ""; position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; transition: transform 0.5s var(--ease); }
+.apri-indice i::before { top: 0; } .apri-indice i::after { bottom: 0; }
+[data-indice-aperto] .apri-indice i::before { transform: translateY(4.25px) rotate(45deg); }
+[data-indice-aperto] .apri-indice i::after { transform: translateY(-4.25px) rotate(-45deg); }
+@media (min-width: 900px) {
+  .navi { display: flex; }
+  .apri-indice { display: none; }
+  .testa .btn-chiama { display: inline-flex; }
+}
+
+/* ---------- Indice a tutto schermo (telefono) ---------- */
+.indice {
+  position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: calc(var(--h-header) + 24px) var(--margine) calc(var(--h-barra) + 32px);
+  background: var(--nero-2); clip-path: inset(0 0 100% 0); visibility: hidden;
+  transition: clip-path 0.7s var(--ease), visibility 0s 0.7s;
+}
+[data-indice-aperto] .indice { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 0.7s var(--ease); }
+.indice ol { list-style: none; margin: 0; padding: 0; counter-reset: v; }
+.indice li { overflow: clip; border-top: 1px solid var(--filo); }
+.indice a { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 0 10px;
+  font: italic 500 clamp(2.6rem, 13vw, 4.2rem)/1 var(--serif); transform: translateY(105%); transition: transform 0.7s var(--ease); }
+.indice a::after { counter-increment: v; content: "0" counter(v); font: 500 0.8125rem/1 var(--sans); color: var(--muto); }
+[data-indice-aperto] .indice a { transform: none; }
+[data-indice-aperto] .indice li:nth-child(2) a { transition-delay: 0.05s; }
+[data-indice-aperto] .indice li:nth-child(3) a { transition-delay: 0.1s; }
+[data-indice-aperto] .indice li:nth-child(4) a { transition-delay: 0.15s; }
+[data-indice-aperto] .indice li:nth-child(5) a { transition-delay: 0.2s; }
+.indice-piede { margin-top: 28px; color: var(--crema-2); font-size: 0.9375rem; }
+
+/* ---------- Barra "Chiama" fissa in basso (telefono) ---------- */
+.barra {
+  position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 48;
+  display: flex; align-items: center; gap: 12px; height: var(--h-barra); padding: 6px 6px 6px 18px;
+  border-radius: 999px; background: rgba(20, 17, 14, 0.82); border: 1px solid var(--filo);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  transform: translateY(160%); transition: transform 0.7s var(--ease);
+}
+.barra.vista { transform: none; }
+.barra-stato { flex: 1; min-width: 0; font-size: 0.8125rem; line-height: 1.25; color: var(--crema-2); }
+.barra-stato b { display: block; font-weight: 600; color: var(--crema); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra .btn { min-height: 54px; padding: 0 22px; }
+@media (min-width: 900px) { .barra { display: none; } }
+
+/* pallino dello stato: lime se aperto */
+.punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muto); margin-right: 8px; vertical-align: 1px; }
+[data-aperto="true"] .punto { background: var(--lime); box-shadow: 0 0 12px var(--lime); }
+
+/* ---------- Piede ---------- */
+.piede { position: relative; padding: clamp(80px, 12vw, 160px) 0 calc(var(--h-barra) + 48px); border-top: 1px solid var(--filo); overflow: clip; }
+.piede-grande { font: italic 500 clamp(4.5rem, 24vw, 22rem)/0.8 var(--serif); letter-spacing: -0.04em; margin: 0 0 clamp(40px, 6vw, 80px); color: var(--crema); white-space: nowrap; }
+.piede-griglia { display: grid; gap: 32px; grid-template-columns: 1fr 1fr; font-size: 0.9375rem; color: var(--crema-2); }
+.piede-griglia h2 { font: 500 0.8125rem/1 var(--sans); color: var(--muto); margin: 0 0 12px; }
+.piede-griglia p { margin: 0; }
+.piede-griglia a:hover { color: var(--lime); }
+.piede-fondo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--filo); font-size: 0.8125rem; color: var(--muto); }
+@media (min-width: 900px) { .piede { padding-bottom: 48px; } .piede-griglia { grid-template-columns: repeat(4, 1fr); } }
+
+/* ---------- Apertura: sipario col bagliore del forno (solo la prima pagina della visita) ---------- */
+.sipario { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: var(--nero); }
+.sipario[hidden] { display: none; }
+.sipario-luce { position: absolute; left: 50%; bottom: -30vh; width: 120vmax; height: 70vh; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(255, 122, 46, 0.55), rgba(255, 122, 46, 0) 70%); filter: blur(10px);
+  animation: brace 2.4s ease-in-out infinite alternate; }
+@keyframes brace { from { opacity: 0.55; transform: translateX(-50%) scale(1); } to { opacity: 1; transform: translateX(-50%) scale(1.08); } }
+.sipario-nome { position: relative; font: italic 500 clamp(3.4rem, 16vw, 9rem)/1 var(--serif); letter-spacing: -0.03em; overflow: clip; }
+.sipario-nome span { display: inline-block; }
+.sipario-conta { position: absolute; bottom: 28px; right: var(--margine); font: 500 0.875rem/1 var(--sans); color: var(--muto); }
+.anteprima { position: absolute; left: var(--margine);   /* scorre via con la prima schermata: non copre i titoli */ top: calc(var(--h-header) + 4px); z-index: 51; padding: 4px 8px; border-radius: 2px;
+  font: 600 0.75rem/1 var(--sans); background: var(--crema); color: var(--nero); pointer-events: none; }
+
+@media (min-width: 900px) { .anteprima { left: auto; top: calc(var(--h-header) / 2); right: calc(var(--margine) + 132px); transform: translateY(-50%); } }
+
+/* transizione tra pagine: dissolvenza al nero */
+::view-transition-old(root) { animation: 0.45s var(--ease) both esci; }
+::view-transition-new(root) { animation: 0.6s var(--ease) 0.15s both entra; }
+@keyframes esci { to { opacity: 0; transform: scale(0.985); filter: brightness(0.4); } }
+@keyframes entra { from { opacity: 0; transform: translateY(24px); } }
+
+/* "Preferenze cookie" nel piè di pagina: sembra un link, è un bottone (apre il riquadro dei cookie) */
+.piede-pref { padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.piede-pref:hover, .piede-legale a:hover { color: var(--crema); }
