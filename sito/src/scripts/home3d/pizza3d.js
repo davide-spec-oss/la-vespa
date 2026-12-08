@@ -396,6 +396,47 @@ function vapore(scene, sveglia) {
   };
 }
 
+/* Braci: scintille calde che salgono dalla scatola appena aperta, come dalla bocca del forno a legna.
+   Punti additivi (sul nero si accendono, senza alone grigio); il colore sfuma a nero = sparisce. */
+const rimbalzo = (x) => { const c = 1.25, k = x - 1; return 1 + (c + 1) * k * k * k + c * k * k; };
+function braci(scene, sveglia) {
+  const N = matchMedia("(pointer: coarse)").matches ? 36 : 60, rnd = casuale(7), da = new THREE.Vector3();
+  const c = tela(64), g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,240,210,1)"); r.addColorStop(0.25, "rgba(255,160,70,.9)"); r.addColorStop(1, "rgba(255,90,20,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const punti = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.075, map: tex(c), vertexColors: true, transparent: true,
+    depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+  punti.visible = false; punti.frustumCulled = false;
+  scene.add(punti);
+  const b = Array.from({ length: N }, () => ({ a: rnd() * 6.28, d: Math.sqrt(rnd()) * 1.4, rit: rnd() * 0.45, su: 1.4 + rnd() * 1.6,
+    fase: rnd() * 6.28, giri: 1 + rnd() * 2, caldo: 0.65 + rnd() * 0.35 }));
+  const posa = (k) => {
+    b.forEach((e, i) => {
+      const t = Math.min(1, Math.max(0, (k - e.rit) / (1 - e.rit)));
+      const x = da.x + Math.cos(e.a) * e.d + Math.sin(e.fase + t * e.giri * 6) * 0.12 * t;
+      const z = da.z + Math.sin(e.a) * e.d * 0.75;
+      pos.set([x, da.y + 0.1 + t * e.su, z], i * 3);
+      const luce = t <= 0 || t >= 1 ? 0 : Math.sin(t * Math.PI) * (0.75 + 0.25 * Math.sin(e.fase + t * 40)) * e.caldo;
+      col.set([luce, luce * 0.55, luce * 0.18], i * 3);
+    });
+    geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true;
+    punti.visible = k > 0 && k < 1;
+  };
+  let corsa = null;
+  return (origine) => {
+    if (!A || riduci) return;
+    da.copy(origine);
+    if (corsa) corsa.pause();
+    const st = { k: 0 };
+    sveglia(4200);
+    corsa = A.animate(st, { k: 1, duration: 3900, ease: fuori(1.3), onUpdate: () => posa(st.k), onComplete: () => posa(1) });
+  };
+}
+
 /* =========================================================
    Scatola da asporto
    ========================================================= */
@@ -454,7 +495,9 @@ function fascia(img, da, a) {
 }
 
 async function scatola(el, canvas) {
-  const { scene, camera, sole, sveglia, ogniFrame } = motore(canvas, 30, { esposizione: 0.95, cielo: 0.55 });
+  // meno luce di prima (0.95 / 0.55): era tarata sulla carta chiara del vecchio sito, sul nero la pizza sembrava slavata
+  const { scene, camera, sole, sveglia, ogniFrame } = motore(canvas, 30, { esposizione: 0.8, cielo: 0.34 });
+  sole.intensity = 1.75;
   camera.position.set(0, 6.6, 7.6);
   camera.lookAt(0, 1.05, 0);
   // luce verde dell'insegna, da dietro: debole, perché sulla carta una luce forte tinge di verde la scatola
@@ -496,6 +539,9 @@ async function scatola(el, canvas) {
     latoA = latoB = latoC = mCart;
   }
   const mTop = mat(cop.tela, 0.85);
+  // sul nero il cartone quasi bianco abbagliava: interno e cartone un tono più scuri (la stampa del coperchio appena)
+  [mCart, mDentro].forEach((m) => m.color.multiplyScalar(0.8));
+  mTop.color.multiplyScalar(0.92);
   const box = (w, h, d, m) => {
     const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
     o.castShadow = true; o.receiveShadow = true;
@@ -538,6 +584,12 @@ async function scatola(el, canvas) {
   // la pizza dentro
   const p = await pizza();
   p.scale.setScalar(1.5);
+  // nella scatola la pizza sta in ombra: colori un po' più profondi e meno lucido sulla mozzarella
+  p.traverse((o) => {
+    if (!o.material?.isMeshPhysicalMaterial) return;
+    o.material.color.multiplyScalar(0.86);
+    o.material.clearcoat *= 0.5;
+  });
   const yP = T + 0.002;
   p.position.y = yP;
   corpo.add(p);
@@ -552,6 +604,7 @@ async function scatola(el, canvas) {
      Con data-modo="scroll" (Home) la guida lo script di pagina: chiama el.scena.posa(t) a ogni frame
      e aspetta l'evento "scena-pronta". Senza, si apre da sola. Con il movimento ridotto resta aperta. */
   const soffia = vapore(scene, sveglia);
+  const brucia = braci(scene, sveglia);
   const centro = new THREE.Vector3();
   let fumato = false, ultimo = null;
   const posa = (t) => {
@@ -559,13 +612,13 @@ async function scatola(el, canvas) {
     if (t === ultimo) return;          // lo scroll chiama a ogni frame: se non cambia nulla, non si ridisegna
     ultimo = t;
     corpo.rotation.y = -0.12 - 0.32 * tratto(t, 0, 1);
-    cerniera.rotation.x = -1.95 * tratto(t, 0.2, 0.62);
+    cerniera.rotation.x = -1.95 * rimbalzo(tratto(t, 0.2, 0.62));   // il coperchio va un filo oltre e torna
     const su = tratto(t, 0.55, 0.9);
     p.position.y = yP + 0.55 * su;
     p.rotation.x = 0.34 * su;
     p.rotation.y = 0.9 * su;            // gira un po' verso la luce
     sole.position.x = 4.4 - 2.2 * su;   // il riflesso scorre sulla mozzarella
-    if (t > 0.7 && !fumato) { fumato = true; p.getWorldPosition(centro); soffia(centro); }
+    if (t > 0.7 && !fumato) { fumato = true; p.getWorldPosition(centro); soffia(centro); brucia(centro); }
     if (t < 0.3) fumato = false;
     sveglia(120);
   };
