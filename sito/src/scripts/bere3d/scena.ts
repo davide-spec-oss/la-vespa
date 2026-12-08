@@ -22,7 +22,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 export interface Voce3D {
   nome: string; formato?: string; forma?: string; sotto?: string; marca?: string;
   corpo?: string; vetro?: string; etichetta?: string; scritta?: string; tappo?: string; liquido?: string; tinta?: string;
-  gradi?: number | null; colore?: string; gusto?: string; con?: string; foto3d?: string;
+  gradi?: number | null; colore?: string; gusto?: string; con?: string; foto3d?: string; snella?: boolean;
 }
 export interface Comandi { vai: (k: number) => void; vaiA: (i: number) => void; vicino: (si: boolean) => void; ferma: () => void }
 interface Opzioni { cambia?: (i: number, voce: Voce3D, tinta: string) => void; ridotto?: boolean }
@@ -133,7 +133,8 @@ function etichettaFascia(d: Voce3D) {
 type Punto = [number, number];
 const tornio = (punti: Punto[], mat: THREE.Material, seg = 72) => new THREE.Mesh(new THREE.LatheGeometry(punti.map((p) => new THREE.Vector2(p[0], p[1])), seg), mat);
 
-function lattina(trama: THREE.Texture) {
+function lattina(trama: THREE.Texture, snella = false) {
+  if (snella) return lattinaSnella(trama);
   const g = new THREE.Group();
   const R = 0.33, y0 = 0.1, alto = 0.94;
   const allu = new THREE.MeshStandardMaterial({ color: 0xd6d9dd, metalness: 1, roughness: 0.24, side: THREE.DoubleSide });
@@ -148,6 +149,26 @@ function lattina(trama: THREE.Texture) {
   const linguetta = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.012, 0.16), allu);
   linguetta.position.set(0, 1.142, 0.06); g.add(linguetta);
   g.userData.alto = 1.156;
+  return g;
+}
+
+// lattina "slim" da 33 cl (come quella fotografata): 5,8 cm di diametro, 14,6 cm di altezza, collo corto
+function lattinaSnella(trama: THREE.Texture) {
+  const g = new THREE.Group();
+  const R = 0.29, y0 = 0.08, alto = 1.23;
+  const allu = new THREE.MeshStandardMaterial({ color: 0xd6d9dd, metalness: 1, roughness: 0.22, side: THREE.DoubleSide });
+  const corpo = new THREE.Mesh(new THREE.CylinderGeometry(R, R, alto, 96, 1, true),
+    new THREE.MeshPhysicalMaterial({ map: trama, metalness: 0.55, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.06 }));
+  corpo.position.y = y0 + alto / 2;
+  g.add(corpo);
+  g.add(tornio([[0, 0.028], [0.15, 0.004], [0.215, 0], [0.262, 0.018], [0.282, 0.045], [R, y0]], allu));
+  const t = y0 + alto;
+  g.add(tornio([[R, t], [0.284, t + 0.035], [0.27, t + 0.075], [0.258, t + 0.1], [0.264, t + 0.112], [0.256, t + 0.118], [0.242, t + 0.112], [0.238, t + 0.098]], allu));
+  const coperchio = new THREE.Mesh(new THREE.CircleGeometry(0.24, 64), allu);
+  coperchio.rotation.x = -Math.PI / 2; coperchio.position.y = t + 0.097; g.add(coperchio);
+  const linguetta = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.011, 0.15), allu);
+  linguetta.position.set(0, t + 0.104, 0.055); g.add(linguetta);
+  g.userData.alto = t + 0.118;
   return g;
 }
 
@@ -230,7 +251,7 @@ function fotoSu(mesh: THREE.Object3D, src: string, renderer: THREE.WebGLRenderer
 function modello(d: Voce3D, renderer: THREE.WebGLRenderer) {
   let g: THREE.Group;
   if (d.forma === "lattina") {
-    g = lattina(trama(etichettaLattina(d), renderer));
+    g = lattina(trama(etichettaLattina(d), renderer), d.snella);
     if (d.foto3d) fotoSu(g.children[0], d.foto3d, renderer);
   } else if (d.forma === "bottiglia") {
     g = bottiglia(d, trama(etichettaFascia(d), renderer));
@@ -240,7 +261,7 @@ function modello(d: Voce3D, renderer: THREE.WebGLRenderer) {
     if (d.foto3d) fotoSu(g.children[2], d.foto3d, renderer);
   }
   // tutte alte uguali a schermo (le lattine un po' meno), con il perno a metà altezza
-  const meta = d.forma === "lattina" ? 1.72 : 2.5;
+  const meta = d.forma === "lattina" ? (d.snella ? 2.12 : 1.72) : 2.5;
   g.scale.setScalar(meta / g.userData.alto);
   g.position.y = -meta / 2;
   return g;

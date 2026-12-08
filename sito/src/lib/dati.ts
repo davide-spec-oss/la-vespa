@@ -15,7 +15,7 @@ function carica<T>(file: string, chiave: string): T {
 
 export type Orari = Record<string, [string, string] | null>;
 export interface Info {
-  anteprima: boolean; nome: string; titolare: string; piva: string;
+  anteprima: boolean; nome: string; titolare: string; ragioneSociale?: string; piva: string;
   telefono: string; telefonoLink: string; whatsapp: string; email: string;
   indirizzo: string; citta: string; mappaQuery: string; servizi: string[];
   social: { facebook: string; instagram: string }; orari: Orari; avviso: string;

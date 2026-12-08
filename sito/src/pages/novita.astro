@@ -22,13 +22,14 @@ type PizzaS = Pizza & { stagionale?: boolean };
 const pizze: Pizza[] = [...(st.pizze || []), ...MENU.categorie.flatMap((c) => c.pizze as PizzaS[]).filter((p) => p.stagionale)]
   .filter((p) => !p.confermare || INFO.anteprima);
 
-/* i capitoli: le foto di stagione + le pizze di stagione con una foto non già presente */
+/* i capitoli: le pizze di stagione con la foto. Finché l'elenco delle pizze è vuoto, in anteprima le foto di stagione
+   della galleria; quando c'è l'elenco vero, quelle foto restano solo nella ruota (decorazione) */
 const fotoStagione = FOTO.galleria.filter((f) => f.stagione && f.vetrina !== false);
 const voci: Voce[] = [
-  ...fotoStagione.map(daFoto),
+  ...(pizze.length ? [] : fotoStagione.map(daFoto)),
   ...pizze.filter((p) => p.foto && !fotoStagione.some((f) => f.file === p.foto)).map(daPizza)
 ];
-const ruota = voci.slice(0, 8).map((v) => immagine(v.file));
+const ruota = [...voci.map((v) => v.file), ...fotoStagione.map((f) => f.file)].filter((f, i, a) => a.indexOf(f) === i).slice(0, 8).map(immagine);
 /* le pizze di stagione senza foto: niente capitolo, una riga con il prezzo in fondo a "Una per una" */
 const senzaFoto = pizze.filter((p) => !p.foto);
 const consegna = (MENU.consegna as Array<{ quando: string; prezzo: string }>) || [];

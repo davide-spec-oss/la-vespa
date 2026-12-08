@@ -26,7 +26,14 @@ window.MENU = {
     // Esempio:
     //   { nome: "Zucca e pancetta", ingredienti: ["mozzarella", "zucca", "pancetta"], prezzo: 9.50, foto: "img/pizze/speck-zucca-rosmarino.jpg" },
     // "foto" è facoltativa. Elenco vuoto = in Home compare l'invito a chiedere al telefono.
+    // Dai fogli appesi in pizzeria (8 dicembre 2026). Le foto arrivano più avanti: aggiungere foto: "img/pizze/…jpg".
     pizze: [
+      { nome: "Zucca, nocciole, miele e speck", ingredienti: ["zucca al forno", "granella di nocciole", "miele", "speck I.G.P."], prezzo: 12.50 },
+      { nome: "Zucca, salsiccia e cipolla alla birra", ingredienti: ["zucca al forno", "salsiccia", "cipolla caramellata alla birra"], prezzo: 10.50 },
+      { nome: "Zucca, porcini e radicchio", ingredienti: ["zucca al forno", "porcini", "radicchio rosso"], prezzo: 12.00 },
+      { nome: "Radicchio, porcini e pancetta", ingredienti: ["radicchio di Treviso", "porcini", "pancetta nostrana al pepe"], prezzo: 12.50 },
+      { nome: "Radicchio, ricotta e salamino", ingredienti: ["radicchio di Treviso", "ricotta", "salamino piccante", "mandorle tostate"], prezzo: 11.00, tag: ["piccante"] },
+      { nome: "Radicchio, lardo e tartufo", ingredienti: ["radicchio di Treviso", "lardo", "olio al tartufo", "grana"], prezzo: 14.00 }
     ]
   },
 
@@ -98,6 +105,17 @@ window.MENU = {
       ]
     },
     {
+      id: "oktoberfest",
+      nome: "Pizze Oktoberfest",
+      // Dal foglio appeso in pizzeria (8 dicembre 2026). Prezzi non scritti sul foglio: DA CONFERMARE.
+      pizze: [
+        { nome: "Oktoberfest n° 1", ingredienti: ["patate al forno", "speck", "wurstel intero"], prezzo: null, confermare: true },
+        { nome: "Oktoberfest n° 2", ingredienti: ["pancetta stufata", "peperoni", "cipolline borettane", "wurstel intero"], prezzo: null, confermare: true },
+        { nome: "Oktoberfest n° 3", ingredienti: ["peperoni", "salsiccia", "scamorza", "senape"], prezzo: null, confermare: true },
+        { nome: "Oktoberfest n° 4", ingredienti: ["cipolla", "peperoni", "senape", "speck"], prezzo: null, confermare: true }
+      ]
+    },
+    {
       id: "calzoni",
       nome: "Calzoni",
       pizze: [
@@ -164,7 +182,9 @@ window.MENU = {
        e i colori: corpo/vetro, etichetta, scritta, tappo, liquido. Per le birre "tinta" colora il fondo. */
   bibite: [
     { nome: "Coca-Cola", formato: "Lattina 33 cl", prezzo: null, confermare: true,          // prezzo DA CONFERMARE
-      forma: "lattina", corpo: "#C8202C", scritta: "#FFFFFF", sotto: "Gusto originale" },
+      forma: "lattina", corpo: "#C8202C", scritta: "#FFFFFF", sotto: "Gusto originale",
+      // 3D vero: etichetta srotolata dalle foto fatte in pizzeria (sito/scripts/lattina-foto.mjs), lattina slim
+      foto3d: "img/3d/coca-cola-lattina.jpg", snella: true },
     { nome: "Coca-Cola Zero", formato: "Lattina 33 cl", prezzo: null, confermare: true,     // prezzo DA CONFERMARE
       forma: "lattina", corpo: "#1D1B19", scritta: "#E0313B", sotto: "Zero zuccheri" },
     { nome: "Fanta", formato: "Lattina 33 cl", prezzo: null, confermare: true,              // prezzo DA CONFERMARE

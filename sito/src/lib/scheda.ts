@@ -19,6 +19,8 @@ export function scheda(site: URL) {
     "@context": "https://schema.org",
     "@type": "Restaurant",
     name: INFO.nome,
+    ...(INFO.ragioneSociale ? { legalName: INFO.ragioneSociale } : {}),
+    ...(INFO.piva ? { vatID: `IT${INFO.piva}` } : {}),
     url: assoluto(""),
     image: [assoluto("img/og/la-vespa-1200x630.jpg"), assoluto("img/locale/insegna.jpg")],
     logo: assoluto("img/logo/logo.png"),

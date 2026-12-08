@@ -93,7 +93,7 @@ const anno = new Date().getFullYear();
         <div><h2>Pagine</h2><p>{voci.slice(1).map((v, i) => <>{i > 0 && " · "}<a href={url(v.href)}>{v.nome}</a></>)}</p></div>
       </div>
       <div class="piede-fondo">
-        <span>© {anno} {INFO.nome}{INFO.piva ? ` · P. IVA ${INFO.piva}` : ""}</span>
+        <span>© {anno} {INFO.ragioneSociale || INFO.nome}{INFO.piva ? ` · P. IVA ${INFO.piva}` : ""}</span>
         <span class="piede-legale"><a href={url("privacy.html")}>Privacy e cookie</a> · <button type="button" class="piede-pref" data-consenso-apri>Preferenze cookie</button></span>
       </div>
     </div>

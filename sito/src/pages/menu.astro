@@ -16,7 +16,7 @@ interface Consegna { quando: string; prezzo: string }
 interface Bevanda {
   nome: string; formato?: string; prezzo?: number | null; confermare?: boolean; sotto?: string;
   forma?: string; corpo?: string; vetro?: string; etichetta?: string; scritta?: string; tappo?: string; liquido?: string; tinta?: string;
-  marca?: string; stile?: string; gradi?: number | null; colore?: string; gusto?: string; con?: string; foto3d?: string;
+  marca?: string; stile?: string; gradi?: number | null; colore?: string; gusto?: string; con?: string; foto3d?: string; snella?: boolean;
 }
 type Voce = Pizza & { stagionale?: boolean };
 
@@ -52,8 +52,21 @@ const tagUsati = Object.keys(SEGNI).filter((t) => categorie.some((c) => c.pizze.
 const formati = (MENU.formati || []) as Formato[];
 const classica = formati.find((f) => f.id === "classica") || formati[0];
 const cmMax = Math.max(1, ...formati.map((f) => f.cm));
-// i cerchi dei formati: appoggiati tutti in basso, il diametro in proporzione ai centimetri
-const cerchi = [...formati].sort((a, b) => b.cm - a.cm).map((f) => { const raggio = (f.cm / cmMax) * 96; return { id: f.id, cm: f.cm, raggio, cy: 196 - raggio }; });
+// le scatole dei formati, impilate dalla più grande: larghezza in proporzione ai centimetri, coperchio con la stampa vera
+// (img/3d/scatola.jpg), vista di fronte e un po' dall'alto (il coperchio schiacciato di Q)
+const Q = 0.3, ALTO_SC = 15, BASE_SC = 6;
+const scatole = (() => {
+  const pila = [...formati].sort((a, b) => b.cm - a.cm);
+  let fondo = 0, prima = 0;
+  const righe = pila.map((f, i) => {
+    const w = (f.cm / cmMax) * 184;
+    if (i > 0) fondo -= ALTO_SC + ((prima - w) / 2) * Q;      // appoggiata al centro del coperchio di sotto
+    prima = w;
+    return { id: f.id, cm: f.cm, w, x: 100 - w / 2, fronte: fondo - ALTO_SC, coperchio: fondo - ALTO_SC - w * Q };
+  });
+  const cima = Math.min(...righe.map((r) => r.coperchio));
+  return { righe, h: -cima + BASE_SC + 2, dy: -cima + 1 };
+})();
 const impasti = (MENU.impasti || []) as Impasto[];
 const consegna = (MENU.consegna || []) as Consegna[];
 const note = (MENU.note || []) as string[];
@@ -80,7 +93,7 @@ const tutteBere = [...bibite, ...birre];
 const voci3d = tutteBere.map((d) => ({
   nome: d.nome, formato: d.formato, forma: d.forma, sotto: d.sotto, marca: d.marca,
   corpo: d.corpo, vetro: d.vetro, etichetta: d.etichetta, scritta: d.scritta, tappo: d.tappo, liquido: d.liquido, tinta: d.tinta,
-  gradi: d.gradi, colore: d.colore, gusto: d.gusto, con: d.con, foto3d: d.foto3d ? url(d.foto3d) : undefined
+  gradi: d.gradi, colore: d.colore, gusto: d.gusto, con: d.con, foto3d: d.foto3d ? url(d.foto3d) : undefined, snella: d.snella
 }));
 const schede3d = tutteBere.map((d, i) => {
   const birra = i >= nBib;
@@ -356,7 +369,7 @@ const [testaS, codaS] = accento(S.nome || "");
     </section>
   )}
 
-  <!-- 4. Formati: tre cerchi in proporzione -->
+  <!-- 4. Formati: tre scatole impilate, in proporzione -->
   {formati.length > 0 && (
     <section class="formati" id="formati" aria-labelledby="titolo-formati">
       <div class="wrap">
@@ -364,14 +377,24 @@ const [testaS, codaS] = accento(S.nome || "");
         <h2 class="titolo-2" id="titolo-formati" data-righe>Classica, battuta <em>o famiglia</em></h2>
         <div class="formati-griglia">
           <figure class="formati-disegno">
-            <svg viewBox="0 0 200 200" role="img" aria-label={`La pizza nei formati da ${elenco(formati.map((f) => f.cm))} centimetri, in proporzione`}>
-              {cerchi.map((c) => (
-                <g>
-                  <circle class="cerchio" data-id={c.id} cx="100" cy={c.cy} r={c.raggio} pathLength="1" transform={`rotate(90 100 ${c.cy})`} />
-                  <text class="cerchio-cm" x="100" y={c.cy - c.raggio + 14}>{c.cm} cm</text>
-                </g>
-              ))}
-              <line class="cerchio-base" x1="0" y1="196.5" x2="200" y2="196.5" />
+            <svg viewBox={`0 0 200 ${scatole.h.toFixed(1)}`} role="img" aria-label={`La scatola della pizza nei formati da ${elenco(formati.map((f) => f.cm))} centimetri, in proporzione`}>
+              <defs>
+                <linearGradient id="sc-fronte" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9E4DC" /><stop offset="1" stop-color="#BDB6AC" /></linearGradient>
+                <radialGradient id="sc-ombra"><stop offset="0" stop-color="#000" stop-opacity=".55" /><stop offset="1" stop-color="#000" stop-opacity="0" /></radialGradient>
+              </defs>
+              <ellipse cx="100" cy={scatole.dy + 1} rx="104" ry={BASE_SC} fill="url(#sc-ombra)" />
+              <g transform={`translate(0 ${scatole.dy.toFixed(1)})`}>
+                {scatole.righe.map((s) => (
+                  <g class="scatola" data-id={s.id}>
+                    <g transform={`translate(${s.x.toFixed(1)} ${s.coperchio.toFixed(1)}) scale(1 ${Q})`}>
+                      <image href={url("img/3d/scatola.jpg")} width={s.w.toFixed(1)} height={s.w.toFixed(1)} preserveAspectRatio="xMidYMid slice" />
+                      <rect class="scatola-bordo" width={s.w.toFixed(1)} height={s.w.toFixed(1)} />
+                    </g>
+                    <rect class="scatola-fronte" x={s.x.toFixed(1)} y={s.fronte.toFixed(1)} width={s.w.toFixed(1)} height={ALTO_SC} fill="url(#sc-fronte)" />
+                    <text class="scatola-cm" x="100" y={(s.fronte + ALTO_SC / 2 + 2.6).toFixed(1)}>{s.cm} cm</text>
+                  </g>
+                ))}
+              </g>
             </svg>
           </figure>
           <ol class="formati-lista">
@@ -691,11 +714,13 @@ const [testaS, codaS] = accento(S.nome || "");
   .formati .titolo-2 { max-width: 13ch; }
   .formati-griglia { display: grid; gap: clamp(48px, 7vw, 104px); margin-top: clamp(48px, 7vw, 88px); }
   .formati-disegno { margin: 0; }
-  .formati-disegno svg { width: 100%; max-width: 520px; height: auto; margin: 0 auto; overflow: visible; }
-  .cerchio { fill: none; stroke: var(--filo-forte); stroke-width: .8; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke .4s var(--ease); }
-  .cerchio.acceso { stroke: var(--crema); }
-  .cerchio-cm { font: 500 7.5px var(--sans); font-stretch: 80%; fill: var(--crema-2); text-anchor: middle; }
-  .cerchio-base { stroke: var(--filo); stroke-width: .6; }
+  .formati-disegno svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; overflow: visible; }
+  .scatola-bordo { fill: none; stroke: rgba(40, 34, 28, .35); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+  .scatola-fronte { stroke: rgba(40, 34, 28, .3); stroke-width: .4; }
+  .scatola-cm { font: 600 8px var(--sans); font-stretch: 80%; fill: #2A2622; text-anchor: middle; letter-spacing: .02em; }
+  .scatola { transition: filter .4s var(--ease); }
+  .scatola.acceso .scatola-fronte { fill: #F6F1E8; }
+  .scatola.acceso .scatola-cm { fill: #000; }
   .formati-lista { list-style: none; margin: 0; padding: 0; }
   .formato { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 22px; row-gap: 12px; padding: 26px 0; border-top: 1px solid var(--filo); }
   .formato:last-child { border-bottom: 1px solid var(--filo); }
@@ -1040,15 +1065,14 @@ const [testaS, codaS] = accento(S.nome || "");
       signal.addEventListener("abort", () => { finito = true; io.disconnect(); ctrl?.ferma(); ctrl = null; });
     }
 
-    /* 4. Formati: i cerchi si disegnano con lo scorrimento, dal più grande */
+    /* 4. Formati: le scatole si impilano con lo scorrimento, dalla più grande */
     if (document.querySelector(".formati-disegno")) {
-      gsap.timeline({ scrollTrigger: { trigger: ".formati-disegno", start: "top 82%", end: "bottom 60%", scrub: ridotto ? true : 0.6 } })
-        .from(".cerchio", { strokeDashoffset: 1, stagger: 0.22, ease: "none" }, 0)
-        .from(".cerchio-cm", { autoAlpha: 0, stagger: 0.22, ease: "none" }, 0.3);
+      gsap.timeline({ scrollTrigger: { trigger: ".formati-disegno", start: "top 85%", end: "bottom 62%", scrub: ridotto ? true : 0.6 } })
+        .from(".formati-disegno .scatola", { y: -60, autoAlpha: 0, stagger: 0.3, ease: "power2.in" }, 0);
       document.querySelectorAll<HTMLElement>(".formato").forEach((li) => {
-        const cerchio = document.querySelector(`.cerchio[data-id="${li.dataset.id}"]`);
-        li.addEventListener("pointerenter", () => cerchio?.classList.add("acceso"), { signal });
-        li.addEventListener("pointerleave", () => cerchio?.classList.remove("acceso"), { signal });
+        const sc = document.querySelector(`.scatola[data-id="${li.dataset.id}"]`);
+        li.addEventListener("pointerenter", () => sc?.classList.add("acceso"), { signal });
+        li.addEventListener("pointerleave", () => sc?.classList.remove("acceso"), { signal });
       });
     }
 
