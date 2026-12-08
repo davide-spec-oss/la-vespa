@@ -202,3 +202,6 @@ html.mappa-in-vista .grana { mix-blend-mode: normal; animation: none; opacity: 0
 /* "Preferenze cookie" nel piè di pagina: sembra un link, è un bottone (apre il riquadro dei cookie) */
 .piede-pref { padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .piede-pref:hover, .piede-legale a:hover { color: var(--crema); }
+
+/* <picture> aggiunto in build (scripts/picture.mjs) per le versioni AVIF/WebP: non deve cambiare l'impaginazione */
+picture { display: contents; }

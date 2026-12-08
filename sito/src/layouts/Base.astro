@@ -6,6 +6,7 @@ import "../styles/globale.css";
 import { INFO, url } from "../lib/dati";
 import { riepilogo } from "../lib/orari";
 import Consenso from "../components/Consenso.astro";
+import { scheda } from "../lib/scheda";
 
 interface Props { titolo: string; descrizione: string; pagina: string }
 const { titolo, descrizione, pagina } = Astro.props;
@@ -39,6 +40,8 @@ const anno = new Date().getFullYear();
   <meta property="og:url" content={new URL(Astro.url.pathname.replace(/index.html$/, ""), Astro.site).href}>
   <meta property="og:image" content={new URL(url("img/og/la-vespa-1200x630.jpg"), Astro.site).href}>
   <link rel="canonical" href={new URL(Astro.url.pathname.replace(/index.html$/, ""), Astro.site).href}>
+  {pagina === "home" && <script type="application/ld+json" set:html={JSON.stringify(scheda(Astro.site!))} />}
+  <link rel="sitemap" href={url("sitemap.xml")}>
   <ClientRouter fallback="swap" />
   <slot name="testa" />
 </head>

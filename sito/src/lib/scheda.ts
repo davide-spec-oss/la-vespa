@@ -1,0 +1,45 @@
+/* Scheda della pizzeria per Google (schema.org Restaurant, JSON-LD): nome, indirizzo, telefono, orari, menu.
+   Tutto da data/info.js: cambiando orari o telefono lì, la scheda si aggiorna da sola. */
+import { INFO, url } from "./dati";
+
+const GIORNI = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+export function scheda(site: URL) {
+  const assoluto = (p: string) => new URL(url(p), site).href;
+  const [, cap = "", comune = INFO.citta, prov = ""] = INFO.citta.match(/^(\d{5})?\s*(.*?)\s*(?:\((\w+)\))?$/) || [];
+  /* giorni con lo stesso orario insieme: una voce per fascia */
+  const fasce = new Map<string, string[]>();
+  for (const [g, o] of Object.entries(INFO.orari as Record<string, [string, string] | null>)) {
+    if (!o) continue;
+    const k = o.join("-");
+    fasce.set(k, [...(fasce.get(k) || []), GIORNI[+g]]);
+  }
+  const social = Object.values(INFO.social || {}).filter(Boolean);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: INFO.nome,
+    url: assoluto(""),
+    image: [assoluto("img/og/la-vespa-1200x630.jpg"), assoluto("img/locale/insegna.jpg")],
+    logo: assoluto("img/logo/logo.png"),
+    telephone: INFO.telefonoLink,
+    ...(INFO.email ? { email: INFO.email } : {}),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: INFO.indirizzo,
+      ...(cap ? { postalCode: cap } : {}),
+      addressLocality: comune,
+      ...(prov ? { addressRegion: prov } : {}),
+      addressCountry: "IT"
+    },
+    servesCuisine: ["Pizza"],
+    priceRange: "€",
+    acceptsReservations: false,
+    hasMenu: assoluto("menu.html"),
+    openingHoursSpecification: [...fasce].map(([k, giorni]) => {
+      const [opens, closes] = k.split("-");
+      return { "@type": "OpeningHoursSpecification", dayOfWeek: giorni, opens, closes };
+    }),
+    ...(social.length ? { sameAs: social } : {})
+  };
+}

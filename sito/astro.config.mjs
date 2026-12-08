@@ -1,5 +1,7 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
+import { fileURLToPath } from "node:url";
+import { picture } from "./scripts/picture.mjs";
 
 /* Indirizzo del sito. Su GitHub Pages li passa l'azione .github/workflows/pages.yml
    (es. SITO_URL=https://nome.github.io, SITO_BASE=/la-vespa). In locale il sito sta alla radice. */
@@ -9,7 +11,11 @@ const SITO_BASE = process.env.SITO_BASE || "/";
 export default defineConfig({
   site: SITO_URL,
   base: SITO_BASE,
-  integrations: [react()],
+  integrations: [react(), {
+    // dopo la build: foto in <picture> con AVIF/WebP (scripts/picture.mjs)
+    name: "foto-leggere",
+    hooks: { "astro:build:done": ({ dir, logger }) => logger.info(`${picture(fileURLToPath(dir), SITO_BASE)} foto in <picture> con AVIF/WebP`) }
+  }],
   build: { format: "file" },
   server: { port: 4321, host: true },
   devToolbar: { enabled: false },
