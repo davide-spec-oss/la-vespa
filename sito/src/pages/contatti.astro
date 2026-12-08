@@ -125,6 +125,11 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
         </div>
         <iframe id="mappa" class="mappa" title="Mappa della pizzeria La Vespa" data-src={mappaSrc} loading="lazy"
           referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+        <!-- Velo sopra la mappa: finché non la tocchi, lo scorrimento resta alla pagina (la mappa non "cattura" il dito
+             né la rotella). Un tocco la attiva; uscendo dallo schermo (o col mouse fuori) torna ferma. -->
+        <button class="mappa-velo" type="button" data-mappa-attiva hidden>
+          <span class="mappa-velo-etichetta"><span class="solo-tocco">Tocca per usare la mappa</span><span class="solo-mouse">Clic per usare la mappa</span></span>
+        </button>
       </div>
 
       <div class="mappa-sotto">
@@ -211,7 +216,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
   /* ---- 3. Come arrivare ---- */
   .arrivare { padding-block: clamp(100px, 14vw, 180px) clamp(80px, 12vw, 160px); border-top: 1px solid var(--filo); }
   .arrivare .titolo-2 { margin-bottom: clamp(36px, 6vw, 64px); }
-  .mappa-cornice { --px: 76%; --py: 22%; position: relative; min-height: 540px; display: flex; overflow: clip; border-radius: 6px;
+  .mappa-cornice { --px: 76%; --py: 22%; position: relative; min-height: min(480px, 60svh); display: flex; overflow: clip; border-radius: 6px;
     background: var(--nero-2); border: 1px solid var(--filo); }
   .mappa-segnaposto { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(24px, 5vw, 64px); }
   .mappa-segnaposto[hidden] { display: none; }
@@ -236,9 +241,22 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
   .mappa-azioni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
   .btn-crema { background: var(--crema); color: var(--nero); }
   .btn-crema:hover { background: #fff; }
-  .mappa { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--nero-2);
-    filter: invert(90%) hue-rotate(180deg) contrast(90%); }
+  /* La mappa non riceve dito né rotella finché non la si attiva (.attiva sulla cornice): così non blocca lo scorrimento */
+  .mappa { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--nero-2); pointer-events: none; }
+  .mappa-cornice.attiva .mappa { pointer-events: auto; }
   .mappa[hidden] { display: none; }
+  /* Mappa scura solo sul computer: sul telefono un filtro su tutta la mappa va rifatto a ogni passo dello scorrimento */
+  @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+    .mappa { filter: invert(90%) hue-rotate(180deg) contrast(90%); }
+  }
+  .mappa-velo { position: absolute; inset: 0; z-index: 1; display: flex; align-items: flex-end; justify-content: center;
+    padding: 0 16px 18px; background: linear-gradient(to top, rgba(11, 9, 7, .55), rgba(11, 9, 7, 0) 38%); cursor: pointer; }
+  .mappa-velo[hidden], .mappa-cornice.attiva .mappa-velo { display: none; }
+  .mappa-velo-etichetta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
+    background: rgba(20, 17, 14, .9); border: 1px solid var(--filo-forte); color: var(--crema); font: 500 .9375rem/1 var(--sans); }
+  .mappa-velo:focus-visible .mappa-velo-etichetta { outline: 2px solid var(--crema); outline-offset: 3px; }
+  .solo-mouse { display: none; }
+  @media (hover: hover) and (pointer: fine) { .solo-mouse { display: inline; } .solo-tocco { display: none; } }
   .mappa-sotto { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 12px; }
   .mappa-sotto [hidden] { display: none; }
   @media (min-width: 900px) {
@@ -250,7 +268,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
 
 <script>
   import { scena, gsap, SplitText, dur } from "../scripts/movimento";
-  import { rivela, scaglia, ampio, scrub } from "../components/pagine/effetti";
+  import { rivela, scaglia, ampio } from "../components/pagine/effetti";
   import { segnaOggi } from "../components/pagine/tempo";
   import { ha, salva } from "../components/pagine/consenso";
 
@@ -273,9 +291,10 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
     document.querySelectorAll(".tabelle > div").forEach((blocco) => scaglia(blocco.querySelectorAll("tr"), blocco));
 
     /* 3. La cornice della mappa si apre arrivando a schermo, il segnaposto entra */
-    gsap.fromTo(".mappa-cornice", { clipPath: "inset(5% 6% 5% 6% round 28px)" },
-      { clipPath: "inset(0% 0% 0% 0% round 6px)", ease: "none",
-        scrollTrigger: { trigger: ".mappa-cornice", start: "top bottom", end: "top 55%", scrub } });
+    /* (prima era un clip-path legato allo scorrimento: ridisegnava la mappa a ogni passo e faceva scattare la pagina) */
+    /* solo opacità e trasformazione (non visibility): la mappa resta raggiungibile con la tastiera anche prima dell'ingresso */
+    gsap.from(".mappa-cornice", { y: ampio(40), scale: 0.96, opacity: 0, duration: dur(1.1), ease: "expo.out", clearProps: "transform,opacity",
+      scrollTrigger: { trigger: ".mappa-cornice", start: "top 85%", once: true } });
     gsap.from(".mappa-pin", { y: -ampio(48), autoAlpha: 0, duration: dur(1.3), ease: "bounce.out",
       scrollTrigger: { trigger: ".mappa-cornice", start: "top 70%", once: true } });
     gsap.from(".mappa-testo > *", { y: ampio(24), autoAlpha: 0, duration: dur(1), ease: "expo.out", stagger: 0.08,
@@ -288,15 +307,37 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
     const segnaposto = document.querySelector<HTMLElement>(".mappa-segnaposto");
     const carica = document.querySelector<HTMLButtonElement>("[data-mappa-carica]");
     const togli = document.querySelector<HTMLButtonElement>("[data-mappa-togli]");
-    if (mappa && segnaposto && carica && togli) {
+    const velo = document.querySelector<HTMLButtonElement>("[data-mappa-attiva]");
+    const cornice = document.querySelector<HTMLElement>(".mappa-cornice");
+    if (mappa && segnaposto && carica && togli && velo && cornice) {
+      /* Mappa ferma / attiva: ferma, il dito e la rotella scorrono la pagina; attiva, muovono la mappa */
+      const ferma = () => cornice.classList.remove("attiva");
+      velo.addEventListener("click", () => { cornice.classList.add("attiva"); mappa.focus(); }, { signal: ac.signal });
+      cornice.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") ferma(); }, { signal: ac.signal });
+      /* un tocco fuori dalla mappa la rimette ferma (i tocchi dentro la mappa restano a Google e non arrivano qui) */
+      document.addEventListener("pointerdown", (e) => { if (!cornice.contains(e.target as Node)) ferma(); }, { signal: ac.signal, passive: true });
+      /* sotto il 15% a schermo la mappa torna ferma (isIntersecting resta vero fino a 0: conta il rapporto) */
+      const io = new IntersectionObserver(([e]) => {
+        if (e.intersectionRatio < 0.15) ferma();
+        /* mentre la mappa (scura, filtrata) è a schermo, la grana del computer si ferma: meno lavoro a ogni passo */
+        document.documentElement.classList.toggle("mappa-in-vista", e.isIntersecting && !mappa.hidden);
+      }, { threshold: [0, 0.15] });
+      io.observe(cornice);
+      ac.signal.addEventListener("abort", () => { io.disconnect(); document.documentElement.classList.remove("mappa-in-vista"); });
+
       const mostra = (fuoco: boolean) => {
         if (!mappa.getAttribute("src")) mappa.src = mappa.dataset.src || "";
-        mappa.hidden = false; segnaposto.hidden = true; togli.hidden = false;
-        if (fuoco) mappa.focus();   // il fuoco passa alla mappa, così non si perde
+        mappa.hidden = false; segnaposto.hidden = true; togli.hidden = false; velo.hidden = false;
+        ferma();
+        const r = cornice.getBoundingClientRect();
+        document.documentElement.classList.toggle("mappa-in-vista", r.bottom > 0 && r.top < innerHeight);
+        if (fuoco) velo.focus();   // il fuoco va sul velo: Invio attiva la mappa, così non si perde
       };
       const nascondi = (fuoco: boolean) => {
         mappa.removeAttribute("src");
-        mappa.hidden = true; segnaposto.hidden = false; togli.hidden = true;
+        mappa.hidden = true; segnaposto.hidden = false; togli.hidden = true; velo.hidden = true;
+        ferma();
+        document.documentElement.classList.remove("mappa-in-vista");
         if (fuoco) carica.focus();
       };
       carica.addEventListener("click", () => { salva({ mappa: true }); mostra(true); }, { signal: ac.signal });
