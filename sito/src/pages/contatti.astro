@@ -40,7 +40,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
       </a>
       <div class="apre-piede">
         <div class="apre-righe" data-entra="0.3">
-          <p class="apre-frase">Ordini solo al telefono. Ritiro al banco o consegna a casa.</p>
+          <p class="apre-frase">Si ordina al telefono o alla cassa. Ritiro al banco o consegna a casa.</p>
           <p class="apre-stato" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span></p>
         </div>
         <div class="apre-azione" data-entra="0.4"><a class="btn btn-chiama" href={tel} data-magnete><span class="anello" aria-hidden="true"></span>Chiama ora</a></div>
@@ -290,11 +290,11 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
     /* (prima era un clip-path legato allo scorrimento: ridisegnava la mappa a ogni passo e faceva scattare la pagina) */
     /* solo opacità e trasformazione (non visibility): la mappa resta raggiungibile con la tastiera anche prima dell'ingresso */
     gsap.from(".mappa-cornice", { y: ampio(40), scale: 0.96, opacity: 0, duration: dur(1.1), ease: "expo.out", clearProps: "transform,opacity",
-      scrollTrigger: { trigger: ".mappa-cornice", start: "top 85%", once: true } });
+      scrollTrigger: { trigger: ".mappa-cornice", start: "top 85%", toggleActions: "play none none none" } });
     gsap.from(".mappa-pin", { y: -ampio(48), autoAlpha: 0, duration: dur(1.3), ease: "bounce.out",
-      scrollTrigger: { trigger: ".mappa-cornice", start: "top 70%", once: true } });
+      scrollTrigger: { trigger: ".mappa-cornice", start: "top 70%", toggleActions: "play none none none" } });
     gsap.from(".mappa-testo > *", { y: ampio(24), autoAlpha: 0, duration: dur(1), ease: "expo.out", stagger: 0.08,
-      scrollTrigger: { trigger: ".mappa-cornice", start: "top 70%", once: true } });
+      scrollTrigger: { trigger: ".mappa-cornice", start: "top 70%", toggleActions: "play none none none" } });
 
     /* La mappa: nessuna richiesta a Google prima del clic. Il clic vale come consenso (cosa riceve Google lo spiegano
        il banner dei cookie e la pagina Privacy) e si ricorda per 6 mesi; "Nascondi la mappa" lo ritira e la mappa sparisce. */

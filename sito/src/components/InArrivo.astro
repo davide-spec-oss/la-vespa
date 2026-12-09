@@ -9,7 +9,7 @@ const { pagina, nome, titolo } = Astro.props;
   <section class="arrivo wrap">
     <p class="occhiello">{nome}</p>
     <h1 class="titolo" data-righe set:html={titolo} />
-    <p class="lede" data-entra>Questa pagina del nuovo sito è in lavorazione. Intanto si ordina come sempre al telefono.</p>
+    <p class="lede" data-entra>Questa pagina del nuovo sito è in lavorazione. Intanto si ordina come sempre al telefono o alla cassa.</p>
     <div class="azioni" data-entra="0.1">
       <a class="btn btn-chiama" href={`tel:${INFO.telefonoLink}`} data-magnete><span class="anello" aria-hidden="true"></span>Chiama {INFO.telefono}</a>
       <a class="btn btn-vuoto" href={url("index.html")} data-magnete>Torna alla home</a>

@@ -2,6 +2,7 @@
 vera srotolata dalle foto (img/3d/*.jpg, fatta con sito/scripts/lattina-foto.mjs). Esce un GLB per il sito.
 
   blender -b -P blender/scripts/lattina.py -- <etichetta.jpg> <uscita.glb> [anteprima.png]
+  (spalla non rossa: SPALLA="0.80,0.18,0.006" nell'ambiente, colore lineare)
 
 Tutto è un solido di rotazione (profilo qui sotto, in metri) + linguetta, rivetto e incisione dell'apertura.
 L'etichetta copre il corpo dritto; il centro della foto (u = 0,5) guarda davanti (+Z nel GLB).
@@ -244,7 +245,9 @@ def anteprima(percorso):
 svuota()
 alluminio = materiale("alluminio", (0.86, 0.87, 0.88), 1.0, 0.28)
 stampa = materiale("etichetta", (1, 1, 1), 0.55, 0.3, trama=ETICHETTA, coat=1.0)
-rosso = materiale("rosso", (0.62, 0.02, 0.03), 0.55, 0.3, coat=1.0)
+# colore della spalla stampata (lineare); SPALLA="r,g,b" nell'ambiente per le lattine non rosse (es. Fanta)
+SPALLA = tuple(float(x) for x in os.environ["SPALLA"].split(",")) if os.environ.get("SPALLA") else (0.62, 0.02, 0.03)
+rosso = materiale("rosso", SPALLA, 0.55, 0.3, coat=1.0)
 satinato = materiale("coperchio", (0.80, 0.81, 0.82), 1.0, 0.42)   # il coperchio non è a specchio: riflette morbido
 lat = corpo(alluminio, stampa, rosso, satinato)
 lisce(lat)

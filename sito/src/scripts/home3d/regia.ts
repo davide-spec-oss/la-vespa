@@ -170,5 +170,5 @@ export function formati(segnale: AbortSignal) {
   }, { signal: segnale }));
   // il pannello entra con un leggero scorrimento anche con "riduci movimento" (più breve)
   gsap.from(box.querySelectorAll(".scheda"), { y: ridotto ? 12 : 24, autoAlpha: 0, duration: dur(0.9), ease: "expo.out", stagger: 0.07,
-    scrollTrigger: { trigger: box.querySelector(".schede"), start: "top 90%", once: true } });
+    scrollTrigger: { trigger: box.querySelector(".schede"), start: "top 90%", toggleActions: "play none none none" } });
 }

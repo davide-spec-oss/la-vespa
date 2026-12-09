@@ -21,7 +21,8 @@ const filmato = video("stagione-9x16.mp4") ? { alto: url("img/video/stagione-9x1
 const tel = `tel:${INFO.telefonoLink}`;
 const r = riepilogo(INFO.orari);
 const st = MENU.stagione;
-const diStagione = (st.ingredienti || []).map((x) => x.toLowerCase());
+// si confronta la prima parola ("radicchio tardivo" segna anche "radicchio di Treviso")
+const diStagione = (st.ingredienti || []).map((x) => x.toLowerCase().split(/\s+/)[0]);
 const eDiStagione = (x: string) => diStagione.some((s) => x.toLowerCase().includes(s));
 
 /* le pizze di stagione: stagione.pizze + quelle del listino con stagionale: true (come js/main.js → pizzeStagione) */
@@ -47,7 +48,7 @@ const VELOCITA = [1, 0.55, 0.85, 0.4, 0.7, 0.6, 0.9];
 const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
 ---
 <Base pagina="novita" titolo="Novità di stagione – La Vespa, pizzeria da asporto"
-  descrizione="Le pizze di stagione della Vespa, pizzeria da asporto in Via Statue 147 a Mottinello Nuovo: ingredienti del periodo e prodotti del territorio. Si ordinano al telefono.">
+  descrizione="Le pizze di stagione della Vespa, pizzeria da asporto in Via Statue 147 a Mottinello Nuovo: ingredienti del periodo e prodotti del territorio. Si ordinano al telefono o alla cassa.">
 
   <!-- 1. Apertura: la ruota delle pizze di stagione gira piano, la stagione al centro -->
   <section class="testa-n" aria-labelledby="titolo-novita">
@@ -166,7 +167,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   <section class="chiama-n" aria-labelledby="titolo-chiama">
     <div class="chiama-luce" aria-hidden="true"></div>
     <div class="wrap">
-      <p class="occhiello">Si ordina solo al telefono</p>
+      <p class="occhiello">Si ordina al telefono o alla cassa</p>
       <h2 class="titolo" id="titolo-chiama" data-righe data-righe-manuali>Chiedile <em data-quando>stasera</em>.</h2>
       <div class="chiama-numero-box"><a class="chiama-numero cifre" href={tel} data-magnete>{INFO.telefono}</a></div>
       <p class="chiama-stato" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span></p>
@@ -273,15 +274,17 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
     .filmato-griglia { grid-template-columns: minmax(0, 1fr) auto; gap: 64px; }
     .filmato-video.ha-largo { width: min(62vw, 820px); aspect-ratio: 16 / 9; }
     .filmato-griglia:has(.ha-largo) { grid-template-columns: minmax(0, 1fr) auto; }
+    /* accanto al video la colonna è stretta: il titolo pieno (fino a 6,6rem) usciva dai bordi tra 900 e 1280 px */
+    .filmato .titolo-2 { font-size: clamp(2.3rem, 4.2vw, 4.4rem); }
   }
   .ingr { padding-block: clamp(80px, 12vw, 160px) clamp(110px, 18vw, 220px); overflow: clip; }
   .ingr .titolo-2 { max-width: 12ch; margin-bottom: 28px; }
   .ingr-elenco { list-style: none; margin: clamp(48px, 8vw, 100px) 0; padding: 0; border-bottom: 1px solid var(--filo); }
-  .ingr-voce { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  .ingr-voce { position: relative; display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 12px;
     padding: clamp(8px, 1.4vw, 18px) var(--margine) clamp(4px, .8vw, 10px); overflow: clip; }
   .ingr-filo { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--filo); }
-  .ingr-parola { display: block; overflow: clip; margin-left: calc(var(--sp, 0) * 1vw); padding: 0 .14em .08em 0;
-    font: italic 500 clamp(3.4rem, 17vw, 12rem)/1 var(--serif); letter-spacing: -.025em; white-space: nowrap; will-change: transform; }
+  .ingr-parola { display: block; flex: 0 1 auto; min-width: 0; overflow: clip; margin-left: calc(var(--sp, 0) * 1vw); padding: 0 .14em .08em 0;
+    font: italic 500 clamp(3.4rem, 17vw, 12rem)/1 var(--serif); letter-spacing: -.025em; text-wrap: balance; will-change: transform; }   /* le voci lunghe ("Radicchio tardivo") vanno a capo */
   .ingr-parola > span { display: block; }
   @supports (-webkit-text-stroke: 1px black) {
     .ingr-voce:nth-child(even) .ingr-parola { color: transparent; -webkit-text-stroke: 1px var(--crema); }
@@ -441,9 +444,9 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
       if (parola) gsap.fromTo(parola, { x: () => verso * v * innerWidth * 0.14 * k }, { x: () => -verso * v * innerWidth * 0.14 * k, ease: "none",
         scrollTrigger: { trigger: li, start: "top bottom", end: "bottom top", scrub, invalidateOnRefresh: true } });
       if (dentro) gsap.from(dentro, { yPercent: 110, duration: dur(1.2), ease: "expo.out",
-        scrollTrigger: { trigger: li, start: "top 92%", once: true } });
+        scrollTrigger: { trigger: li, start: "top 92%", toggleActions: "play none none none" } });
       if (filo) gsap.from(filo, { scaleX: 0, transformOrigin: "0 50%", duration: dur(1.4), ease: "expo.out",
-        scrollTrigger: { trigger: li, start: "top 95%", once: true } });
+        scrollTrigger: { trigger: li, start: "top 95%", toggleActions: "play none none none" } });
     });
 
     /* 4. Chiama: il titolo (scritto "stasera/domani" prima di dividerlo in righe), il numero che cresce, la luce */
@@ -451,10 +454,10 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
     if (titolo) SplitText.create(titolo, {
       type: "lines", mask: "lines", linesClass: "riga", autoSplit: true,
       onSplit: (s) => gsap.from(s.lines, { yPercent: 115, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
-        scrollTrigger: { trigger: titolo, start: "top 88%", once: true } })
+        scrollTrigger: { trigger: titolo, start: "top 88%", toggleActions: "play none none none" } })
     });
     gsap.from(".chiama-numero-box", { scale: 0.86, autoAlpha: 0, transformOrigin: "0 50%", duration: dur(1.4), ease: "expo.out",
-      scrollTrigger: { trigger: ".chiama-numero-box", start: "top 90%", once: true } });
+      scrollTrigger: { trigger: ".chiama-numero-box", start: "top 90%", toggleActions: "play none none none" } });
     gsap.fromTo(".chiama-luce", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: "none",
       scrollTrigger: { trigger: ".chiama-n", start: "top bottom", end: "center center", scrub: true } });
   });

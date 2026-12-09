@@ -18,8 +18,8 @@ window.MENU = {
   /* ---- La stagione: cambia ogni qualche mese ---- */
   stagione: {
     nome: "Autunno e inverno",
-    // ingredienti di stagione che si possono aggiungere alle pizze (DA CONFERMARE con il titolare)
-    ingredienti: ["zucca", "radicchio", "finferli", "noci", "brie"],
+    // ingredienti di stagione che si possono aggiungere alle pizze (confermati dal titolare: solo questi due)
+    ingredienti: ["radicchio tardivo", "zucca"],
     nota: "Si aggiungono a qualsiasi pizza, con il supplemento indicato nei formati.",
 
     // LE PIZZE DI STAGIONE: una riga per pizza. Compaiono in Home e in cima al Menu.
@@ -189,11 +189,19 @@ window.MENU = {
       foto3d: "img/3d/coca-cola-lattina.jpg", snella: true,
       glb: "img/3d/modelli/coca-cola-lattina.glb" },      // modello Blender con la stessa etichetta vera
     { nome: "Coca-Cola Zero", formato: "Lattina 33 cl", prezzo: null, confermare: true,     // prezzo DA CONFERMARE
-      forma: "lattina", corpo: "#1D1B19", scritta: "#E0313B", sotto: "Zero zuccheri" },
+      forma: "lattina", corpo: "#C8202C", scritta: "#151312", sotto: "Zero zuccheri",
+      // 3D vero: etichetta ricostruita dalle foto della lattina (sito/scripts/etichetta-zero.mjs), lattina slim
+      foto3d: "img/3d/coca-cola-zero-lattina.jpg", snella: true,
+      glb: "img/3d/modelli/coca-cola-zero-lattina.glb" },
     { nome: "Fanta", formato: "Lattina 33 cl", prezzo: null, confermare: true,              // prezzo DA CONFERMARE
-      forma: "lattina", corpo: "#EE7F16", scritta: "#FFFFFF", sotto: "Aranciata" },
+      forma: "lattina", corpo: "#EE7F16", scritta: "#FFFFFF", sotto: "Aranciata",
+      // 3D vero: etichetta ricostruita dalle foto della lattina (sito/scripts/etichetta-fanta.mjs), lattina slim
+      foto3d: "img/3d/fanta-lattina.jpg", snella: true,
+      glb: "img/3d/modelli/fanta-lattina.glb" },
     { nome: "Coca-Cola", formato: "Bottiglia da 1 litro", prezzo: null, confermare: true,   // prezzo DA CONFERMARE
-      forma: "bottiglia", corpo: "#E6ECEE", etichetta: "#C8202C", scritta: "#FFFFFF", tappo: "#C8202C", liquido: "#2A160C" }
+      forma: "bottiglia", corpo: "#E6ECEE", etichetta: "#C8202C", scritta: "#FFFFFF", tappo: "#C8202C", liquido: "#2A160C",
+      // 3D vero: bottiglia PET fatta con Blender (blender/scripts/bottiglia.py), etichetta dalle foto (sito/scripts/etichetta-coca-bottiglia.mjs)
+      glb: "img/3d/modelli/coca-cola-bottiglia.glb" }
   ],
 
   // Le birre scorrono una alla volta. Quali Zötler e quali Weizen ci sono, e i prezzi: DA CONFERMARE.

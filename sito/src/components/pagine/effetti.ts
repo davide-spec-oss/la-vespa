@@ -10,7 +10,7 @@ export const scrub = ridotto ? true : 0.6;
 export function rivela(radice: ParentNode = document) {
   radice.querySelectorAll<HTMLElement>("[data-rivela]").forEach((el) => {
     const img = el.querySelector("img");
-    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none none" } });
     tl.fromTo(el, { clipPath: "inset(100% 0% 0% 0%)" },
       { clipPath: "inset(0% 0% 0% 0%)", duration: dur(1.4), ease: "expo.inOut", clearProps: "clipPath" });
     if (img) tl.fromTo(img, { scale: ridotto ? 1.08 : 1.28 }, { scale: 1, duration: dur(1.9), ease: "expo.out", clearProps: "scale,transform" }, 0.1);
@@ -32,7 +32,7 @@ export function conta(el: HTMLElement, fine: number) {
   el.textContent = "0";
   gsap.to(n, { v: fine, duration: dur(1.8), ease: "power3.out",
     onUpdate: () => { el.textContent = String(Math.round(n.v)); },
-    scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+    scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none none" } });
 }
 
 /* righe che salgono una dopo l'altra (elenchi, tabelle): selettore o elementi, e chi fa partire l'entrata */
@@ -40,5 +40,5 @@ export function scaglia(quali: string | ArrayLike<Element>, trigger?: string | E
   const els = gsap.utils.toArray<HTMLElement>(quali as gsap.DOMTarget);
   if (!els.length) return;
   gsap.from(els, { y: ampio(22), autoAlpha: 0, duration: dur(0.9), ease: "expo.out", stagger: 0.06,
-    scrollTrigger: { trigger: trigger || els[0], start: "top 88%", once: true } });
+    scrollTrigger: { trigger: trigger || els[0], start: "top 88%", toggleActions: "play none none none" } });
 }

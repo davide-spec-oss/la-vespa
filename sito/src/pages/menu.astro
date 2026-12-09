@@ -101,7 +101,7 @@ const copertina = {
   testo: "Una pizza appena sfornata sulla pala, davanti alla bocca del forno a legna con la fiamma e la brace: radicchio tardivo, pancetta e funghi"
 };
 // la foto della stagione: tra quelle segnate stagione, quella che nomina più ingredienti di stagione
-const punti = (t: string) => S.ingredienti.filter((i) => piano(t).includes(piano(i))).length;
+const punti = (t: string) => S.ingredienti.filter((i) => piano(t).includes(piano(i).split(" ")[0])).length;   // prima parola: "radicchio tardivo" → radicchio
 const fotoStagione = FOTO.galleria.filter((f) => f.stagione && f.vetrina !== false)
   .reduce<(typeof FOTO.galleria)[number] | undefined>((m, f) => (!m || punti(f.testo) > punti(m.testo) ? f : m), undefined);
 const imgStagione = fotoStagione ? immagine(fotoStagione.file) : null;
@@ -248,7 +248,7 @@ const [testaS, codaS] = accento(S.nome || "");
       <div class="wrap bere-testa">
         <p class="occhiello">Da bere</p>
         <h2 class="titolo-2" id="titolo-bere" data-righe>Bibite e birre, <em>fresche</em></h2>
-        <p class="lede" data-entra>Si aggiungono alla pizza quando chiami per ordinare.</p>
+        <p class="lede" data-entra>Si aggiungono alla pizza quando ordini, al telefono o alla cassa.</p>
       </div>
 
       <!-- Il 3D vero del sito di prima: lattine e bottiglie su un arco. Parte vicino allo schermo e solo col WebGL;
@@ -440,7 +440,7 @@ const [testaS, codaS] = accento(S.nome || "");
   <section class="chiama" aria-labelledby="titolo-chiama">
     <div class="chiama-luce" aria-hidden="true"></div>
     <div class="wrap">
-      <p class="occhiello">Si ordina solo al telefono</p>
+      <p class="occhiello">Si ordina al telefono o alla cassa</p>
       <h2 class="titolo" id="titolo-chiama" data-righe>Hai scelto? <em>Chiama.</em></h2>
       <a class="chiama-numero cifre" href={tel} data-magnete>{INFO.telefono}</a>
       <p class="lede chiama-orari" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span><br>{r.apertura} · {r.chiuso.toLowerCase()}. Ritiro al banco in {INFO.indirizzo}, oppure consegna a casa.</p>
@@ -808,7 +808,7 @@ const [testaS, codaS] = accento(S.nome || "");
       const fine = Number(el.dataset.numero), n = { v: 0 };
       gsap.to(n, { v: fine, duration: dur(1.6), ease: "power3.out", delay: el.closest(".apertura") ? 0.7 : 0,
         onStart: () => { el.textContent = "0"; }, onUpdate: () => { el.textContent = String(Math.round(n.v)); },
-        scrollTrigger: { trigger: el, start: "top 90%", once: true } });
+        scrollTrigger: { trigger: el, start: "top 90%", toggleActions: "play none none none" } });
     });
 
     /* 2. Listino */
@@ -867,7 +867,7 @@ const [testaS, codaS] = accento(S.nome || "");
         const filo = sec.querySelector(".categoria-filo");
         if (!filo) return;
         if (largo) gsap.fromTo(filo, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: sec, start: "top 55%", end: "bottom 55%", scrub: true } });
-        else gsap.fromTo(filo, { scaleX: 0 }, { scaleX: 1, duration: dur(1.3), ease: "expo.out", scrollTrigger: { trigger: sec, start: "top 85%", once: true } });
+        else gsap.fromTo(filo, { scaleX: 0 }, { scaleX: 1, duration: dur(1.3), ease: "expo.out", scrollTrigger: { trigger: sec, start: "top 85%", toggleActions: "play none none none" } });
       });
 
       /* foto della stagione: scorre dentro la cornice */
@@ -876,7 +876,7 @@ const [testaS, codaS] = accento(S.nome || "");
         scrollTrigger: { trigger: ".stagione-foto", start: "top bottom", end: "bottom top", scrub: true } });
       const ingr = area.querySelector(".stagione-ingr");
       if (ingr) gsap.from(ingr.children, { y: 24 * passo, autoAlpha: 0, duration: dur(1), ease: "expo.out", stagger: 0.07,
-        scrollTrigger: { trigger: ingr, start: "top 88%", once: true } });
+        scrollTrigger: { trigger: ingr, start: "top 88%", toggleActions: "play none none none" } });
 
       /* ---------- filtri e ricerca ---------- */
       let cat = "tutte", q = "";
@@ -998,7 +998,7 @@ const [testaS, codaS] = accento(S.nome || "");
     /* 3. Da bere: le carte salgono, il filo delle sagome si disegna, il liquido sale */
     gsap.utils.toArray<HTMLElement>(".fila").forEach((fila) => {
       const carte = fila.querySelectorAll(".sorso");
-      gsap.timeline({ scrollTrigger: { trigger: fila, start: "top 86%", once: true } })
+      gsap.timeline({ scrollTrigger: { trigger: fila, start: "top 86%", toggleActions: "play none none none" } })
         .from(carte, { y: 50 * passo, autoAlpha: 0, duration: dur(1.1), ease: "expo.out", stagger: 0.09 })
         .from(fila.querySelectorAll(".sorso-alone"), { opacity: 0, scale: 0.6, duration: dur(1.4), ease: "power2.out", stagger: 0.09 }, 0.15)
         .from(fila.querySelectorAll(".sagoma-filo"), { strokeDashoffset: 1, duration: dur(1.6), ease: "power2.inOut", stagger: 0.09 }, 0.15)
@@ -1095,7 +1095,7 @@ const [testaS, codaS] = accento(S.nome || "");
 
     /* 5. Chiama: il numero cresce entrando, la luce si accende */
     gsap.from(".chiama-numero", { scale: 0.86, autoAlpha: 0, duration: dur(1.4), ease: "expo.out",
-      scrollTrigger: { trigger: ".chiama-numero", start: "top 90%", once: true } });
+      scrollTrigger: { trigger: ".chiama-numero", start: "top 90%", toggleActions: "play none none none" } });
     gsap.fromTo(".chiama-luce", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: "none",
       scrollTrigger: { trigger: ".chiama", start: "top bottom", end: "center center", scrub: true } });
 

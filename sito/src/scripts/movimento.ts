@@ -53,13 +53,13 @@ function righe(radice: ParentNode) {
       type: "lines", mask: "lines", linesClass: "riga", autoSplit: true,
       onSplit: (s) => gsap.from(s.lines, {
         yPercent: 115, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
-        scrollTrigger: { trigger: el, start: "top 88%", once: true }
+        scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none none" }
       })
     });
   });
   radice.querySelectorAll<HTMLElement>("[data-entra]").forEach((el) => {
     gsap.from(el, { y: 40, autoAlpha: 0, duration: dur(1.1), ease: "expo.out", delay: +(el.dataset.entra || 0),
-      scrollTrigger: { trigger: el, start: "top 92%", once: true } });
+      scrollTrigger: { trigger: el, start: "top 92%", toggleActions: "play none none none" } });
   });
 }
 

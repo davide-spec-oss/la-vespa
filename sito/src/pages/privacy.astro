@@ -205,14 +205,14 @@ const indice = [
 
     /* indice: le voci entrano, quella della parte che stai leggendo si accende */
     gsap.from(".legale-indice li", { x: -ampio(16), autoAlpha: 0, duration: dur(0.9), ease: "expo.out", stagger: 0.06,
-      scrollTrigger: { trigger: ".legale-indice", start: "top 90%", once: true } });
+      scrollTrigger: { trigger: ".legale-indice", start: "top 90%", toggleActions: "play none none none" } });
     gsap.utils.toArray<HTMLElement>(".parte").forEach((parte) => {
       const voce = document.querySelector<HTMLElement>(`.legale-indice a[data-voce="${parte.dataset.parte}"]`);
       if (!voce) return;
       ScrollTrigger.create({ trigger: parte, start: "top 45%", end: "bottom 45%",
         onToggle: (st) => { if (st.isActive) voce.setAttribute("aria-current", "true"); else voce.removeAttribute("aria-current"); } });
       gsap.from(parte.children, { y: ampio(20), autoAlpha: 0, duration: dur(0.9), ease: "expo.out", stagger: 0.05,
-        scrollTrigger: { trigger: parte, start: "top 88%", once: true } });
+        scrollTrigger: { trigger: parte, start: "top 88%", toggleActions: "play none none none" } });
     });
 
     /* arrivando da un altro indirizzo con #cookie (es. dalla mappa in Contatti): vai alla parte giusta */

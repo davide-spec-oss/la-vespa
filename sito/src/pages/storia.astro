@@ -172,11 +172,11 @@ const corta = (t: string) => t.split(":")[0].trim();
     </div>
   </section>
 
-  <!-- 7. Chiusura: si ordina al telefono -->
+  <!-- 7. Chiusura: si ordina al telefono o alla cassa -->
   <section class="chiama" aria-labelledby="titolo-assaggia" data-righe-manuali>
     <div class="chiama-luce" aria-hidden="true"></div>
     <div class="wrap">
-      <p class="occhiello">Si ordina solo al telefono</p>
+      <p class="occhiello">Si ordina al telefono o alla cassa</p>
       <p class="chiama-stato" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span></p>
       <h2 class="titolo" id="titolo-assaggia" data-righe>Assaggiala <em data-quando>stasera</em>.</h2>
       <p class="lede chiama-orari" data-entra>Ritiro al banco in {INFO.indirizzo}, oppure consegna a casa.</p>
@@ -364,10 +364,10 @@ const corta = (t: string) => t.split(":")[0].trim();
       else if (grande.hasAttribute("data-lettere")) {
         const s = SplitText.create(grande, { type: "chars", charsClass: "lettera", tag: "span", aria: "none" });
         gsap.from(s.chars, { yPercent: ampio(70), rotate: ampio(8), autoAlpha: 0, transformOrigin: "50% 100%", duration: dur(1.2), ease: "expo.out", stagger: 0.07,
-          scrollTrigger: { trigger: tappa, start: "top 78%", once: true } });
+          scrollTrigger: { trigger: tappa, start: "top 78%", toggleActions: "play none none none" } });
       }
       gsap.from(tappa.querySelectorAll(".tappa-n, .tappa-piccolo, .tappa-testo"), { y: ampio(24), autoAlpha: 0, duration: dur(1), ease: "expo.out", stagger: 0.08,
-        scrollTrigger: { trigger: tappa, start: "top 78%", once: true } });
+        scrollTrigger: { trigger: tappa, start: "top 78%", toggleActions: "play none none none" } });
     });
 
     /* 4–6. Foto che si svelano, parallasse leggera (numeri e figure), il logo che ondeggia appena */
@@ -376,7 +376,7 @@ const corta = (t: string) => t.split(":")[0].trim();
     gsap.fromTo(".logo-img", { rotate: -ampio(4) }, { rotate: ampio(3), ease: "none",
       scrollTrigger: { trigger: ".logo-tavola", start: "top bottom", end: "bottom top", scrub: true } });
     gsap.from(".logo-crocini", { scale: 1.12, autoAlpha: 0, duration: dur(1.2), ease: "expo.out",
-      scrollTrigger: { trigger: ".logo-tavola", start: "top 80%", once: true } });
+      scrollTrigger: { trigger: ".logo-tavola", start: "top 80%", toggleActions: "play none none none" } });
     scaglia(".fatti li", ".fatti");
 
     /* 7. Chiusura: prima "stasera / domani / martedì", poi il titolo riga per riga (data-righe-manuali: lo divido qui,
@@ -386,7 +386,7 @@ const corta = (t: string) => t.split(":")[0].trim();
     if (titolo) {
       const s = SplitText.create(titolo, { type: "lines", mask: "lines", linesClass: "riga" });
       gsap.from(s.lines, { yPercent: 115, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
-        scrollTrigger: { trigger: titolo, start: "top 88%", once: true } });
+        scrollTrigger: { trigger: titolo, start: "top 88%", toggleActions: "play none none none" } });
     }
     gsap.fromTo(".chiama-luce", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: "none",
       scrollTrigger: { trigger: ".chiama", start: "top bottom", end: "center center", scrub: true } });

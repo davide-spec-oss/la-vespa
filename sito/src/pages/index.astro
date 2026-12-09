@@ -53,7 +53,7 @@ const dati3d = {
   formati: MENU.formati || null
 };
 ---
-<Base pagina="home" titolo="La Vespa – Pizzeria da asporto a Mottinello Nuovo" descrizione="Pizza sottile cotta nel forno a legna, da asporto e a domicilio. Via Statue 147, Mottinello Nuovo. Si ordina al telefono.">
+<Base pagina="home" titolo="La Vespa – Pizzeria da asporto a Mottinello Nuovo" descrizione="Pizza sottile cotta nel forno a legna, da asporto e a domicilio. Via Statue 147, Mottinello Nuovo. Si ordina al telefono o alla cassa.">
   <link slot="testa" rel="preload" as="image" href={url("img/forno/forno-loop.jpg")}>
   <script type="application/json" id="dati-3d" set:html={JSON.stringify(dati3d)} />
 
@@ -71,7 +71,7 @@ const dati3d = {
         <p class="occhiello film-pezzo">Pizzeria da asporto · dal 2012</p>
         <h1 class="titolo" id="titolo-home">La pizza <em>sottile</em>, da portare a casa.</h1>
         <div class="film-piede film-pezzo">
-          <p class="lede">Si ordina al telefono: la ritiri al banco o te la portiamo a casa.</p>
+          <p class="lede">Si ordina al telefono o alla cassa: la ritiri al banco o te la portiamo a casa.</p>
           <div class="film-azioni">
             <a class="btn btn-chiama" href={tel} data-magnete><span class="anello" aria-hidden="true"></span>Chiama e ordina</a>
             <a class="btn btn-vuoto" href={url("menu.html")} data-magnete>Sfoglia il listino</a>
@@ -121,7 +121,8 @@ const dati3d = {
       <h2 class="titolo-2" id="titolo-stagione" data-righe>Le pizze <em>di stagione</em></h2>
     </div>
     <div class="nastro" aria-hidden="true">
-      <p class="nastro-riga">{[...MENU.stagione.ingredienti, ...MENU.stagione.ingredienti].map((g) => <span>{g}<i>✦</i></span>)}</p>
+      <p class="nastro-riga">{/* quattro giri: con poche voci metà nastro deve restare più larga dello schermo */}
+      {Array.from({ length: 4 }, () => MENU.stagione.ingredienti).flat().map((g) => <span>{g}<i>✦</i></span>)}</p>
     </div>
     <div class="wrap stagione-piede">
       <p class="lede" data-entra>Cambiano con il periodo: al telefono ti diciamo quelle disponibili.</p>
@@ -188,7 +189,7 @@ const dati3d = {
   <section class="chiama" aria-labelledby="titolo-chiama">
     <div class="chiama-luce" aria-hidden="true"></div>
     <div class="wrap">
-      <p class="occhiello">Si ordina solo al telefono</p>
+      <p class="occhiello">Si ordina al telefono o alla cassa</p>
       <h2 class="titolo" id="titolo-chiama" data-righe>Stasera, <em>chiama.</em></h2>
       <a class="chiama-numero cifre" href={tel} data-magnete>{INFO.telefono}</a>
       <p class="lede chiama-orari" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span><br>Ritiro al banco in {INFO.indirizzo}, oppure consegna a casa.</p>
@@ -390,7 +391,7 @@ const dati3d = {
     gsap.utils.toArray<HTMLElement>("[data-conta]").forEach((el) => {
       const n = { v: 0 }, fine = +el.dataset.conta!;
       gsap.to(n, { v: fine, duration: dur(1.8), ease: "power3.out", onUpdate: () => (el.textContent = String(Math.round(n.v))),
-        scrollTrigger: { trigger: el, start: "top 85%", once: true } });
+        scrollTrigger: { trigger: el, start: "top 85%", toggleActions: "play none none none" } });
     });
 
     /* 6. Nastro degli ingredienti: va di lato con lo scorrimento */
@@ -419,7 +420,7 @@ const dati3d = {
 
     /* 11. Chiama: il numero cresce entrando */
     gsap.from(".chiama-numero", { scale: 0.86, autoAlpha: 0, duration: dur(1.4), ease: "expo.out",
-      scrollTrigger: { trigger: ".chiama-numero", start: "top 90%", once: true } });
+      scrollTrigger: { trigger: ".chiama-numero", start: "top 90%", toggleActions: "play none none none" } });
     gsap.fromTo(".chiama-luce", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: "none",
       scrollTrigger: { trigger: ".chiama", start: "top bottom", end: "center center", scrub: true } });
 

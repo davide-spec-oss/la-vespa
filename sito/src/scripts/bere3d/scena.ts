@@ -398,7 +398,7 @@ function rugiada(radice: THREE.Object3D, base: THREE.Texture, alto: number, solo
     // misure nello spazio della voce: i GLB compressi (quantizzati) hanno la scala sui nodi, non nella geometria
     m.getWorldScale(sm).divide(sr);
     const b = m.geometry.boundingBox!, h = (b.max.y - b.min.y) * sm.y, r = Math.max(b.max.x * sm.x, b.max.z * sm.z);
-    if (h < alto * 0.25) return;
+    if (h < alto * 0.15) return;   // la fascia della bottiglia da 1 L è il 22% dell'altezza
     const t = base.clone();
     if (gltf) t.flipY = false;
     t.needsUpdate = true;
