@@ -16,7 +16,7 @@ interface Consegna { quando: string; prezzo: string }
 interface Bevanda {
   nome: string; formato?: string; prezzo?: number | null; confermare?: boolean; sotto?: string;
   forma?: string; corpo?: string; vetro?: string; etichetta?: string; scritta?: string; tappo?: string; liquido?: string; tinta?: string;
-  marca?: string; stile?: string; gradi?: number | null; colore?: string; gusto?: string; con?: string; foto3d?: string; snella?: boolean;
+  marca?: string; stile?: string; gradi?: number | null; colore?: string; gusto?: string; con?: string; foto3d?: string; snella?: boolean; glb?: string; glbGira?: number;
 }
 type Voce = Pizza & { stagionale?: boolean };
 
@@ -82,7 +82,7 @@ const tutteBere = [...bibite, ...birre];
 const voci3d = tutteBere.map((d) => ({
   nome: d.nome, formato: d.formato, forma: d.forma, sotto: d.sotto, marca: d.marca,
   corpo: d.corpo, vetro: d.vetro, etichetta: d.etichetta, scritta: d.scritta, tappo: d.tappo, liquido: d.liquido, tinta: d.tinta,
-  gradi: d.gradi, colore: d.colore, gusto: d.gusto, con: d.con, foto3d: d.foto3d ? url(d.foto3d) : undefined, snella: d.snella
+  gradi: d.gradi, colore: d.colore, gusto: d.gusto, con: d.con, foto3d: d.foto3d ? url(d.foto3d) : undefined, snella: d.snella, glb: d.glb ? url(d.glb) : undefined, glbGira: d.glbGira
 }));
 const schede3d = tutteBere.map((d, i) => {
   const birra = i >= nBib;

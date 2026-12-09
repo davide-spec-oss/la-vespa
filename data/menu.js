@@ -179,7 +179,9 @@ window.MENU = {
        confermare: true  → si vede SOLO in anteprima, con il segno "da confermare".
                            Quando il titolare conferma nome e prezzo, togliere "confermare: true".
      Il disegno (non è una foto, non ha loghi): forma "lattina", "bottiglia" (1 litro) o "birra",
-       e i colori: corpo/vetro, etichetta, scritta, tappo, liquido. Per le birre "tinta" colora il fondo. */
+       e i colori: corpo/vetro, etichetta, scritta, tappo, liquido. Per le birre "tinta" colora il fondo.
+     Modello 3D vero (facoltativo): glb: "img/3d/modelli/nome.glb" (fatto con Meshy e alleggerito con
+       sito/scripts/glb.mjs); se guarda di lato, glbGira: 90 (gradi). Finché non c'è, resta il disegno. */
   bibite: [
     { nome: "Coca-Cola", formato: "Lattina 33 cl", prezzo: null, confermare: true,          // prezzo DA CONFERMARE
       forma: "lattina", corpo: "#C8202C", scritta: "#FFFFFF", sotto: "Gusto originale",

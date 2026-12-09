@@ -8,6 +8,9 @@
    - bottiglia di birra da 50 cl: vetro colorato, birra dentro, etichetta, collarino, tappo a corona.
    Le etichette sono disegnate su tela (niente loghi). Se una voce ha foto3d (l'etichetta vera
    fotografata e stesa, già passata da url()), si usa quella.
+   Se una voce ha glb (un modello 3D vero, per esempio fatto con Meshy dalle foto e alleggerito da
+   scripts/glb.mjs), si carica dopo l'avvio e prende il posto del modello disegnato, alla stessa altezza;
+   finché non arriva (o se non si carica) resta il disegno.
 
    La scena: le voci galleggiano su un arco, inclinate; quella davanti è dritta, più grande,
    oscilla piano e ha sotto un anello di luce del suo colore. Si trascina col dito (orizzontale;
@@ -23,6 +26,7 @@ export interface Voce3D {
   nome: string; formato?: string; forma?: string; sotto?: string; marca?: string;
   corpo?: string; vetro?: string; etichetta?: string; scritta?: string; tappo?: string; liquido?: string; tinta?: string;
   gradi?: number | null; colore?: string; gusto?: string; con?: string; foto3d?: string; snella?: boolean;
+  glb?: string; glbGira?: number;   // modello 3D vero (url) e quanto girarlo in gradi perché guardi avanti
 }
 export interface Comandi { vai: (k: number) => void; vaiA: (i: number) => void; vicino: (si: boolean) => void; ferma: () => void }
 interface Opzioni { cambia?: (i: number, voce: Voce3D, tinta: string) => void; ridotto?: boolean }
@@ -248,6 +252,47 @@ function fotoSu(mesh: THREE.Object3D, src: string, renderer: THREE.WebGLRenderer
   });
 }
 
+const altezzaDi = (d: Voce3D) => (d.forma === "lattina" ? (d.snella ? 2.12 : 1.72) : 2.5);
+
+// libera geometrie, materiali e TUTTE le loro trame (i GLB hanno anche normalMap, roughnessMap...)
+function libera(radice: THREE.Object3D) {
+  radice.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.geometry.dispose();
+    (Array.isArray(m.material) ? m.material : [m.material]).forEach((mat) => {
+      Object.values(mat).forEach((v) => { if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); });
+      mat.dispose();
+    });
+  });
+}
+
+// i modelli veri (glb), uno alla volta nell'ordine dell'arco: ognuno sostituisce il suo disegno appena è pronto
+async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: () => boolean) {
+  const conGlb = pezzi.filter((p) => p.d.glb);
+  if (!conGlb.length) return;
+  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+    import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/libs/meshopt_decoder.module.js")]);
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  for (const { d, perno } of conGlb) {
+    if (finito()) return;
+    try {
+      const m = (await loader.loadAsync(d.glb!)).scene;
+      if (finito()) { libera(m); return; }
+      const box = new THREE.Box3().setFromObject(m), dim = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+      m.position.set(-c.x, -box.min.y, -c.z);                     // centrato, con la base a terra
+      const giro = new THREE.Group(); giro.add(m); giro.rotation.y = THREE.MathUtils.degToRad(d.glbGira || 0);
+      const meta = altezzaDi(d), w = new THREE.Group();
+      w.add(giro); w.scale.setScalar(meta / (dim.y || 1)); w.position.y = -meta / 2;
+      m.traverse((o) => { const x = o as THREE.Mesh; if (x.isMesh) x.renderOrder = 2; });
+      const vecchio = perno.children[0];
+      perno.remove(vecchio); libera(vecchio); perno.add(w);
+    } catch (e) {
+      console.warn("Modello 3D non caricato, resta il disegno:", d.glb, e);
+    }
+  }
+}
+
 function modello(d: Voce3D, renderer: THREE.WebGLRenderer) {
   let g: THREE.Group;
   if (d.forma === "lattina") {
@@ -261,7 +306,7 @@ function modello(d: Voce3D, renderer: THREE.WebGLRenderer) {
     if (d.foto3d) fotoSu(g.children[2], d.foto3d, renderer);
   }
   // tutte alte uguali a schermo (le lattine un po' meno), con il perno a metà altezza
-  const meta = d.forma === "lattina" ? (d.snella ? 2.12 : 1.72) : 2.5;
+  const meta = altezzaDi(d);
   g.scale.setScalar(meta / g.userData.alto);
   g.position.y = -meta / 2;
   return g;
@@ -444,15 +489,7 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
     if (finito) return;
     finito = true; vivo = false;
     io.disconnect(); ro.disconnect(); ac.abort();
-    scene.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      m.geometry.dispose();
-      (Array.isArray(m.material) ? m.material : [m.material]).forEach((mat) => {
-        (mat as THREE.MeshStandardMaterial).map?.dispose();
-        mat.dispose();
-      });
-    });
+    libera(scene);
     envTex.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
@@ -461,5 +498,6 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
   misuraBox();
   aggiorna(0, 0.016);
   renderer.render(scene, camera);
+  modelliVeri(pezzi, () => finito).then(sveglia);   // i glb arrivano dopo, senza bloccare l'avvio
   return { vai, vaiA, vicino: (si: boolean) => { vicino = si; sveglia(); }, ferma };
 }
