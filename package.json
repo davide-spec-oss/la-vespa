@@ -1,0 +1,12 @@
+{
+  "name": "la-vespa",
+  "private": true,
+  "description": "Comandi dalla cartella principale. Il sito è in sito/, i video in video/.",
+  "scripts": {
+    "video": "npm run video-telefono && npm run video-pc",
+    "video-telefono": "npm --prefix video/remotion run tutto",
+    "video-pc": "npm --prefix video/hyperframes run render",
+    "tutto": "npm run video",
+    "render": "npm run video"
+  }
+}
