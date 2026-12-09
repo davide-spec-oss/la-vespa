@@ -366,13 +366,13 @@ const [testaS, codaS] = accento(S.nome || "");
         <h2 class="titolo-2" id="titolo-formati" data-righe>Classica, battuta <em>o famiglia</em></h2>
         <div class="formati-griglia">
           <figure class="formati-disegno">
-            <div class="pila3d" role="img" aria-label={`La scatola della pizza nei formati da ${elenco(formati.map((f) => f.cm))} centimetri, una sopra l'altra, in proporzione`}>
+            <div class="pila3d" style={`--stampa:url(${url("img/3d/scatola-piccola.jpg")})`} role="img" aria-label={`La scatola della pizza nei formati da ${elenco(formati.map((f) => f.cm))} centimetri, una sopra l'altra, in proporzione`}>
               <div class="pila3d-scena"><div class="pila3d-giro">
                 <span class="pila3d-ombra" aria-hidden="true"></span>
                 {scatole.map((s) => (
                   <div class="sc-posto" style={`--cm:${s.cm};--i:${s.i};--gira:${s.gira}deg`}>
                     <div class="sc" data-id={s.id}>
-                      <span class="sc-f sc-sopra" style={`background-image:url(${url("img/3d/scatola-piccola.jpg")})`}></span>
+                      <span class="sc-f sc-sopra"></span>
                       <span class="sc-f sc-davanti"><span class="sc-cm cifre">{s.cm} cm</span></span>
                       <span class="sc-f sc-destra"></span>
                       <span class="sc-f sc-sinistra"></span>
@@ -700,30 +700,37 @@ const [testaS, codaS] = accento(S.nome || "");
   .formati .titolo-2 { max-width: 13ch; }
   .formati-griglia { display: grid; gap: clamp(48px, 7vw, 104px); margin-top: clamp(48px, 7vw, 88px); }
   .formati-disegno { margin: 0; }
-  /* le scatole in 3D: --u = pixel per centimetro, dalla larghezza del riquadro; --t = spessore della scatola */
+  /* le scatole in 3D: --u = pixel per centimetro (la pila, anche girata, resta dentro il riquadro), --t = spessore.
+     Tutte le facce hanno la stampa vera della scatola (--stampa): sopra il coperchio intero, sui fianchi una fascia,
+     come sulla scatola vera; sopra la stampa una velatura che fa da luce (fianco destro più in ombra) */
   .formati-disegno { container-type: inline-size; }
-  .pila3d { --u: min(6px, 1.24cqi); --t: calc(var(--u) * 4.6); position: relative; height: calc(var(--u) * 60); overflow: clip;
-    perspective: 1300px; perspective-origin: 50% 20%; }
-  .pila3d-scena { position: absolute; left: 50%; bottom: calc(var(--u) * 19); transform-style: preserve-3d; transform: rotateX(-24deg); }
+  .pila3d { --u: min(5.4px, 1.16cqi); --t: calc(var(--u) * 4.6); position: relative; height: calc(var(--u) * 54);
+    perspective: 1400px; perspective-origin: 50% 15%; }
+  .pila3d-scena { position: absolute; left: 50%; bottom: calc(var(--u) * 17); transform-style: preserve-3d; transform: rotateX(-24deg); }
   .pila3d-giro, .sc-posto, .sc { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
   .pila3d-giro { transform: rotateY(-36deg); }
   .sc-posto { transform: translateY(calc(var(--i) * var(--t) * -1 - var(--t) / 2)) rotateY(var(--gira)); }
   .sc { --w: calc(var(--u) * var(--cm)); }
   .sc-f { position: absolute; left: 0; top: 0; width: var(--w); height: var(--t); margin: calc(var(--t) / -2) 0 0 calc(var(--w) / -2);
-    backface-visibility: hidden; box-shadow: inset 0 0 0 1px rgba(60, 50, 40, .22); }
-  .sc-sopra { height: var(--w); margin-top: calc(var(--w) / -2); background: #DCD7CF center / cover;
-    transform: rotateX(90deg) translateZ(calc(var(--t) / 2));
-    box-shadow: inset 0 0 0 1px rgba(60, 50, 40, .3), inset 0 0 calc(var(--u) * 7) rgba(70, 60, 50, .28); }
+    backface-visibility: hidden; background-color: #DCD7CF; background-repeat: no-repeat;
+    background-size: 100% 100%, var(--w) var(--w); box-shadow: inset 0 0 0 1px rgba(60, 50, 40, .25); }
+  .sc-sopra { height: var(--w); margin-top: calc(var(--w) / -2); transform: rotateX(90deg) translateZ(calc(var(--t) / 2));
+    background-image: linear-gradient(rgba(255, 250, 240, .04), rgba(255, 250, 240, .04)), var(--stampa); background-position: 0 0, 0 0;
+    box-shadow: inset 0 0 0 1px rgba(60, 50, 40, .3), inset 0 0 calc(var(--u) * 7) rgba(70, 60, 50, .26); }
   .sc-davanti { transform: translateZ(calc(var(--w) / 2)); display: grid; place-items: center;
-    background: linear-gradient(transparent 34%, rgba(70, 60, 50, .22) 34% 38%, transparent 38%), linear-gradient(#EFEAE2, #CDC6BB); }
+    background-image: linear-gradient(rgba(40, 30, 20, .04), rgba(40, 30, 20, .2)), var(--stampa); background-position: 0 0, 0 calc(var(--w) * -0.62); }
   .sc-destra { transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
-    background: linear-gradient(transparent 34%, rgba(50, 40, 30, .25) 34% 38%, transparent 38%), linear-gradient(#BDB5A9, #978F84); }
-  .sc-sinistra { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); background: #D6D0C6; }
-  .sc-dietro { transform: rotateY(180deg) translateZ(calc(var(--w) / 2)); background: #B3ACA2; }
-  .sc-cm { position: relative; top: .06em; font-size: max(10px, calc(var(--u) * 2.5)); font-weight: 600; line-height: 1; letter-spacing: .02em; color: #2A2622; }
-  .pila3d-ombra { position: absolute; left: 0; top: 0; width: calc(var(--u) * 76); height: calc(var(--u) * 76); margin: calc(var(--u) * -38) 0 0 calc(var(--u) * -38);
+    background-image: linear-gradient(rgba(30, 22, 14, .3), rgba(30, 22, 14, .45)), var(--stampa); background-position: 0 0, 0 calc(var(--w) * -0.42); }
+  .sc-sinistra { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+    background-image: linear-gradient(rgba(30, 22, 14, .12), rgba(30, 22, 14, .25)), var(--stampa); background-position: 0 0, 0 calc(var(--w) * -0.24); }
+  .sc-dietro { transform: rotateY(180deg) translateZ(calc(var(--w) / 2));
+    background-image: linear-gradient(rgba(30, 22, 14, .35), rgba(30, 22, 14, .5)), var(--stampa); background-position: 0 0, 0 calc(var(--w) * -0.05); }
+  /* la misura: un'etichetta bianca incollata sul fronte, così si legge sopra la stampa */
+  .sc-cm { padding: .28em .55em .22em; border-radius: 2px; background: #FBF8F2; box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+    font-size: max(10px, calc(var(--u) * 2.3)); font-weight: 700; line-height: 1; letter-spacing: .02em; color: #1E1A16; transition: background .3s, color .3s; }
+  .pila3d-ombra { position: absolute; left: 0; top: 0; width: calc(var(--u) * 78); height: calc(var(--u) * 78); margin: calc(var(--u) * -39) 0 0 calc(var(--u) * -39);
     transform: rotateX(90deg) translateZ(-1px); background: radial-gradient(closest-side, rgba(0, 0, 0, .62), rgba(0, 0, 0, .25) 55%, transparent); }
-  .sc.acceso .sc-davanti { background: linear-gradient(transparent 34%, rgba(70, 60, 50, .22) 34% 38%, transparent 38%), linear-gradient(#FBF7F0, #DDD6CB); }
+  .sc.acceso .sc-cm { background: var(--lime, #8BC34A); color: #10140A; }
   .formati-lista { list-style: none; margin: 0; padding: 0; }
   .formato { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 22px; row-gap: 12px; padding: 26px 0; border-top: 1px solid var(--filo); }
   .formato:last-child { border-bottom: 1px solid var(--filo); }
@@ -1070,10 +1077,15 @@ const [testaS, codaS] = accento(S.nome || "");
 
     /* 4. Formati: le scatole si impilano con lo scorrimento, dalla più grande */
     if (document.querySelector(".formati-disegno")) {
-      // cadono dall'alto una alla volta (niente opacità: appiattirebbe il 3D) mentre la pila gira piano
-      gsap.timeline({ scrollTrigger: { trigger: ".pila3d", start: "top 88%", end: "bottom 50%", scrub: ridotto ? true : 0.6 } })
-        .from(".pila3d .sc", { y: (i: number) => -(300 + i * 70), ease: "power2.in", stagger: 0.3, duration: 1 }, 0)
-        .fromTo(".pila3d-giro", { rotationY: -70 }, { rotationY: -36, ease: "power1.out", duration: 1.6 }, 0);
+      // quando la pila arriva a schermo le scatole cadono una sull'altra (una volta sola, non legate allo scorrimento:
+      // così non restano mai sospese) e la pila gira piano fino a posto. Prima sono solo nascoste (visibility, non
+      // opacità: l'opacità appiattirebbe il 3D); senza JavaScript la pila è già ferma al suo posto
+      const sc = gsap.utils.toArray<HTMLElement>(".pila3d .sc");
+      gsap.set(sc, { visibility: "hidden" });
+      const cade = gsap.timeline({ paused: true })
+        .from(sc, { y: (i: number) => -(80 + i * 28), duration: dur(0.75), ease: "bounce.out", stagger: dur(0.22) }, 0)
+        .from(".pila3d-giro", { rotationY: -72, duration: dur(1.7), ease: "power3.out" }, 0);
+      ScrollTrigger.create({ trigger: ".pila3d", start: "top 78%", once: true, onEnter: () => { gsap.set(sc, { visibility: "visible" }); cade.play(); } });
       document.querySelectorAll<HTMLElement>(".formato").forEach((li) => {
         const sc = document.querySelector(`.sc[data-id="${li.dataset.id}"]`);
         li.addEventListener("pointerenter", () => sc?.classList.add("acceso"), { signal });

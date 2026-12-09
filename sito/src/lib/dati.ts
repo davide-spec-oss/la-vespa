@@ -36,4 +36,4 @@ export const FOTO = carica<{ galleria: Foto[]; [k: string]: unknown }>("foto.js"
 /* percorso di una risorsa in public/ rispettando l'eventuale base di GitHub Pages */
 export const url = (p: string) => import.meta.env.BASE_URL.replace(/\/$/, "") + "/" + p.replace(/^\//, "");
 export const euro = (n: number) => n.toFixed(2).replace(".", ",");
-export const vociListino = () => MENU.categorie.reduce((n, c) => n + c.pizze.length, 0);
+export const vociListino = () => MENU.categorie.reduce((n, c) => n + c.pizze.length, 0) + (MENU.stagione.pizze || []).length;

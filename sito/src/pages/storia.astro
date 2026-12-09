@@ -254,7 +254,7 @@ const corta = (t: string) => t.split(":")[0].trim();
   .foto figcaption .cifre, .logo-tavola figcaption .cifre { flex: none; color: var(--muto); }
 
   /* ---- 4. Il locale ---- */
-  .locale { padding-block: clamp(100px, 15vw, 200px); border-top: 1px solid var(--filo); }
+  .locale { padding-block: clamp(100px, 15vw, 200px); border-top: 1px solid var(--filo); overflow-x: clip; }
   .locale .titolo-2 { max-width: 13ch; margin-bottom: 28px; }
   .locale-griglia { display: grid; gap: clamp(64px, 10vw, 96px); margin-top: clamp(48px, 8vw, 104px); align-items: center; }
   .foto-banco .foto-quadro { aspect-ratio: 20 / 17; }
@@ -272,7 +272,7 @@ const corta = (t: string) => t.split(":")[0].trim();
   .logo-tavola figcaption { margin-top: 32px; max-width: 28ch; }
   @media (min-width: 900px) {
     .locale-griglia { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(48px, 7vw, 120px); }
-    .logo-carta { width: 100%; }
+    .logo-carta { width: calc(100% - 28px); }   /* i crocini (14px per parte) restano dentro la colonna */
   }
 
   /* ---- 5. Il forno ---- */
