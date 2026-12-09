@@ -20,3 +20,11 @@ blender/**/*.blend
 blender/**/*.blend1
 blender/out/
 blender/risorse/
+# video (Remotion e HyperFrames): pacchetti, uscite e copie rigenerate da video/dati.mjs; i video finiti vanno in img/video/
+video/*/node_modules/
+video/*/out/
+video/*/renders/
+video/remotion/public/
+video/hyperframes/assets/
+video/hyperframes/index.html
+video/hyperframes/.hyperframes/

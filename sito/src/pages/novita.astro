@@ -10,6 +10,12 @@ import Capitolo from "../components/novita/Capitolo.astro";
 import { INFO, MENU, FOTO, url, euro, type Pizza } from "../lib/dati";
 import { riepilogo, GIORNI } from "../lib/orari";
 import { immagine, maiuscola, daFoto, daPizza, type Voce } from "../components/novita/aiuti";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+// i video di stagione fatti con Remotion (9:16, telefono) e HyperFrames (16:9, computer): vedi la cartella video/
+const video = (f: string) => existsSync(resolve(process.cwd(), "../img/video", f));
+const filmato = video("stagione-9x16.mp4") ? { alto: url("img/video/stagione-9x16.mp4"), poster: url("img/video/stagione-9x16.jpg"),
+  largo: video("stagione-16x9.mp4") ? url("img/video/stagione-16x9.mp4") : null } : null;
 
 const tel = `tel:${INFO.telefonoLink}`;
 const r = riepilogo(INFO.orari);
@@ -115,6 +121,24 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
       </div>
     )}
   </section>
+
+  <!-- 3b. Il video di stagione: parte da solo, muto, solo quando è a schermo -->
+  {filmato && (
+    <section class="filmato" aria-labelledby="titolo-filmato">
+      <div class="wrap filmato-griglia">
+        <div>
+          <p class="occhiello">In un minuto, anzi meno</p>
+          <h2 class="titolo-2" id="titolo-filmato" data-righe>Le foto <em>del periodo</em></h2>
+          <p class="filmato-nota">Le pizze di stagione fotografate al banco, una dopo l'altra.</p>
+        </div>
+        <video class={`filmato-video${filmato.largo ? " ha-largo" : ""}`} muted loop playsinline preload="metadata" poster={filmato.poster}
+          aria-label="Video: le pizze di stagione della Pizzeria La Vespa">
+          {filmato.largo && <source src={filmato.largo} type="video/mp4" media="(min-width: 900px)" />}
+          <source src={filmato.alto} type="video/mp4" />
+        </video>
+      </div>
+    </section>
+  )}
 
   <!-- 4. Ingredienti di stagione: ogni parola scivola alla sua velocità -->
   {st.ingredienti.length > 0 && (
@@ -239,6 +263,16 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
     font: 600 .6875rem/1 var(--sans); color: var(--crema-2); }
 
   /* ---- 4. Ingredienti ---- */
+  .filmato { padding-block: clamp(70px, 10vw, 140px); border-top: 1px solid var(--filo); }
+  .filmato-griglia { display: grid; gap: 36px; align-items: center; }
+  .filmato-nota { color: var(--muto); max-width: 34ch; margin-top: 18px; }
+  .filmato-video { display: block; width: min(100%, 420px); aspect-ratio: 9 / 16; margin-inline: auto; border-radius: 6px;
+    background: #000; object-fit: cover; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
+  @media (min-width: 900px) {
+    .filmato-griglia { grid-template-columns: minmax(0, 1fr) auto; gap: 64px; }
+    .filmato-video.ha-largo { width: min(62vw, 820px); aspect-ratio: 16 / 9; }
+    .filmato-griglia:has(.ha-largo) { grid-template-columns: minmax(0, 1fr) auto; }
+  }
   .ingr { padding-block: clamp(80px, 12vw, 160px) clamp(110px, 18vw, 220px); overflow: clip; }
   .ingr .titolo-2 { max-width: 12ch; margin-bottom: 28px; }
   .ingr-elenco { list-style: none; margin: clamp(48px, 8vw, 100px) 0; padding: 0; border-bottom: 1px solid var(--filo); }
@@ -282,6 +316,15 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
 <script>
   import { scena, gsap, ScrollTrigger, SplitText, ridotto, dur, telefono } from "../scripts/movimento";
   import { GIORNI, type Orari } from "../lib/orari";
+
+  // il video di stagione gira solo quando si vede (risparmia batteria e dati)
+  scena("novita", () => {
+    const v = document.querySelector<HTMLVideoElement>(".filmato-video");
+    if (!v) return;
+    const io = new IntersectionObserver(([e]) => { e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.35 });
+    io.observe(v);
+    return () => io.disconnect();
+  });
 
   /* "stasera" se oggi è aperto e non è ancora l'ora di chiusura, poi "domani", poi il giorno (come js/main.js → quando) */
   function quando(orari: Orari, d = new Date()) {

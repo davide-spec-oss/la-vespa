@@ -1,0 +1,23 @@
+{
+  "name": "la-vespa-video-remotion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dati": "node ../dati.mjs",
+    "studio": "npm run dati && remotion studio src/index.ts",
+    "render": "npm run dati && remotion render src/index.ts Stagione out/stagione-9x16.mp4 --props=public/dati.json --codec=h264 --crf=26 --concurrency=1 --offthreadvideo-cache-size-in-bytes=400000000 --media-cache-size-in-bytes=400000000",
+    "poster": "remotion still src/index.ts Stagione out/stagione-9x16.jpg --props=public/dati.json --frame=150 --image-format=jpeg --jpeg-quality=82",
+    "copia": "node -e \"const fs=require('fs');fs.mkdirSync('../../img/video',{recursive:true});for(const f of ['stagione-9x16.mp4','stagione-9x16.jpg'])fs.copyFileSync('out/'+f,'../../img/video/'+f)\"",
+    "tutto": "npm run render && npm run poster && npm run copia"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
+  }
+}
