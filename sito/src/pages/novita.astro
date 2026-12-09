@@ -15,7 +15,8 @@ import { resolve } from "node:path";
 // i video di stagione fatti con Remotion (9:16, telefono) e HyperFrames (16:9, computer): vedi la cartella video/
 const video = (f: string) => existsSync(resolve(process.cwd(), "../img/video", f));
 const filmato = video("stagione-9x16.mp4") ? { alto: url("img/video/stagione-9x16.mp4"), poster: url("img/video/stagione-9x16.jpg"),
-  largo: video("stagione-16x9.mp4") ? url("img/video/stagione-16x9.mp4") : null } : null;
+  largo: video("stagione-16x9.mp4") ? url("img/video/stagione-16x9.mp4") : null,
+  posterLargo: video("stagione-16x9.jpg") ? url("img/video/stagione-16x9.jpg") : null } : null;
 
 const tel = `tel:${INFO.telefonoLink}`;
 const r = riepilogo(INFO.orari);
@@ -131,7 +132,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
           <h2 class="titolo-2" id="titolo-filmato" data-righe>Le foto <em>del periodo</em></h2>
           <p class="filmato-nota">Le pizze di stagione fotografate al banco, una dopo l'altra.</p>
         </div>
-        <video class={`filmato-video${filmato.largo ? " ha-largo" : ""}`} muted loop playsinline preload="metadata" poster={filmato.poster}
+        <video class={`filmato-video${filmato.largo ? " ha-largo" : ""}`} muted loop playsinline preload="metadata" poster={filmato.poster} data-poster-largo={filmato.largo ? filmato.posterLargo : undefined}
           aria-label="Video: le pizze di stagione della Pizzeria La Vespa">
           {filmato.largo && <source src={filmato.largo} type="video/mp4" media="(min-width: 900px)" />}
           <source src={filmato.alto} type="video/mp4" />
@@ -321,6 +322,8 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   scena("novita", () => {
     const v = document.querySelector<HTMLVideoElement>(".filmato-video");
     if (!v) return;
+    // sul computer gira il video 16:9 (HyperFrames): anche la locandina deve essere 16:9
+    if (v.dataset.posterLargo && matchMedia("(min-width: 900px)").matches) v.poster = v.dataset.posterLargo;
     const io = new IntersectionObserver(([e]) => { e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.35 });
     io.observe(v);
     return () => io.disconnect();
