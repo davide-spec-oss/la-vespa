@@ -13,14 +13,15 @@
    finché non arriva (o se non si carica) resta il disegno.
 
    La scena: le voci galleggiano su un arco, inclinate; quella davanti è dritta, più grande,
-   oscilla piano e ha sotto un anello di luce del suo colore. Si trascina col dito (orizzontale;
+   gira piano su se stessa e ha sotto un anello di luce del suo colore. Camera un po' dall'alto (si vedono
+   coperchi e tappi), riflessi da studio fotografico (pannelli di luce, niente file da scaricare) e condensa
+   sui corpi (gocce generate su tela, piene davanti e leggere sulle voci lontane). Si trascina col dito (orizzontale;
    lo scroll verticale della pagina resta libero), oppure frecce e pulsanti Bibite / Birre.
    Un tocco sulla voce davanti la avvicina e la fa girare (si legge anche il retro); un altro la rimette.
-   Si disegna solo quando la scena è a schermo. Con "riduci movimento" il galleggiamento resta, più piccolo.
+   Si disegna solo quando la scena è a schermo. Con "riduci movimento" galleggiamento e giro restano, più piccoli e lenti.
    avvia(box, voci, opz) → i comandi (con ferma() che libera tutto) oppure null se il WebGL non parte.
    ========================================================= */
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 export interface Voce3D {
   nome: string; formato?: string; forma?: string; sotto?: string; marca?: string;
@@ -135,7 +136,13 @@ function etichettaFascia(d: Voce3D) {
 
 /* ---------- Modelli ---------- */
 type Punto = [number, number];
-const tornio = (punti: Punto[], mat: THREE.Material, seg = 72) => new THREE.Mesh(new THREE.LatheGeometry(punti.map((p) => new THREE.Vector2(p[0], p[1])), seg), mat);
+// solido di rotazione; la V delle UV segue l'altezza (non l'indice del punto): la condensa resta della stessa misura
+function tornio(punti: Punto[], mat: THREE.Material, seg = 72) {
+  const g = new THREE.LatheGeometry(punti.map((p) => new THREE.Vector2(p[0], p[1])), seg);
+  const pos = g.attributes.position, uv = g.attributes.uv, y0 = Math.min(...punti.map((p) => p[1])), y1 = Math.max(...punti.map((p) => p[1]));
+  for (let i = 0; i < uv.count; i++) uv.setY(i, (pos.getY(i) - y0) / (y1 - y0 || 1));
+  return new THREE.Mesh(g, mat);
+}
 
 function lattina(trama: THREE.Texture, snella = false) {
   if (snella) return lattinaSnella(trama);
@@ -268,7 +275,7 @@ function libera(radice: THREE.Object3D) {
 }
 
 // i modelli veri (glb), uno alla volta nell'ordine dell'arco: ognuno sostituisce il suo disegno appena è pronto
-async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: () => boolean) {
+async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: () => boolean, condensa?: THREE.Texture) {
   const conGlb = pezzi.filter((p) => p.d.glb);
   if (!conGlb.length) return;
   const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
@@ -285,6 +292,7 @@ async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: (
       const meta = altezzaDi(d), w = new THREE.Group();
       w.add(giro); w.scale.setScalar(meta / (dim.y || 1)); w.position.y = -meta / 2;
       m.traverse((o) => { const x = o as THREE.Mesh; if (x.isMesh) x.renderOrder = 2; });
+      if (condensa) perno.userData.gocce = rugiada(m, condensa, dim.y, (mat) => mat.name === "etichetta", true);
       const vecchio = perno.children[0];
       perno.remove(vecchio); libera(vecchio); perno.add(w);
     } catch (e) {
@@ -321,6 +329,92 @@ function alone() {
   return new THREE.CanvasTexture(c);
 }
 
+/* ---------- Luce da studio e condensa ---------- */
+// l'ambiente che si riflette su metallo e vetro: uno studio buio con pannelli di luce (due strisce alte ai lati,
+// un softbox sopra, un controluce dietro, un riflesso caldo dal basso) → fasce lucide nette come nelle foto di prodotto
+function studio() {
+  const s = new THREE.Scene();
+  s.background = new THREE.Color(0x1a1714);           // non nero pieno: i metalli piatti (coperchi) restano grigi
+  const geo = new THREE.PlaneGeometry(1, 1);
+  const pannello = (w: number, h: number, colore: number, forza: number, pos: [number, number, number]) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(colore).multiplyScalar(forza), side: THREE.DoubleSide }));
+    m.scale.set(w, h, 1); m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m);
+  };
+  pannello(1.1, 9, 0xffffff, 7, [-4.2, 0.6, 2.8]);     // striscia a sinistra, davanti
+  pannello(0.8, 9, 0xffffff, 4.5, [4.6, 0.4, 1.6]);    // striscia a destra
+  pannello(8, 8, 0xfff3e6, 2.4, [0, 6.5, 0.5]);        // softbox grande sopra
+  pannello(2.4, 9, 0xffffff, 2.6, [1.5, 0.5, -5.5]);   // controluce
+  pannello(12, 1.6, 0xffa860, 0.7, [0, -3.2, 3.5]);    // riflesso caldo dal basso (il fuoco del forno)
+  return { s, geo };
+}
+
+// condensa: gocce grandi e piccole, qualcuna che cola, su una trama che si ripete senza cuciture (mappa delle normali)
+function trama_condensa() {
+  const N = 512, alt = new Float32Array(N * N);
+  let seme = 7;
+  const r01 = () => { seme = (seme * 16807) % 2147483647; return seme / 2147483647; };
+  const goccia = (cx: number, cy: number, rx: number, ry: number, h: number) => {
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+      const dx = (x - cx) / rx, dy = (y - cy) / ry, d = dx * dx + dy * dy;
+      if (d >= 1) continue;
+      const i = (((y % N) + N) % N) * N + (((x % N) + N) % N);
+      alt[i] = Math.max(alt[i], Math.sqrt(1 - d) * h);
+    }
+  };
+  // misure: una trama copre ~6 cm di lattina → 8 px per mm. Velo fine fitto, poche gocce medie, qualcuna che cola
+  for (let k = 0; k < 1100; k++) { const r = 1.2 + r01() * 1.6; goccia(r01() * N, r01() * N, r, r, r * 0.3); }  // velo fine
+  for (let k = 0; k < 38; k++) { const r = 4.5 + r01() * 6.5; goccia(r01() * N, r01() * N, r, r * (1 + r01() * 0.35), r * 0.32); }
+  for (let k = 0; k < 4; k++) {                                                                               // gocce che colano
+    const x = r01() * N, y = r01() * N, r = 7 + r01() * 3, lungo = 50 + r01() * 90;
+    for (let t = 0; t < lungo; t += 2) goccia(x + Math.sin(t * 0.05) * 1.5, y - t, r * (0.3 + 0.15 * (1 - t / lungo)), r * 0.5, r * 0.22);
+    goccia(x, y, r, r * 1.2, r * 0.35);
+  }
+  const [c, ctx] = tela(N, N), img = ctx.createImageData(N, N);
+  const A = (x: number, y: number) => alt[(((y % N) + N) % N) * N + (((x % N) + N) % N)];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const nx = (A(x - 1, y) - A(x + 1, y)) * 0.55, ny = (A(x, y + 1) - A(x, y - 1)) * 0.55;
+    const l = Math.hypot(nx, ny, 1), p = (y * N + x) * 4;
+    img.data[p] = (nx / l * 0.5 + 0.5) * 255; img.data[p + 1] = (ny / l * 0.5 + 0.5) * 255; img.data[p + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[p + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+// mette la condensa sui corpi (non su tappi, linguette, liquidi): ripetuta in proporzione, gocce della stessa misura ovunque
+// Restituisce i materiali toccati: la scena attenua le gocce sulle voci lontane (piccole a schermo diventano rumore).
+// gltf: le UV dei GLB hanno la V all'ingiù (convenzione glTF) → la trama non va capovolta, o le gocce "risalgono".
+function rugiada(radice: THREE.Object3D, base: THREE.Texture, alto: number, solo?: (m: THREE.Material) => boolean, gltf = false) {
+  const lato = alto * 0.42;                       // una trama copre ~0,42 dell'altezza della voce
+  const toccati: THREE.MeshPhysicalMaterial[] = [];
+  radice.updateMatrixWorld(true);
+  const sr = radice.getWorldScale(new THREE.Vector3()), sm = new THREE.Vector3();
+  radice.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || m.renderOrder === 1 || !m.geometry.attributes.uv) return;
+    const mat = m.material as THREE.MeshPhysicalMaterial;
+    if (!(mat as THREE.MeshStandardMaterial).isMeshStandardMaterial || (solo && !solo(mat))) return;
+    m.geometry.computeBoundingBox();
+    // misure nello spazio della voce: i GLB compressi (quantizzati) hanno la scala sui nodi, non nella geometria
+    m.getWorldScale(sm).divide(sr);
+    const b = m.geometry.boundingBox!, h = (b.max.y - b.min.y) * sm.y, r = Math.max(b.max.x * sm.x, b.max.z * sm.z);
+    if (h < alto * 0.25) return;
+    const t = base.clone();
+    if (gltf) t.flipY = false;
+    t.needsUpdate = true;
+    t.repeat.set(Math.max(1, Math.round((2 * Math.PI * r) / lato)), Math.max(1, Math.round(h / lato)));
+    mat.normalMap = t; mat.normalScale.set(1.2, 1.2);
+    if (mat.isMeshPhysicalMaterial && mat.clearcoat > 0) { mat.clearcoatNormalMap = t; mat.clearcoatNormalScale.set(1.5, 1.5); }
+    mat.needsUpdate = true;
+    toccati.push(mat);
+  });
+  return toccati;
+}
+// quanto si vedono le gocce: piene davanti, leggere sulle voci lontane
+function gocce(mats: THREE.MeshPhysicalMaterial[] | undefined, quanto: number) {
+  mats?.forEach((m) => { m.normalScale.setScalar(0.8 * quanto); if (m.clearcoatNormalMap) m.clearcoatNormalScale.setScalar(1.1 * quanto); });
+}
+
 /* ---------- La scena ---------- */
 export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {}): Promise<Comandi | null> {
   const tela3d = box.querySelector("canvas");
@@ -340,11 +434,12 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const ambiente = new RoomEnvironment();
-  const envTex = pmrem.fromScene(ambiente, 0.04).texture;
-  ambiente.dispose();
+  const ambiente = studio();
+  const envTex = pmrem.fromScene(ambiente.s, 0.02).texture;
+  libera(ambiente.s); ambiente.geo.dispose();
   scene.environment = envTex;
   pmrem.dispose();
+  const condensa = trama_condensa();
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
 
   // luce principale bianca, due controluce del colore della voce davanti
@@ -359,7 +454,9 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
 
   const pezzi = voci.map((d, i) => {
     const perno = new THREE.Group();
-    perno.add(modello(d, renderer));
+    const m = modello(d, renderer);
+    perno.userData.gocce = rugiada(m, condensa, m.userData.alto);
+    perno.add(m);
     scene.add(perno);
     return { d, perno, fase: i * 1.7, piega: (caso(i + 5) - 0.5) * 0.9, piegaX: (caso(i + 9) - 0.5) * 0.5, giro: 0 };
   });
@@ -372,6 +469,7 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
   let largo = 1, alto = 1, stretto = true;
   // "riduci movimento": tutto resta, ma il galleggiamento è più piccolo
   const ondeggia = opz.ridotto ? 0.55 : 1;
+  const giraPiano = opz.ridotto ? 0.6 : 0.42;     // giro della voce davanti, rad/s prima di "ondeggia" (resta anche ridotto)
   const indice = (p: number) => ((Math.round(p) % n) + n) % n;
 
   function misuraBox() {
@@ -400,18 +498,19 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
       // inclinate come cadute sull'arco; davanti dritta
       p.perno.rotation.z = p.piega * dentro + Math.sin(t * 0.7 + p.fase) * 0.03 * ondeggia;
       p.perno.rotation.x = p.piegaX * dentro;
-      // davanti oscilla piano (o gira, se avvicinata); le altre girano verso il centro
-      if (a < 0.5 && zoom > 0.05) p.giro += dt * 0.75 * ondeggia;
+      // davanti gira piano su se stessa (più svelta se avvicinata); le altre tornano dritte e guardano il centro
+      if (a < 0.5) p.giro += dt * (giraPiano + zoom * 0.4) * ondeggia;
       else { const giusto = Math.round(p.giro / (Math.PI * 2)) * Math.PI * 2; p.giro += (giusto - p.giro) * (1 - Math.exp(-dt * 3)); }
-      p.perno.rotation.y = p.giro + Math.sin(t * 0.55 + p.fase) * 0.4 * ondeggia * (1 - zoom) + k * 0.55;
+      p.perno.rotation.y = p.giro + Math.sin(t * 0.55 + p.fase) * 0.4 * ondeggia * (1 - zoom) * Math.min(1, a * 2) + k * 0.55;
       const s = (1 - Math.min(a, 3) * 0.11) * (1 + (1 - dentro) * 0.12) * (a > 3.2 ? Math.max(0, 1 - (a - 3.2) * 2) : 1);
       p.perno.scale.setScalar(Math.max(0.001, s * (a > 0.5 ? 1 - zoom * 0.35 : 1)));
       p.perno.visible = s > 0.01;
+      gocce(p.perno.userData.gocce, 1 - 0.75 * Math.min(1, a));
     });
-    // camera: un po' dall'alto; avvicinata, scende verso l'etichetta
+    // camera: dall'alto (si vedono coperchi e tappi); avvicinata, scende verso l'etichetta
     const D = (stretto ? 10.6 : 9.4) * (1 - zoom * (stretto ? 0.3 : 0.4));
-    camera.position.set(0, 0.55 - zoom * 0.35, D);
-    camera.lookAt(0, -0.12 + zoom * 0.05, 0);
+    camera.position.set(0, 2.5 - zoom * 1.9, D);
+    camera.lookAt(0, -0.3 + zoom * 0.2, 0);
     // luce e anello del colore della voce davanti
     tinta.lerp(tintaMeta, 1 - Math.exp(-dt * 4));
     contro1.color.copy(tinta); contro2.color.copy(tinta);
@@ -490,7 +589,7 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
     finito = true; vivo = false;
     io.disconnect(); ro.disconnect(); ac.abort();
     libera(scene);
-    envTex.dispose();
+    envTex.dispose(); condensa.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }
@@ -498,6 +597,6 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
   misuraBox();
   aggiorna(0, 0.016);
   renderer.render(scene, camera);
-  modelliVeri(pezzi, () => finito).then(sveglia);   // i glb arrivano dopo, senza bloccare l'avvio
+  modelliVeri(pezzi, () => finito, condensa).then(sveglia);   // i glb arrivano dopo, senza bloccare l'avvio
   return { vai, vaiA, vicino: (si: boolean) => { vicino = si; sveglia(); }, ferma };
 }

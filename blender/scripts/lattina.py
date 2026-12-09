@@ -22,7 +22,7 @@ ANTEPRIMA = os.path.abspath(argv[2]) if len(argv) > 2 else None
 N = 128  # spicchi intorno
 
 # profilo (raggio, quota) dal centro del fondo al centro del coperchio; il terzo valore è la parte:
-# "a" alluminio nudo, "e" etichetta (corpo stampato), "r" rosso stampato senza etichetta (spalla)
+# "a" alluminio nudo, "e" etichetta (corpo stampato), "r" rosso stampato senza etichetta (spalla), "c" coperchio (satinato)
 PROFILO = [
     (0.0000, 0.0090, "a"),   # centro della cupola del fondo (rientra)
     (0.0080, 0.0083, "a"),
@@ -46,16 +46,16 @@ PROFILO = [
     (0.0270, 0.1452, "a"),
     (0.0265, 0.1460, "a"),
     (0.0256, 0.1458, "a"),
-    (0.0252, 0.1446, "a"),   # parete interna del bordo
-    (0.0250, 0.1400, "a"),
-    (0.0246, 0.1388, "a"),   # gola
-    (0.0240, 0.1392, "a"),
-    (0.0236, 0.1405, "a"),
-    (0.0232, 0.1412, "a"),   # coperchio
-    (0.0190, 0.1414, "a"),
-    (0.0182, 0.1418, "a"),   # anello in rilievo
-    (0.0172, 0.1414, "a"),
-    (0.0000, 0.1416, "a"),
+    (0.0252, 0.1446, "c"),   # parete interna del bordo
+    (0.0250, 0.1400, "c"),
+    (0.0246, 0.1388, "c"),   # gola
+    (0.0240, 0.1392, "c"),
+    (0.0236, 0.1405, "c"),
+    (0.0232, 0.1412, "c"),   # coperchio
+    (0.0190, 0.1414, "c"),
+    (0.0182, 0.1418, "c"),   # anello in rilievo
+    (0.0172, 0.1414, "c"),
+    (0.0000, 0.1416, "c"),
 ]
 Z_STAMPA = (0.0105, 0.1310)
 QUOTA_COPERCHIO = 0.1414
@@ -83,7 +83,7 @@ def materiale(nome, colore, metallo, ruvido, trama=None, coat=0.0):
     return m
 
 
-def corpo(mat_all, mat_et, mat_rosso):
+def corpo(mat_all, mat_et, mat_rosso, mat_cop):
     me = bpy.data.meshes.new("lattina")
     bm = bmesh.new()
     anelli = []
@@ -97,7 +97,7 @@ def corpo(mat_all, mat_et, mat_rosso):
             giro.append(bm.verts.new((-r * math.sin(t), r * math.cos(t), z)))
         anelli.append(giro)
     uv = bm.loops.layers.uv.new("UVMap")
-    parti = {"a": 0, "e": 1, "r": 2}
+    parti = {"a": 0, "e": 1, "r": 2, "c": 3}
     for i in range(len(PROFILO) - 1):
         A, B = anelli[i], anelli[i + 1]
         parte = PROFILO[i][2]
@@ -126,7 +126,7 @@ def corpo(mat_all, mat_et, mat_rosso):
     bm.free()
     ob = bpy.data.objects.new("lattina", me)
     bpy.context.collection.objects.link(ob)
-    for m in (mat_all, mat_et, mat_rosso):
+    for m in (mat_all, mat_et, mat_rosso, mat_cop):
         me.materials.append(m)
     return ob
 
@@ -245,9 +245,10 @@ svuota()
 alluminio = materiale("alluminio", (0.86, 0.87, 0.88), 1.0, 0.28)
 stampa = materiale("etichetta", (1, 1, 1), 0.55, 0.3, trama=ETICHETTA, coat=1.0)
 rosso = materiale("rosso", (0.62, 0.02, 0.03), 0.55, 0.3, coat=1.0)
-lat = corpo(alluminio, stampa, rosso)
+satinato = materiale("coperchio", (0.80, 0.81, 0.82), 1.0, 0.42)   # il coperchio non è a specchio: riflette morbido
+lat = corpo(alluminio, stampa, rosso, satinato)
 lisce(lat)
-for pezzo in coperchio(alluminio):
+for pezzo in coperchio(satinato):
     lisce(pezzo, 40)
 
 os.makedirs(os.path.dirname(USCITA), exist_ok=True)
