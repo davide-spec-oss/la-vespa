@@ -180,13 +180,14 @@ window.MENU = {
                            Quando il titolare conferma nome e prezzo, togliere "confermare: true".
      Il disegno (non è una foto, non ha loghi): forma "lattina", "bottiglia" (1 litro) o "birra",
        e i colori: corpo/vetro, etichetta, scritta, tappo, liquido. Per le birre "tinta" colora il fondo.
-     Modello 3D vero (facoltativo): glb: "img/3d/modelli/nome.glb" (fatto con Meshy e alleggerito con
+     Modello 3D vero (facoltativo): glb: "img/3d/modelli/nome.glb" (fatto con Blender: blender/scripts/lattina.py, o con Meshy; alleggerito con
        sito/scripts/glb.mjs); se guarda di lato, glbGira: 90 (gradi). Finché non c'è, resta il disegno. */
   bibite: [
     { nome: "Coca-Cola", formato: "Lattina 33 cl", prezzo: null, confermare: true,          // prezzo DA CONFERMARE
       forma: "lattina", corpo: "#C8202C", scritta: "#FFFFFF", sotto: "Gusto originale",
       // 3D vero: etichetta srotolata dalle foto fatte in pizzeria (sito/scripts/lattina-foto.mjs), lattina slim
-      foto3d: "img/3d/coca-cola-lattina.jpg", snella: true },
+      foto3d: "img/3d/coca-cola-lattina.jpg", snella: true,
+      glb: "img/3d/modelli/coca-cola-lattina.glb" },      // modello Blender con la stessa etichetta vera
     { nome: "Coca-Cola Zero", formato: "Lattina 33 cl", prezzo: null, confermare: true,     // prezzo DA CONFERMARE
       forma: "lattina", corpo: "#1D1B19", scritta: "#E0313B", sotto: "Zero zuccheri" },
     { nome: "Fanta", formato: "Lattina 33 cl", prezzo: null, confermare: true,              // prezzo DA CONFERMARE

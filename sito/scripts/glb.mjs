@@ -1,6 +1,7 @@
-// Alleggerisce i modelli 3D (GLB) fatti con Meshy per il sito: meno triangoli, trame WebP da 1024 px, compressione meshopt.
+// Alleggerisce i modelli 3D (GLB) fatti con Blender (blender/scripts/lattina.py → blender/out/modelli) o con Meshy per il sito: meno triangoli, trame WebP fino a 1536 px, compressione meshopt.
 // Metti i .glb in Materiali/meshy/ con il nome della voce (es. coca-cola-zero-lattina.glb), poi dalla cartella sito:
 //   node scripts/glb.mjs            → li scrive in img/3d/modelli/ (stesso nome)
+//   node scripts/glb.mjs ../blender/out/modelli   → lo stesso per i modelli fatti con Blender
 // e in data/menu.js, sulla voce:  glb: "img/3d/modelli/coca-cola-zero-lattina.glb"
 import fs from "node:fs";
 import path from "node:path";
@@ -26,7 +27,7 @@ for (const f of file) {
   await doc.transform(dedup(), prune(), weld());
   if (t0 > TRIANGOLI) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: TRIANGOLI / t0, error: 0.002 }));
   await doc.transform(
-    textureCompress({ encoder: sharp, targetFormat: "webp", resize: [1024, 1024], quality: 82 }),
+    textureCompress({ encoder: sharp, targetFormat: "webp", resize: [1536, 1536], quality: 82 }),
     prune(), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
   const out = path.join(a, f.toLowerCase().replace(/\s+/g, "-"));
   await io.write(out, doc);
