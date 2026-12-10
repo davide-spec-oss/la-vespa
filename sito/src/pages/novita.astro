@@ -58,7 +58,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
         <div class="ruota-cornice" aria-hidden="true">
           <div class="ruota" style={`--n:${ruota.length}`}>
             <div class="ruota-orbita"></div>
-            <div class="ruota-giro">
+            <div class="ruota-scorri"><div class="ruota-giro">
               {ruota.map((f, i) => (
                 <span class="ruota-voce" style={`--i:${i}`}>
                   <span class="ruota-pop"><span class="ruota-disco">
@@ -66,7 +66,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
                   </span></span>
                 </span>
               ))}
-            </div>
+            </div></div>
             <p class="ruota-centro"><span>Di stagione</span><b>{st.nome}</b></p>
           </div>
         </div>
@@ -210,7 +210,8 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   .ruota-cornice { display: flex; justify-content: center; -webkit-mask-image: linear-gradient(#000 50%, transparent 94%); mask-image: linear-gradient(#000 50%, transparent 94%); }
   .ruota { position: relative; width: min(88vw, 470px); aspect-ratio: 1; }
   .ruota-orbita { position: absolute; inset: 16%; border-radius: 50%; border: 1px solid var(--filo); }
-  .ruota-giro { position: absolute; inset: 0; animation: gira 90s linear infinite; }
+  .ruota-scorri, .ruota-giro { position: absolute; inset: 0; }   /* .ruota-scorri: il giro allo scorrimento (GSAP), separato dal giro lento CSS */
+  .ruota-giro { animation: gira 90s linear infinite; }
   .ruota-voce { --a: calc(var(--i) * 360deg / var(--n)); position: absolute; left: 35%; top: 35%; width: 30%; height: 30%;
     transform: rotate(var(--a)) translateY(-113%) rotate(calc(-1 * var(--a))); }
   .ruota-pop { display: block; width: 100%; height: 100%; }
@@ -220,12 +221,15 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   .ruota-centro { position: absolute; inset: 33%; margin: 0; border-radius: 50%; container-type: inline-size;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6%; text-align: center;
     background: radial-gradient(circle at 50% 30%, var(--nero-3), var(--nero)); border: 1px solid var(--filo-forte); }
-  .ruota-centro span { font: 500 .75rem/1.2 var(--sans); color: var(--muto); }
+  .ruota-centro span { font: 500 min(.75rem, 19cqi)/1.2 var(--sans); color: var(--muto); white-space: nowrap; }   /* resta nel cerchio */
   .ruota-centro b { font: italic 500 15cqi/1.02 var(--serif); color: var(--crema); }
   @keyframes gira { to { rotate: 360deg; } }
   .testa-n-testo { position: relative; }
   .ruota-cornice + .testa-n-testo { margin-top: clamp(-110px, -20vw, -56px); }
-  .testa-n .titolo { max-width: 12ch; margin-bottom: 24px; }
+  /* il titolo non deve mai uscire dai bordi: tetto in vw anche con caratteri di sistema ingranditi; tra 600 e 899 px
+     sta su una riga sola e arrivava a 16 px dal bordo, ora resta più piccolo */
+  .testa-n .titolo { max-width: 12ch; margin-bottom: 24px; font-size: min(clamp(2.9rem, 12.5vw, 10.5rem), 17vw); }
+  @media (min-width: 600px) and (max-width: 899px) { .testa-n .titolo { font-size: 10.5vw; } }
   .testa-n .lede { margin-bottom: 28px; }
   .azioni { display: flex; flex-wrap: wrap; gap: 10px; }
   @media (min-width: 900px) {
@@ -234,7 +238,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
     .ruota-cornice { order: 2; -webkit-mask-image: none; mask-image: none; }
     .ruota { width: min(44vw, 640px, 76svh); }
     .ruota-cornice + .testa-n-testo { margin-top: 0; }
-    .testa-n .titolo { font-size: clamp(4rem, 8.4vw, 9.5rem); }
+    .testa-n .titolo { font-size: min(clamp(4rem, 8.4vw, 9.5rem), 8.4vw); }   /* anche con i caratteri del browser ingranditi */
   }
 
   /* ---- 2. Capitoli: l'introduzione (i capitoli in components/novita/Capitolo.astro) ---- */
@@ -359,14 +363,20 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
       if (el.dataset.giorno === oggi) el.setAttribute("aria-current", "date"); else el.removeAttribute("aria-current");
     });
 
-    /* 1. Apertura: le pizze entrano sulla ruota; scendendo la ruota si inclina e si allontana */
+    /* 1. Apertura: le pizze entrano sulla ruota; scendendo la ruota delle pizze gira e si allontana,
+       il cerchio al centro con la scritta resta dritto. Il giro allo scorrimento sta su .ruota-scorri e la controrotazione
+       su .ruota-pop: elementi senza l'animazione CSS gira, così GSAP non mescola il suo transform con il rotate del giro lento */
     const ruota = document.querySelector<HTMLElement>(".ruota");
     if (ruota) {
       gsap.from(".ruota-orbita", { scale: 0.7, autoAlpha: 0, duration: dur(1.8), ease: "expo.out" });
       gsap.from(".ruota-pop", { scale: 0.3, autoAlpha: 0, duration: dur(1.5), ease: "expo.out", stagger: 0.07, delay: 0.1 });
       gsap.from(".ruota-centro", { scale: 0.6, autoAlpha: 0, duration: dur(1.3), ease: "expo.out", delay: 0.3 });
-      gsap.to(ruota, { rotation: 30 * k, scale: 0.84, ease: "none",
-        scrollTrigger: { trigger: ".testa-n", start: "top top", end: "bottom top", scrub } });
+      const giro = 120 * k;
+      // il giro finisce quando la ruota esce dallo schermo (sul telefono dopo ~400 px), così si vede tutto
+      gsap.timeline({ scrollTrigger: { trigger: ".testa-n", start: "top top", endTrigger: ruota, end: "bottom top", scrub } })
+        .to(ruota, { scale: 0.84, ease: "none" }, 0)
+        .fromTo(".ruota-scorri", { rotation: 0 }, { rotation: giro, ease: "none" }, 0)
+        .fromTo(".ruota-pop", { rotation: 0 }, { rotation: -giro, ease: "none" }, 0);
     }
 
     /* 2. Capitoli: la foto a tutto schermo si stringe in un disco che gira, la didascalia si compone,
