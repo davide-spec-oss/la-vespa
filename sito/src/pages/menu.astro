@@ -841,20 +841,32 @@ const [testaS, codaS] = accento(S.nome || "");
       signal.addEventListener("abort", () => ro.disconnect());
 
       /* entrata delle voci a gruppi, con i puntini che si tirano fino al prezzo */
-      gsap.set(voci, { autoAlpha: 0, y: 16 * passo });
-      const entrate = ScrollTrigger.batch(voci, {
-        start: "top 95%", once: true,
-        onEnter: (els) => {
-          gsap.to(els, { autoAlpha: 1, y: 0, duration: dur(0.9), ease: "expo.out", stagger: 0.045, overwrite: true });
-          gsap.from(els.map((e) => e.querySelector(".puntini")).filter(Boolean), { scaleX: 0, duration: dur(1.1), ease: "power3.out", stagger: 0.045, delay: 0.08 });
-        }
-      });
+      // scritto a mano (solo scritture): gsap.set su cento voci rileggeva lo stile di ognuna, ~50 ms sul telefono
+      const giu = `translateY(${16 * passo}px)`;
+      voci.forEach((v) => { v.style.opacity = "0"; v.style.visibility = "hidden"; v.style.transform = giu; });
+      // un solo IntersectionObserver al posto di un ScrollTrigger per voce (oltre cento): niente misure da rifare
+      // a ogni refresh. Le voci che entrano insieme nello stesso fotogramma arrivano insieme, come prima a gruppi.
+      // il margine enorme in alto conta come "entrate" anche le voci scavalcate da un salto (link #, Indietro):
+      // quelle sopra lo schermo compaiono subito senza animazione, come faceva ScrollTrigger.batch
+      const entrate = new IntersectionObserver((vv) => {
+        const dentro = vv.filter((v) => v.isIntersecting);
+        if (!dentro.length) return;
+        dentro.forEach((v) => entrate.unobserve(v.target));
+        const sopra = dentro.filter((v) => v.boundingClientRect.bottom <= 0).map((v) => v.target as HTMLElement);
+        if (sopra.length) gsap.set(sopra, { clearProps: "opacity,visibility,transform" });
+        const els = dentro.filter((v) => v.boundingClientRect.bottom > 0).map((v) => v.target as HTMLElement);
+        if (!els.length) return;
+        gsap.to(els, { autoAlpha: 1, y: 0, duration: dur(0.9), ease: "expo.out", stagger: 0.045, overwrite: true });
+        gsap.from(els.map((e) => e.querySelector(".puntini")).filter(Boolean), { scaleX: 0, duration: dur(1.1), ease: "power3.out", stagger: 0.045, delay: 0.08 });
+      }, { rootMargin: "100000px 0px -5% 0px" });
+      voci.forEach((v) => entrate.observe(v));
+      signal.addEventListener("abort", () => entrate.disconnect());
       // al primo filtro o ricerca le entrate si fermano e tutto resta visibile
       let rivelato = false;
       const mostraTutto = () => {
         if (rivelato) return;
         rivelato = true;
-        entrate.forEach((t) => t.kill());
+        entrate.disconnect();
         gsap.killTweensOf(voci);
         gsap.killTweensOf(puntini);
         gsap.set(voci, { clearProps: "opacity,visibility,transform" });

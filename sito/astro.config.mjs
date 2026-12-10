@@ -17,6 +17,9 @@ export default defineConfig({
     hooks: { "astro:build:done": ({ dir, logger }) => logger.info(`${picture(fileURLToPath(dir), SITO_BASE)} foto in <picture> con AVIF/WebP`) }
   }],
   build: { format: "file" },
+  /* le pagine del sito si scaricano in anticipo quando un loro link compare a schermo (a riposo, saltato con
+     "risparmio dati" o rete lenta): al tocco la pagina è già pronta. Sul telefono il passaggio del mouse non esiste. */
+  prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
   server: { port: 4321, host: true },
   devToolbar: { enabled: false },
   // three.js (~590 kB) si scarica solo vicino alle scene 3D: niente avviso per quel pezzo

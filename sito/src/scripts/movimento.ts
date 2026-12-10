@@ -45,17 +45,33 @@ function avviaLenis() {
   gsap.ticker.lagSmoothing(0);
 }
 
-/* titoli che si compongono riga per riga */
-function righe(radice: ParentNode) {
+/* titoli che si compongono riga per riga.
+   Dividere in righe costa (misure del testo): all'apertura si dividono solo i titoli già a schermo,
+   gli altri poco prima di arrivare (e quelli nascosti, es. categorie filtrate, quando compaiono).
+   Sul telefono medio toglie quasi metà del blocco all'apertura della pagina. */
+function righe(radice: ParentNode, segnale: AbortSignal) {
+  const dividi = (el: HTMLElement) => SplitText.create(el, {
+    type: "lines", mask: "lines", linesClass: "riga", autoSplit: true,
+    onSplit: (s) => gsap.from(s.lines, {
+      yPercent: 115, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
+      scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none none" }
+    })
+  });
+  // fascia larga anche sopra: tornando su (o riaprendo la pagina già scorsa) i titoli si compongono fuori schermo
+  const io = new IntersectionObserver((voci) => voci.forEach((v) => {
+    if (!v.isIntersecting) return;
+    io.unobserve(v.target);
+    // arrivato a schermo con un salto (link #, ricerca nel listino): resta fermo, niente lampo intero-nascosto-entrata
+    const r = v.boundingClientRect;
+    if (r.top < innerHeight && r.bottom > 0) return;
+    ctx?.add(() => dividi(v.target as HTMLElement));
+  }), { rootMargin: "200% 0px 60% 0px" });
+  segnale.addEventListener("abort", () => io.disconnect());
   radice.querySelectorAll<HTMLElement>("[data-righe]").forEach((el) => {
     if (el.closest("[data-righe-manuali]")) return;
-    SplitText.create(el, {
-      type: "lines", mask: "lines", linesClass: "riga", autoSplit: true,
-      onSplit: (s) => gsap.from(s.lines, {
-        yPercent: 115, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
-        scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none none" }
-      })
-    });
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.top < innerHeight * 1.05) dividi(el);
+    else io.observe(el);
   });
   radice.querySelectorAll<HTMLElement>("[data-entra]").forEach((el) => {
     gsap.from(el, { y: 40, autoAlpha: 0, duration: dur(1.1), ease: "expo.out", delay: +(el.dataset.entra || 0),
@@ -149,7 +165,7 @@ async function suPagina() {
   }, { signal: ac.signal }));
   await sipario();
   pronto = true;
-  ctx.add(() => righe(document));
+  ctx.add(() => righe(document, ac!.signal));
   scene.forEach((fns, pagina) => { if (qui(pagina)) fns.forEach(avviaScena); });
   await document.fonts.ready;
   ScrollTrigger.refresh();
