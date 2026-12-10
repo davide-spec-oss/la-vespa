@@ -274,6 +274,28 @@ function libera(radice: THREE.Object3D) {
   });
 }
 
+// ritocchi dei materiali dei GLB fatti in Blender, riconosciuti dal nome (blender/scripts/bottiglia.py):
+// "plastica" (PET quasi nero e quasi trasparente): l'opacità sale dove la superficie riflette, così i riflessi e i bordi
+//   lucidi si vedono pieni e il resto resta trasparente, senza il velo grigio di una plastica semitrasparente;
+// "cola": dove la superficie gira di taglio la cola è sottile e la luce che passa la fa ambrata (controluce).
+function ritocca(mat: THREE.MeshStandardMaterial) {
+  if (mat.name === "plastica") {
+    mat.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>",
+        "#include <opaque_fragment>\n gl_FragColor.a = clamp(diffuseColor.a + dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) * 1.4, 0.0, 0.95);");
+    };
+    mat.customProgramCacheKey = () => "plastica";
+    mat.needsUpdate = true;
+  } else if (mat.name === "cola") {
+    mat.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>",
+        "#include <emissivemap_fragment>\n float taglio = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 4.0);\n totalEmissiveRadiance += vec3(0.30, 0.065, 0.010) * taglio;");
+    };
+    mat.customProgramCacheKey = () => "cola";
+    mat.needsUpdate = true;
+  }
+}
+
 // i modelli veri (glb), uno alla volta nell'ordine dell'arco: ognuno sostituisce il suo disegno appena è pronto
 async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: () => boolean, condensa?: THREE.Texture) {
   const conGlb = pezzi.filter((p) => p.d.glb);
@@ -291,7 +313,7 @@ async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: (
       const giro = new THREE.Group(); giro.add(m); giro.rotation.y = THREE.MathUtils.degToRad(d.glbGira || 0);
       const meta = altezzaDi(d), w = new THREE.Group();
       w.add(giro); w.scale.setScalar(meta / (dim.y || 1)); w.position.y = -meta / 2;
-      m.traverse((o) => { const x = o as THREE.Mesh; if (x.isMesh) x.renderOrder = 2; });
+      m.traverse((o) => { const x = o as THREE.Mesh; if (x.isMesh) { x.renderOrder = 2; ritocca(x.material as THREE.MeshStandardMaterial); } });
       if (condensa) perno.userData.gocce = rugiada(m, condensa, dim.y, (mat) => mat.name === "etichetta", true);
       const vecchio = perno.children[0];
       perno.remove(vecchio); libera(vecchio); perno.add(w);
