@@ -72,7 +72,7 @@ function righe(radice: ParentNode, segnale: AbortSignal) {
   const dividi = (el: HTMLElement) => SplitText.create(el, {
     type: "lines", mask: "lines", linesClass: "riga", autoSplit: true,
     onSplit: (s) => gsap.from(s.lines, {
-      yPercent: 115, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
+      yPercent: 135, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
       scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none none" }
     })
   });

@@ -467,7 +467,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
     const titolo = document.querySelector<HTMLElement>("#titolo-chiama");
     if (titolo) SplitText.create(titolo, {
       type: "lines", mask: "lines", linesClass: "riga", autoSplit: true,
-      onSplit: (s) => gsap.from(s.lines, { yPercent: 115, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
+      onSplit: (s) => gsap.from(s.lines, { yPercent: 135, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
         scrollTrigger: { trigger: titolo, start: "top 88%", toggleActions: "play none none none" } })
     });
     gsap.from(".chiama-numero-box", { scale: 0.86, autoAlpha: 0, transformOrigin: "0 50%", duration: dur(1.4), ease: "expo.out",

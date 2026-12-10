@@ -388,7 +388,7 @@ const corta = (t: string) => t.split(":")[0].trim();
     const titolo = document.querySelector<HTMLElement>("#titolo-assaggia");
     if (titolo) {
       const s = SplitText.create(titolo, { type: "lines", mask: "lines", linesClass: "riga" });
-      gsap.from(s.lines, { yPercent: 115, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
+      gsap.from(s.lines, { yPercent: 135, rotate: 2, transformOrigin: "0 0", duration: dur(1.25), ease: "expo.out", stagger: 0.09,
         scrollTrigger: { trigger: titolo, start: "top 88%", toggleActions: "play none none none" } });
     }
     gsap.fromTo(".chiama-luce", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: "none",

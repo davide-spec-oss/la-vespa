@@ -88,8 +88,10 @@ html.mappa-in-vista .grana { mix-blend-mode: normal; animation: none; opacity: 0
 .cifre { font-family: var(--sans); font-stretch: 80%; font-variant-numeric: tabular-nums; }
 .wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--margine); }
 
-/* righe dei titoli: SplitText le maschera; prima che parta il JS restano visibili */
-[data-righe] .riga { overflow: clip; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+/* righe dei titoli: SplitText le maschera; prima che parta il JS restano visibili.
+   La maschera taglia solo sotto la riga che entra: con l'interlinea stretta le gambe di g, p, q
+   (fino a 0,15em sotto la riga), gli accenti delle maiuscole e il corsivo ai lati devono restare interi */
+.riga-mask { overflow: visible !important; clip-path: inset(-0.14em -0.2em -0.22em -0.2em); }
 
 /* ---------- Bottoni ---------- */
 .btn {
