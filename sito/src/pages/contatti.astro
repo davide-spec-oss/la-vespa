@@ -2,6 +2,7 @@
 /* CONTATTI – "Cinema scuro". Da contatti.html (sito attuale): il numero grande, indirizzo, servizi, email, orari con oggi
    segnato, costi di consegna, e la mappa di Google che si carica SOLO al clic (prima nessuna richiesta a Google),
    con la stessa memoria del consenso del sito attuale (localStorage "vespa-consenso", components/pagine/consenso.ts). */
+import Icona from "../components/Icona.astro";
 import Base from "../layouts/Base.astro";
 import Orari from "../components/pagine/Orari.astro";
 import Consegna from "../components/pagine/Consegna.astro";
@@ -71,7 +72,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
             <dd>
               {INFO.indirizzo}<br>{INFO.citta}
               <a class="link" href={mappaLink}><span>Apri in Google Maps</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+                <Icona nome="esterna" /></a>
             </dd>
           </div>
           {INFO.email && (
@@ -86,7 +87,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
               <dd class="voce-social">
                 {social.map(([k, u]) => (
                   <a class="link" href={u} rel="noopener"><span>{NOMI_SOCIAL[k] || k}</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+                    <Icona nome="esterna" /></a>
                 ))}
               </dd>
             </div>
@@ -132,7 +133,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
 
       <div class="mappa-sotto">
         <a class="link" href={mappaLink}><span>Apri in Google Maps</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+          <Icona nome="esterna" /></a>
         <button class="link" type="button" data-mappa-togli hidden><span>Nascondi la mappa</span></button>
       </div>
     </div>
@@ -156,7 +157,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
   .numero { position: relative; display: block; width: fit-content; max-width: 100%; margin: clamp(28px, 5vw, 56px) 0 clamp(28px, 5vw, 48px);
     padding-block: clamp(14px, 2.4vw, 28px); font-size: clamp(3rem, 15vw, 13rem); line-height: .9; font-weight: 600; letter-spacing: -.03em;
     color: var(--lime); white-space: nowrap; transform: translate(var(--x, 0px), var(--y, 0px)); transition: transform .5s var(--ease), color .3s; }
-  .numero:hover { color: var(--lime-su); }
+  @media (hover: hover) { .numero:hover { color: var(--lime-su); } }
   @media (min-width: 900px) { .numero { font-size: min(13vw, 10rem); } }
   .numero-testo { display: block; }
   .numero-filo { position: absolute; left: 0; right: 0; height: 1px; background: var(--filo-forte); transform-origin: left; }
@@ -189,9 +190,9 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
   .voci dd { margin: 0; font-size: 1.125rem; line-height: 1.45; color: var(--crema); overflow-wrap: anywhere; }
   .voci dd .link { display: flex; width: fit-content; margin-top: 4px; font-size: 1rem; }
   .voce-tel { display: inline-flex; align-items: center; min-height: 48px; font-size: clamp(2rem, 8vw, 2.75rem); font-weight: 600; letter-spacing: -.01em; color: var(--lime); transition: color .3s; }
-  .voce-tel:hover { color: var(--lime-su); }
+  @media (hover: hover) { .voce-tel:hover { color: var(--lime-su); } }
   .voce-mail { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 6px; }
-  .voce-mail:hover { text-decoration-color: var(--crema); }
+  @media (hover: hover) { .voce-mail:hover { text-decoration-color: var(--crema); } }
   .voce-social { display: flex; flex-wrap: wrap; gap: 0 24px; }
   @media (min-width: 560px) { .voci > div { grid-template-columns: 12rem minmax(0, 1fr); gap: 16px; align-items: baseline; } }
 
@@ -206,10 +207,11 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
 
   /* ---- link con freccia ---- */
   .link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--crema); font-size: 1rem; }
+  .link:active { opacity: .7; }
   .link span { text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 6px; transition: text-decoration-color .3s; }
   .link svg { width: 18px; height: 18px; flex: none; transition: transform .4s var(--ease); }
-  .link:hover span { text-decoration-color: var(--crema); }
-  .link:hover svg { transform: translate(3px, -3px); }
+  @media (hover: hover) { .link:hover span { text-decoration-color: var(--crema); } }
+  @media (hover: hover) { .link:hover svg { transform: translate(3px, -3px); } }
 
   /* ---- 3. Come arrivare ---- */
   .arrivare { padding-block: clamp(100px, 14vw, 180px) clamp(80px, 12vw, 160px); border-top: 1px solid var(--filo); }
@@ -236,7 +238,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
   .mappa-indirizzo span { display: block; margin-top: 10px; font: 400 1rem/1.4 var(--sans); color: var(--crema-2); letter-spacing: 0; }
   .mappa-azioni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
   .btn-crema { background: var(--crema); color: var(--nero); }
-  .btn-crema:hover { background: #fff; }
+  @media (hover: hover) { .btn-crema:hover { background: #fff; } }
   /* La mappa non riceve dito né rotella finché non la si attiva (.attiva sulla cornice): così non blocca lo scorrimento */
   .mappa { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--nero-2); pointer-events: none; }
   .mappa-cornice.attiva .mappa { pointer-events: auto; }

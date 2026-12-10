@@ -149,7 +149,7 @@ const GLIFI: Record<string, [string, string]> = { vegetariana: ["V", "Vegetarian
   .cap-piede { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; font-size: .875rem; color: var(--muto); }
   .cap-piede a { display: inline-flex; align-items: center; min-height: 44px; color: var(--crema);
     text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 4px; transition: text-decoration-color .3s; }
-  .cap-piede a:hover { text-decoration-color: var(--lime); }
+  @media (hover: hover) { .cap-piede a:hover { text-decoration-color: var(--lime); } }
   .cap-prezzo { font-size: 1.375rem; font-weight: 600; color: var(--crema); }
   .glifo { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--filo-forte); font: 600 .6875rem/1 var(--sans); color: var(--crema-2); }
   .da-confermare { padding: 4px 9px; border: 1px dashed var(--filo-forte); border-radius: 999px; font: 500 .75rem/1 var(--sans); color: var(--muto); }

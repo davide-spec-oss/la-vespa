@@ -69,11 +69,12 @@ const primo = formati[0];
   .metro-unita { position: absolute; left: calc(100% + 14px); top: 12px; font: 500 0.8125rem/1 var(--sans); color: var(--muto); }
 
   .schede { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .scheda:active { border-color: var(--crema); background: rgba(242, 236, 225, 0.05); }
   .scheda { display: grid; gap: 4px; justify-items: start; min-height: 64px; padding: 12px 14px; border: 1px solid var(--filo-forte); border-radius: 4px;
     text-align: left; transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s; }
   .scheda span { font-size: 1.125rem; font-weight: 600; }
   .scheda small { font-size: 0.8125rem; color: var(--crema-2); }
-  .scheda:hover { border-color: var(--crema); }
+  @media (hover: hover) { .scheda:hover { border-color: var(--crema); } }
   .scheda[aria-pressed="true"] { background: var(--crema); border-color: var(--crema); color: var(--nero); }
   .scheda[aria-pressed="true"] small { color: var(--nero-3); }
 

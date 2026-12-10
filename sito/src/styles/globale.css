@@ -91,9 +91,17 @@ html.mappa-in-vista .grana { mix-blend-mode: normal; animation: none; opacity: 0
 }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn-chiama { background: var(--lime); color: var(--nero); box-shadow: 0 0 0 0 rgba(140, 198, 62, 0.5); }
-.btn-chiama:hover { background: var(--lime-su); }
+@media (hover: hover) { .btn-chiama:hover { background: var(--lime-su); } }
 .btn-vuoto { border: 1px solid var(--filo-forte); color: var(--crema); }
-.btn-vuoto:hover { background: var(--crema); color: var(--nero); }
+@media (hover: hover) { .btn-vuoto:hover { background: var(--crema); color: var(--nero); } }
+/* ---------- Tocco (il telefono è il target principale) ----------
+   Gli stati :hover valgono solo col mouse (@media (hover: hover)): sul telefono restavano accesi dopo il tocco.
+   Al loro posto una pressione breve sotto il dito, e niente riquadro azzurro di sistema di Android. */
+a, button, summary, label, [role="button"] { -webkit-tap-highlight-color: transparent; }
+.btn:active { transform: translate(var(--x), var(--y)) scale(0.965); transition-duration: 0.12s; }
+.btn-chiama:active { background: var(--lime-su); }
+.btn-vuoto:active { background: rgba(242, 236, 225, 0.12); color: var(--crema); }
+.navi a:active, .indice a:active, .piede-griglia a:active, .piede-legale a:active, .piede-pref:active { color: var(--crema); opacity: 0.7; }
 .btn-chiama .anello { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--nero); }
 .btn-chiama .anello::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid var(--nero); animation: anello 2s var(--ease) infinite; }
 @keyframes anello { from { transform: scale(0.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
@@ -113,8 +121,10 @@ html.mappa-in-vista .grana { mix-blend-mode: normal; animation: none; opacity: 0
 .navi { display: none; gap: 34px; font-size: 0.9375rem; }
 .navi a { position: relative; color: var(--crema-2); transition: color 0.3s; }
 .navi a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: var(--lime); transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease); }
-.navi a:hover, .navi a[aria-current="page"] { color: var(--crema); }
-.navi a:hover::after, .navi a[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
+.navi a[aria-current="page"] { color: var(--crema); }
+@media (hover: hover) { .navi a:hover { color: var(--crema); } }
+.navi a[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
+@media (hover: hover) { .navi a:hover::after { transform: scaleX(1); transform-origin: left; } }
 .testa-destra { display: flex; align-items: center; gap: 10px; }
 .testa .btn { min-height: 44px; padding: 0 20px; font-size: 0.9375rem; }
 .testa .btn-chiama { display: none; }
@@ -174,7 +184,7 @@ html.mappa-in-vista .grana { mix-blend-mode: normal; animation: none; opacity: 0
 .piede-griglia { display: grid; gap: 32px; grid-template-columns: 1fr 1fr; font-size: 0.9375rem; color: var(--crema-2); }
 .piede-griglia h2 { font: 500 0.8125rem/1 var(--sans); color: var(--muto); margin: 0 0 12px; }
 .piede-griglia p { margin: 0; }
-.piede-griglia a:hover { color: var(--lime); }
+@media (hover: hover) { .piede-griglia a:hover { color: var(--lime); } }
 .piede-fondo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--filo); font-size: 0.8125rem; color: var(--muto); }
 @media (min-width: 900px) { .piede { padding-bottom: 48px; } .piede-griglia { grid-template-columns: repeat(4, 1fr); } }
 
@@ -201,7 +211,7 @@ html.mappa-in-vista .grana { mix-blend-mode: normal; animation: none; opacity: 0
 
 /* "Preferenze cookie" nel piè di pagina: sembra un link, è un bottone (apre il riquadro dei cookie) */
 .piede-pref { padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.piede-pref:hover, .piede-legale a:hover { color: var(--crema); }
+@media (hover: hover) { .piede-pref:hover, .piede-legale a:hover { color: var(--crema); } }
 
 /* <picture> aggiunto in build (scripts/picture.mjs) per le versioni AVIF/WebP: non deve cambiare l'impaginazione */
 picture { display: contents; }

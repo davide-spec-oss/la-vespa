@@ -1,6 +1,7 @@
 ---
 /* STORIA – "Cinema scuro". Testi e foto di storia.html (sito attuale): dal 2012 in Via Statue, il meccanico di Vespe,
    il logo, il locale, il forno, le materie prime. Capitoli con i numeri grandi, foto che si svelano, parallasse. */
+import Icona from "../components/Icona.astro";
 import Base from "../layouts/Base.astro";
 import Orari from "../components/pagine/Orari.astro";
 import Consegna from "../components/pagine/Consegna.astro";
@@ -196,7 +197,7 @@ const corta = (t: string) => t.split(":")[0].trim();
         <h2 class="info-titolo">Dove</h2>
         <p class="info-dove">{INFO.indirizzo}<br>{INFO.citta}</p>
         <a class="link" href={url("contatti.html")}><span>Come arrivare</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+          <Icona nome="destra" /></a>
       </div>
     </div>
   </section>
@@ -319,7 +320,7 @@ const corta = (t: string) => t.split(":")[0].trim();
   .chiama-orari { margin-top: clamp(28px, 4vw, 44px); max-width: 44ch; }
   .chiama-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 40px; }
   .chiama-numero { display: inline-flex; align-items: center; min-height: 48px; font-size: clamp(1.75rem, 6vw, 2.6rem); font-weight: 600; letter-spacing: -.01em; transition: color .3s; }
-  .chiama-numero:hover { color: var(--lime); }
+  @media (hover: hover) { .chiama-numero:hover { color: var(--lime); } }
 
   /* ---- 8. Info ---- */
   .info { padding-block: clamp(80px, 12vw, 150px); border-top: 1px solid var(--filo); }
@@ -327,10 +328,11 @@ const corta = (t: string) => t.split(":")[0].trim();
   .info-titolo { margin: 0 0 18px; font: italic 500 clamp(1.75rem, 4vw, 2.3rem)/1.1 var(--serif); }
   .info-dove { margin: 0 0 8px; font-size: 1.0625rem; color: var(--crema-2); }
   .link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--crema); }
+  .link:active { opacity: .7; }
   .link span { text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 6px; transition: text-decoration-color .3s; }
   .link svg { width: 18px; height: 18px; transition: transform .4s var(--ease); }
-  .link:hover span { text-decoration-color: var(--crema); }
-  .link:hover svg { transform: translateX(4px); }
+  @media (hover: hover) { .link:hover span { text-decoration-color: var(--crema); } }
+  @media (hover: hover) { .link:hover svg { transform: translateX(4px); } }
   @media (min-width: 900px) { .info-griglia { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(32px, 4vw, 72px); } }
 </style>
 

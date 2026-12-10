@@ -20,6 +20,9 @@ let lenis: Lenis | null = null;
 export const scorri = (dove: string | HTMLElement | number) =>
   lenis ? lenis.scrollTo(dove as never, { offset: -8 }) : (typeof dove === "number" ? scrollTo(0, dove) : (typeof dove === "string" ? document.querySelector(dove) : dove)?.scrollIntoView());
 
+/* Safari su iPhone mostra lo stato :active (la "pressione" dei bottoni, globale.css) solo se la pagina ascolta il tocco */
+document.addEventListener("touchstart", () => {}, { passive: true });
+
 type Scena = () => void | (() => void);
 const scene = new Map<string, Scena[]>();        // per pagina: gli script di pagina girano una volta sola, le scene a ogni visita
 const qui = (pagina: string) => !!document.querySelector(`[data-pagina="${pagina}"]`);

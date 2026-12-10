@@ -151,7 +151,8 @@ const indice = [
   .legale-indice a { position: relative; display: flex; align-items: center; gap: 16px; min-height: 52px; color: var(--crema-2); transition: color .3s, padding-left .5s var(--ease); }
   .legale-indice a .cifre { font-size: .875rem; color: var(--muto); }
   .legale-indice a::before { content: ""; position: absolute; left: 0; top: 50%; width: 10px; height: 1px; background: var(--crema); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
-  .legale-indice a:hover, .legale-indice a[aria-current="true"] { color: var(--crema); }
+  .legale-indice a[aria-current="true"] { color: var(--crema); }
+  @media (hover: hover) { .legale-indice a:hover { color: var(--crema); } }
   .legale-indice a[aria-current="true"] { padding-left: 20px; }
   .legale-indice a[aria-current="true"]::before { transform: scaleX(1); }
 
@@ -171,7 +172,7 @@ const indice = [
   .legale-testo b { font-weight: 600; color: var(--crema); }
   .legale-testo a:not(.btn) { color: var(--crema); text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 4px;
     overflow-wrap: anywhere; transition: text-decoration-color .3s; }
-  .legale-testo a:not(.btn):hover { text-decoration-color: var(--crema); }
+  @media (hover: hover) { .legale-testo a:not(.btn):hover { text-decoration-color: var(--crema); } }
 
   .legale-tabella { margin: 24px 0 28px; overflow-x: auto; border: 1px solid var(--filo); border-radius: 4px; -webkit-overflow-scrolling: touch; }
   .legale-tabella table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: .9375rem; line-height: 1.5; }

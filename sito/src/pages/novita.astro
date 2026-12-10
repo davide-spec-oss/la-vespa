@@ -251,7 +251,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
 
   .capitoli-vuoto { max-width: 30ch; font: italic 400 clamp(1.5rem, 4.6vw, 2.6rem)/1.2 var(--serif); color: var(--crema-2); }
   .capitoli-vuoto a { color: var(--crema); text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 1px; text-underline-offset: .18em; }
-  .capitoli-vuoto a:hover { color: var(--lime); }
+  @media (hover: hover) { .capitoli-vuoto a:hover { color: var(--lime); } }
 
   /* ---- le pizze di stagione senza foto ---- */
   .carta { padding-block: clamp(40px, 8vw, 96px) clamp(60px, 10vw, 120px); }
@@ -305,7 +305,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   .chiama-numero-box { margin: clamp(28px, 5vw, 56px) 0 22px; }
   .chiama-numero { display: inline-block; font-size: clamp(3rem, 14.5vw, 12rem); line-height: .9; font-weight: 600; letter-spacing: -.03em; color: var(--lime);
     transform: translate(var(--x, 0), var(--y, 0)); transition: transform .5s var(--ease), color .3s; }
-  .chiama-numero:hover { color: var(--lime-su); }
+  @media (hover: hover) { .chiama-numero:hover { color: var(--lime-su); } }
   .chiama-stato { margin: 0 0 10px; font-weight: 600; }
   .chiama-orari { max-width: 46ch; }
   .info-tre { display: grid; gap: 40px; margin-top: clamp(64px, 10vw, 120px); padding-top: 32px; border-top: 1px solid var(--filo); }
@@ -317,7 +317,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   .tabella [aria-current="date"] dt::after { content: " · oggi"; color: var(--muto); }
   .info-dove { margin: 0 0 6px; color: var(--crema-2); }
   .info-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--crema); text-decoration: underline; text-decoration-color: var(--filo-forte); text-underline-offset: 4px; }
-  .info-link:hover { text-decoration-color: var(--lime); }
+  @media (hover: hover) { .info-link:hover { text-decoration-color: var(--lime); } }
   @media (min-width: 900px) { .info-tre { grid-template-columns: repeat(3, 1fr); gap: 56px; } }
 </style>
 

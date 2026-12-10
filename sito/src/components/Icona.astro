@@ -1,0 +1,21 @@
+---
+/* Un solo set di icone per tutto il sito: viewBox 24, tratto 1,5, estremi e angoli tondi, colore del testo.
+   Le misure restano a chi le usa (es. ".voce-foto svg { width: 18px }"): gli attributi in più, compreso
+   quello degli stili della pagina (data-astro-cid-…), passano all'<svg>. */
+const TRATTI = {
+  giu: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  destra: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  esterna: '<path d="M7 17 17 7M9 7h8v8"/>',
+  prima: '<path d="M15 5l-7 7 7 7"/>',
+  dopo: '<path d="M9 5l7 7-7 7"/>',
+  lente: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  chiudi: '<path d="M6 6l12 12M18 6 6 18"/>',
+  foto: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  trascina: '<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'
+} as const;
+
+interface Props { nome: keyof typeof TRATTI; class?: string; [k: string]: unknown }
+const { nome, class: classe, ...resto } = Astro.props;
+---
+<svg {...resto} class:list={["icona", classe]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={TRATTI[nome]} />
