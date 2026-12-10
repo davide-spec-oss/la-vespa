@@ -132,8 +132,8 @@ const indice = [
   .avanzamento { position: fixed; left: 0; right: 0; top: 0; z-index: 52; height: 2px; pointer-events: none; }
   .avanzamento span { display: block; height: 100%; background: var(--crema); transform: scaleX(0); transform-origin: left; }
 
-  .legale { padding: calc(var(--h-header) + clamp(40px, 9vw, 120px)) 0 clamp(100px, 14vw, 180px); }
-  .legale-testa { padding-bottom: clamp(56px, 9vw, 112px); border-bottom: 1px solid var(--filo); }
+  .legale { padding: calc(var(--h-header) + clamp(40px, 9vw, 120px)) 0 var(--sp-sezione); }
+  .legale-testa { padding-bottom: var(--sp-blocco); border-bottom: 1px solid var(--filo); }
   .legale-testa .titolo { max-width: 9ch; margin-bottom: clamp(28px, 4vw, 48px); }
   .legale-sotto { display: grid; gap: 20px; }
   .legale-sotto .lede { max-width: 50ch; }
@@ -142,7 +142,7 @@ const indice = [
     .legale-sotto { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 48px; }
   }
 
-  .legale-corpo { display: grid; gap: clamp(48px, 7vw, 72px); padding-top: clamp(48px, 7vw, 96px); }
+  .legale-corpo { display: grid; grid-template-columns: minmax(0, 1fr);   /* la tabella dei cookie (min 600px) scorre nel suo riquadro, non allarga la pagina */ gap: clamp(48px, 7vw, 72px); padding-top: var(--sp-blocco); }
 
   /* indice */
   .legale-indice-titolo { margin: 0 0 14px; font: 500 .875rem/1 var(--sans); color: var(--crema-2); }

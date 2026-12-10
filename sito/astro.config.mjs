@@ -2,6 +2,7 @@ import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import { fileURLToPath } from "node:url";
 import { picture } from "./scripts/picture.mjs";
+import { tipografia } from "./scripts/tipografia.mjs";
 
 /* Indirizzo del sito. Su GitHub Pages li passa l'azione .github/workflows/pages.yml
    (es. SITO_URL=https://nome.github.io, SITO_BASE=/la-vespa). In locale il sito sta alla radice. */
@@ -12,9 +13,13 @@ export default defineConfig({
   site: SITO_URL,
   base: SITO_BASE,
   integrations: [react(), {
-    // dopo la build: foto in <picture> con AVIF/WebP (scripts/picture.mjs)
+    // dopo la build: foto in <picture> con AVIF/WebP e colore medio sotto le foto pigre (scripts/picture.mjs)
     name: "foto-leggere",
-    hooks: { "astro:build:done": ({ dir, logger }) => logger.info(`${picture(fileURLToPath(dir), SITO_BASE)} foto in <picture> con AVIF/WebP`) }
+    hooks: { "astro:build:done": async ({ dir, logger }) => logger.info(`${await picture(fileURLToPath(dir), SITO_BASE)} foto in <picture> con AVIF/WebP`) }
+  }, {
+    // dopo le foto: apostrofi tipografici e spazi non separabili nei soli testi (scripts/tipografia.mjs)
+    name: "tipografia",
+    hooks: { "astro:build:done": ({ dir, logger }) => logger.info(`tipografia italiana in ${tipografia(fileURLToPath(dir))} pagine`) }
   }],
   build: { format: "file" },
   /* le pagine del sito si scaricano in anticipo quando un loro link compare a schermo (a riposo, saltato con

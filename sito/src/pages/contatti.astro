@@ -24,7 +24,8 @@ const social = Object.entries(INFO.social || {}).filter(([, u]) => u);
 const [utente, dominio] = (INFO.email || "").split("@");
 const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || "img/locale/insegna.jpg";
 ---
-<Base pagina="contatti" titolo="Contatti e orari – La Vespa, pizzeria da asporto"
+<Base pagina="contatti" og={{ img: "img/og/contatti.jpg", alt: "Contatti e orari della Vespa: l’insegna verde su Via Statue" }}
+  titolo="Contatti e orari – La Vespa, pizzeria da asporto"
   descrizione={`Telefono, indirizzo, orari e costi di consegna della pizzeria La Vespa, ${INFO.indirizzo.replace(",", "")}, Mottinello Nuovo. ${r.chiuso}.`}>
 
   <!-- 1. Apertura: il numero grande -->
@@ -143,7 +144,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
 <style>
   /* ---- 1. Apertura ---- */
   .apre { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
-    padding: calc(var(--h-header) + 40px) 0 clamp(48px, 7vw, 96px); overflow: clip; }
+    padding: calc(var(--h-header) + 40px) 0 var(--sp-blocco); overflow: clip; }
   .apre-luce { position: absolute; left: 50%; bottom: -32%; width: 140vmax; height: 80%; transform: translateX(-50%); pointer-events: none;
     background: radial-gradient(closest-side, rgba(255, 122, 46, .26), rgba(255, 122, 46, 0) 70%); animation: respiro 4s ease-in-out infinite alternate; }
   @keyframes respiro { from { opacity: .6; } to { opacity: 1; } }
@@ -176,7 +177,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
   @media (max-height: 620px) { .apre { min-height: 0; } .numero { font-size: min(15vw, 16svh); } }
 
   /* ---- 2. Recapiti ---- */
-  .recapiti { padding-block: clamp(100px, 15vw, 200px); border-top: 1px solid var(--filo); }
+  .recapiti { padding-block: var(--sp-sezione); border-top: 1px solid var(--filo); }
   .recapiti-griglia { display: grid; gap: clamp(64px, 10vw, 96px); }
   .foto { margin: 0; }
   .foto-quadro { position: relative; overflow: clip; border-radius: 4px; background: var(--nero-3); aspect-ratio: 4 / 5; }
@@ -214,7 +215,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
   @media (hover: hover) { .link:hover svg { transform: translate(3px, -3px); } }
 
   /* ---- 3. Come arrivare ---- */
-  .arrivare { padding-block: clamp(100px, 14vw, 180px) clamp(80px, 12vw, 160px); border-top: 1px solid var(--filo); }
+  .arrivare { padding-block: var(--sp-sezione) var(--sp-medio); border-top: 1px solid var(--filo); }
   .arrivare .titolo-2 { margin-bottom: clamp(36px, 6vw, 64px); }
   .mappa-cornice { --px: 76%; --py: 22%; position: relative; min-height: min(480px, 60svh); display: flex; overflow: clip; border-radius: 6px;
     background: var(--nero-2); border: 1px solid var(--filo); }

@@ -13,6 +13,7 @@ import Formati from "../components/home/Formati.astro";
 import "../components/home/palco.css";
 import { INFO, MENU, FOTO, url, vociListino } from "../lib/dati";
 import { riepilogo, GIORNI } from "../lib/orari";
+import { immagine } from "../components/novita/aiuti";   // misure vere dei JPEG (width/height e srcset), solo in build
 
 const r = riepilogo(INFO.orari);
 const foto = FOTO.galleria.filter((f) => f.vetrina !== false).slice(0, 8);
@@ -53,7 +54,7 @@ const dati3d = {
   formati: MENU.formati || null
 };
 ---
-<Base pagina="home" titolo="La Vespa – Pizzeria da asporto a Mottinello Nuovo" descrizione="Pizza sottile cotta nel forno a legna, da asporto e a domicilio. Via Statue 147, Mottinello Nuovo. Si ordina al telefono o alla cassa.">
+<Base pagina="home" og={{ img: "img/og/home.jpg", alt: "La Vespa, pizzeria da asporto: il fuoco nel forno a legna" }} titolo="La Vespa – Pizzeria da asporto a Mottinello Nuovo" descrizione="Pizza sottile cotta nel forno a legna, da asporto e a domicilio. Via Statue 147, Mottinello Nuovo. Si ordina al telefono o alla cassa.">
   <link slot="testa" rel="preload" as="image" href={url("img/forno/forno-loop.jpg")}>
   <script type="application/json" id="dati-3d" set:html={JSON.stringify(dati3d)} />
 
@@ -156,14 +157,16 @@ const dati3d = {
         <h2 class="titolo-2" id="titolo-pizze" data-righe>Appena uscite <em>dal forno</em></h2>
       </div>
       <ol class="pizze-fila">
-        {foto.map((f, i) => (
+        {foto.map((f, i) => { const im = immagine(f.file); return (
           <li class="pizza">
             <figure>
-              <div class="pizza-foto"><img src={url(f.file)} alt={f.testo} loading="lazy" decoding="async"></div>
+              <div class="pizza-foto"><img src={im.src} srcset={im.srcset} width={im.w} height={im.h}
+                sizes="(min-width: 1467px) 440px, (min-width: 900px) 30vw, (max-height: 620px) 300px, (min-width: 584px) 420px, 72vw"
+                alt={f.testo} loading="lazy" decoding="async"></div>
               <figcaption><span class="cifre">{String(i + 1).padStart(2, "0")}</span>{f.testo}</figcaption>
             </figure>
           </li>
-        ))}
+        ); })}
       </ol>
       <div class="pizze-avanzamento" aria-hidden="true"><span></span></div>
     </div>
@@ -257,7 +260,7 @@ const dati3d = {
   }
 
   /* ---- 2. Le quattro cose ---- */
-  .fatti { padding-block: clamp(90px, 14vw, 170px) clamp(40px, 6vw, 80px); }
+  .fatti { padding-block: var(--sp-sezione) var(--sp-stretto); }
   .fatti-elenco { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--filo); }
   .fatti-elenco li { display: grid; align-content: start; gap: 8px; padding: 22px 14px 26px 0; border-bottom: 1px solid var(--filo); }
   .fatti-elenco li:nth-child(odd) { border-right: 1px solid var(--filo); }
@@ -273,7 +276,7 @@ const dati3d = {
   }
 
   /* ---- 5. Numeri ---- */
-  .numeri { padding-block: clamp(110px, 16vw, 200px); }
+  .numeri { padding-block: var(--sp-sezione); }
   .numeri .titolo-2 { max-width: 14ch; }
   .numeri-griglia { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: clamp(44px, 7vw, 88px) 0; border-top: 1px solid var(--filo); }
   .numeri-griglia div { padding-top: 20px; }
@@ -281,7 +284,7 @@ const dati3d = {
   .numeri-griglia dt { font-size: .875rem; color: var(--crema-2); margin-bottom: 8px; }
 
   /* ---- 6. Stagione ---- */
-  .stagione { padding-block: clamp(90px, 13vw, 170px); overflow: clip; }
+  .stagione { padding-block: var(--sp-sezione); overflow: clip; }
   .nastro { margin: clamp(36px, 6vw, 80px) 0; border-block: 1px solid var(--filo); padding: clamp(14px, 2vw, 26px) 0; }
   .nastro-riga { display: flex; width: max-content; margin: 0; font: italic 500 clamp(3.6rem, 13vw, 11rem)/1 var(--serif); letter-spacing: -.02em; will-change: transform; }
   .nastro-riga span { display: inline-flex; align-items: center; gap: .35em; padding-right: .35em; }
@@ -294,7 +297,7 @@ const dati3d = {
   .forno-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; will-change: transform; }
   .forno-foto::after { content: ""; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(180deg, rgba(11,9,7,.55) 0%, rgba(11,9,7,0) 30%, rgba(11,9,7,.2) 55%, rgba(11,9,7,.96) 100%); }
-  .forno-testo { position: relative; margin-top: -38%; padding-bottom: clamp(80px, 12vw, 160px); }
+  .forno-testo { position: relative; margin-top: -38%; padding-bottom: var(--sp-medio); }
   .forno-testo .lede { margin-top: 20px; }
   @media (min-width: 900px) {
     .forno-foto { aspect-ratio: 16 / 9; max-height: 100svh; width: 100%; }
@@ -317,7 +320,7 @@ const dati3d = {
   @media (max-height: 620px) { .pizza { width: min(40vw, 300px); } .pizza-foto { aspect-ratio: 4 / 3; } }
 
   /* ---- 10. Locale ---- */
-  .locale { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: clamp(110px, 16vw, 200px); }
+  .locale { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: var(--sp-sezione); }
   .locale-foto { margin: 0; min-height: 0; aspect-ratio: 3 / 4; max-height: 82svh; overflow: clip; border-radius: 4px; background: var(--nero-3); }
   .locale-foto img { width: 100%; height: 115%; object-fit: cover; will-change: transform; }
   .locale-testo .lede { margin: 22px 0 30px; }
@@ -328,7 +331,7 @@ const dati3d = {
   }
 
   /* ---- 11. Chiama ---- */
-  .chiama { position: relative; padding-block: clamp(110px, 18vw, 240px); overflow: clip; }
+  .chiama { position: relative; padding-block: var(--sp-sezione-forte); overflow: clip; }
   .chiama-luce { position: absolute; left: 50%; top: 55%; width: 120vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
     background: radial-gradient(closest-side, rgba(255,122,46,.22), transparent 70%); }
   .chiama .wrap { position: relative; }
@@ -337,7 +340,7 @@ const dati3d = {
   .chiama-orari { max-width: 46ch; }
 
   /* ---- 12. Orari, consegna, dove ---- */
-  .info { display: grid; gap: 36px; padding-block: 8px clamp(80px, 12vw, 140px); font-size: .9375rem; }
+  .info { display: grid; gap: 36px; padding-block: 8px var(--sp-medio); font-size: .9375rem; }
   .info h2 { font: 500 .8125rem/1 var(--sans); color: var(--muto); margin: 0 0 14px; }
   .info dl { margin: 0; border-top: 1px solid var(--filo); }
   .info dl div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--filo); }

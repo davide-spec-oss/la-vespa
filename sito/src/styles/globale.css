@@ -26,6 +26,13 @@
   --h-header: 64px;
   --h-barra: 68px;           /* barra "Chiama" fissa in basso sul telefono */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* spazi verticali: una scala sola per tutte le pagine (sul telefono 40 · 56 · 80 · 96 · 120 px) */
+  --sp-stretto: clamp(40px, 6vw, 80px);          /* tra un blocco e il successivo dentro la stessa sezione */
+  --sp-blocco: clamp(56px, 9vw, 112px);           /* fine delle aperture, blocchi minori */
+  --sp-medio: clamp(80px, 12vw, 160px);           /* chiusure di sezione, piè di pagina */
+  --sp-sezione: clamp(96px, 15vw, 200px);         /* tra una sezione e l'altra */
+  --sp-sezione-forte: clamp(120px, 18vw, 240px);  /* le sezioni "Chiama" e i grandi stacchi */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -68,6 +75,8 @@ html.mappa-in-vista .grana { mix-blend-mode: normal; animation: none; opacity: 0
   font: italic 500 clamp(2.9rem, 12.5vw, 10.5rem)/0.92 var(--serif);
   letter-spacing: -0.02em; margin: 0; text-wrap: balance;
 }
+/* virgolette e punteggiatura fuori dal margine (Safari), crenatura sempre accesa */
+.titolo, .titolo-2 { hanging-punctuation: first allow-end; font-kerning: normal; }
 .titolo em, .titolo-2 em { font-style: normal; font-weight: 400; color: var(--brace-2); }
 .titolo-2 { font: italic 500 clamp(2.3rem, 8.4vw, 6.6rem)/0.98 var(--serif); letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
 .occhiello {
@@ -139,6 +148,12 @@ a, button, summary, label, [role="button"] { -webkit-tap-highlight-color: transp
   .apri-indice { display: none; }
   .testa .btn-chiama { display: inline-flex; }
 }
+/* sul computer un link tel: non chiama nessuno: il bottone mostra il numero al posto della parola */
+.testa-numero { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .testa-parola { display: none; }
+  .testa-numero { display: inline; font-size: 1rem; font-weight: 600; letter-spacing: 0.01em; }
+}
 
 /* ---------- Indice a tutto schermo (telefono) ---------- */
 .indice {
@@ -179,7 +194,7 @@ a, button, summary, label, [role="button"] { -webkit-tap-highlight-color: transp
 [data-aperto="true"] .punto { background: var(--lime); box-shadow: 0 0 12px var(--lime); }
 
 /* ---------- Piede ---------- */
-.piede { position: relative; padding: clamp(80px, 12vw, 160px) 0 calc(var(--h-barra) + 48px); border-top: 1px solid var(--filo); overflow: clip; }
+.piede { position: relative; padding: var(--sp-medio) 0 calc(var(--h-barra) + 48px); border-top: 1px solid var(--filo); overflow: clip; }
 .piede-grande { font: italic 500 clamp(4.5rem, 24vw, 22rem)/0.8 var(--serif); letter-spacing: -0.04em; margin: 0 0 clamp(40px, 6vw, 80px); color: var(--crema); white-space: nowrap; }
 .piede-griglia { display: grid; gap: 32px; grid-template-columns: 1fr 1fr; font-size: 0.9375rem; color: var(--crema-2); }
 .piede-griglia h2 { font: 500 0.8125rem/1 var(--sans); color: var(--muto); margin: 0 0 12px; }
@@ -208,6 +223,25 @@ a, button, summary, label, [role="button"] { -webkit-tap-highlight-color: transp
 ::view-transition-new(root) { animation: 0.6s var(--ease) 0.15s both entra; }
 @keyframes esci { to { opacity: 0; transform: scale(0.985); filter: brightness(0.4); } }
 @keyframes entra { from { opacity: 0; transform: translateY(24px); } }
+/* intestazione e barra "Chiama" restano ferme durante il cambio pagina (transition:name in Base.astro):
+   niente movimento né dissolvenza, la vecchia sparisce e resta la nuova */
+::view-transition-group(testa), ::view-transition-group(barra),
+::view-transition-new(testa), ::view-transition-new(barra) { animation: none !important; }
+::view-transition-old(testa), ::view-transition-old(barra) { display: none; animation: none !important; }
+/* con "riduci movimento" Astro spegne ogni animazione del cambio pagina: resta solo una dissolvenza breve */
+@media (prefers-reduced-motion: reduce) {
+  :root::view-transition-old(root) { animation: 0.18s ease-out both sfuma !important; }
+  :root::view-transition-new(root) { animation: 0.24s ease-out 0.06s both sfuma reverse !important; }
+}
+@keyframes sfuma { to { opacity: 0; } }
+
+/* foto pigre (loading="lazy"): si vede il loro colore medio sul contenitore (scripts/picture.mjs), poi la foto
+   arriva in dissolvenza. La classe .arrivata la mette movimento.ts al "load" (o all'errore, o se era già in cache);
+   senza JS (o prima che parta, html senza .foto-pigre) le foto restano sempre visibili.
+   :where() = peso zero: le regole che già decidono l'opacità di una foto (es. .riserva del 3D) vincono. */
+:where(.foto-pigre img[loading="lazy"]:not(.arrivata)) { opacity: 0; }
+:where(img[loading="lazy"]) { transition: opacity 0.6s var(--ease); }
+@media (prefers-reduced-motion: reduce) { :where(img[loading="lazy"]) { transition: none; } }
 
 /* "Preferenze cookie" nel piè di pagina: sembra un link, è un bottone (apre il riquadro dei cookie) */
 .piede-pref { padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -215,3 +249,16 @@ a, button, summary, label, [role="button"] { -webkit-tap-highlight-color: transp
 
 /* <picture> aggiunto in build (scripts/picture.mjs) per le versioni AVIF/WebP: non deve cambiare l'impaginazione */
 picture { display: contents; }
+
+/* ---------- Stampa (il listino ha le sue regole in menu.astro) ----------
+   carta bianca, testo nero, via tutto quello che sullo schermo è fisso, animato o solo decorativo */
+@media print {
+  @page { margin: 12mm 12mm 14mm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  .testa, .barra, .indice, .salta, .grana, .sipario, .consenso, .anteprima, .piede, video, canvas, dialog { display: none !important; }
+  * { box-shadow: none !important; text-shadow: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+  .occhiello { color: #000; }
+  .occhiello::before { background: #000; }
+}

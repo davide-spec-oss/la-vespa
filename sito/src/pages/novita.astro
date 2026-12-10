@@ -24,6 +24,8 @@ const st = MENU.stagione;
 // si confronta la prima parola ("radicchio tardivo" segna anche "radicchio di Treviso")
 const diStagione = (st.ingredienti || []).map((x) => x.toLowerCase().split(/\s+/)[0]);
 const eDiStagione = (x: string) => diStagione.some((s) => x.toLowerCase().includes(s));
+// il sapore (prima parola dell'ingrediente di stagione) decide il colore della sottolineatura: zucca arancio, radicchio viola
+const sapore = (x: string) => diStagione.find((s) => x.toLowerCase().includes(s));
 
 /* le pizze di stagione: stagione.pizze + quelle del listino con stagionale: true (come js/main.js → pizzeStagione) */
 type PizzaS = Pizza & { stagionale?: boolean };
@@ -47,7 +49,8 @@ const GLIFI: Record<string, [string, string]> = { vegetariana: ["V", "Vegetarian
 const VELOCITA = [1, 0.55, 0.85, 0.4, 0.7, 0.6, 0.9];
 const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
 ---
-<Base pagina="novita" titolo="Novità di stagione – La Vespa, pizzeria da asporto"
+<Base pagina="novita" og={{ img: "img/og/novita.jpg", alt: "Le pizze di stagione della Vespa: radicchio tardivo, pancetta e funghi" }}
+  titolo="Novità di stagione – La Vespa, pizzeria da asporto"
   descrizione="Le pizze di stagione della Vespa, pizzeria da asporto in Via Statue 147 a Mottinello Nuovo: ingredienti del periodo e prodotti del territorio. Si ordinano al telefono o alla cassa.">
 
   <!-- 1. Apertura: la ruota delle pizze di stagione gira piano, la stagione al centro -->
@@ -111,7 +114,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
               {(p.ingredienti || []).length > 0 && (
                 <p class="carta-ingr">{(p.ingredienti || []).map((x, j) => (
                   <>{j > 0 && ", "}{eDiStagione(x)
-                    ? <span class="di-stagione">{j === 0 ? maiuscola(x) : x}<span class="sr"> (di stagione)</span></span>
+                    ? <span class="di-stagione" data-sapore={sapore(x)}>{j === 0 ? maiuscola(x) : x}<span class="sr"> (di stagione)</span></span>
                     : (j === 0 ? maiuscola(x) : x)}</>
                 ))}</p>
               )}
@@ -203,7 +206,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
 
 <style>
   /* ---- 1. Apertura ---- */
-  .testa-n { position: relative; overflow: clip; padding: calc(var(--h-header) + 8px) 0 clamp(88px, 14vw, 160px); }
+  .testa-n { position: relative; overflow: clip; padding: calc(var(--h-header) + 8px) 0 var(--sp-sezione); }
   .testa-n-luce { position: absolute; left: 50%; top: 28%; width: 120vmax; height: 80vmax; transform: translate(-50%, -50%); pointer-events: none;
     background: radial-gradient(closest-side, rgba(255,122,46,.16), transparent 70%); }
   .testa-n-griglia { position: relative; display: grid; }
@@ -242,7 +245,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   }
 
   /* ---- 2. Capitoli: l'introduzione (i capitoli in components/novita/Capitolo.astro) ---- */
-  .capitoli-testa { padding-block: clamp(100px, 16vw, 200px) clamp(56px, 9vw, 110px); }
+  .capitoli-testa { padding-block: var(--sp-sezione) var(--sp-blocco); }
   .capitoli-testa .titolo-2 { max-width: 12ch; margin-bottom: 0; }
   .capitoli-testa .lede { margin-top: 28px; }
   .nota-anteprima { max-width: 62ch; margin: 32px 0 0; padding-top: 18px; border-top: 1px solid var(--filo); font-size: .875rem; color: var(--muto); }
@@ -254,7 +257,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   @media (hover: hover) { .capitoli-vuoto a:hover { color: var(--lime); } }
 
   /* ---- le pizze di stagione senza foto ---- */
-  .carta { padding-block: clamp(40px, 8vw, 96px) clamp(60px, 10vw, 120px); }
+  .carta { padding-block: var(--sp-stretto) var(--sp-blocco); }
   .carta-elenco { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--filo); }
   .carta-voce { padding: 20px 0 18px; border-bottom: 1px solid var(--filo); }
   .carta-riga { display: flex; align-items: baseline; gap: 10px; }
@@ -263,13 +266,14 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   .carta-prezzo { margin: 0; font-size: 1.25rem; font-weight: 600; white-space: nowrap; }
   .carta-ingr { margin: 6px 0 0; font-size: .9375rem; color: var(--crema-2); }
   .carta-ingr .di-stagione { color: var(--crema); border-bottom: 1px solid var(--brace-2); }
+  .carta-ingr .di-stagione[data-sapore="radicchio"] { border-bottom-color: #c0628e; }   /* viola radicchio tardivo */
   .carta-nota { margin: 24px 0 0; font-size: .875rem; color: var(--muto); }
   .carta-voce .da-confermare { margin-top: 10px; }
   .glifo { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--filo-forte);
     font: 600 .6875rem/1 var(--sans); color: var(--crema-2); }
 
   /* ---- 4. Ingredienti ---- */
-  .filmato { padding-block: clamp(70px, 10vw, 140px); border-top: 1px solid var(--filo); }
+  .filmato { padding-block: var(--sp-medio); border-top: 1px solid var(--filo); }
   .filmato-griglia { display: grid; gap: 36px; align-items: center; }
   .filmato-nota { color: var(--muto); max-width: 34ch; margin-top: 18px; }
   .filmato-video { display: block; width: min(100%, 420px); aspect-ratio: 9 / 16; margin-inline: auto; border-radius: 6px;
@@ -281,7 +285,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
     /* accanto al video la colonna è stretta: il titolo pieno (fino a 6,6rem) usciva dai bordi tra 900 e 1280 px */
     .filmato .titolo-2 { font-size: clamp(2.3rem, 4.2vw, 4.4rem); }
   }
-  .ingr { padding-block: clamp(80px, 12vw, 160px) clamp(110px, 18vw, 220px); overflow: clip; }
+  .ingr { padding-block: var(--sp-medio) var(--sp-sezione-forte); overflow: clip; }
   .ingr .titolo-2 { max-width: 12ch; margin-bottom: 28px; }
   .ingr-elenco { list-style: none; margin: clamp(48px, 8vw, 100px) 0; padding: 0; border-bottom: 1px solid var(--filo); }
   .ingr-voce { position: relative; display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 12px;
@@ -297,7 +301,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   .piccolo { margin: 0 0 14px; font: 500 .8125rem/1.2 var(--sans); color: var(--muto); }
 
   /* ---- 5. Chiama ---- */
-  .chiama-n { position: relative; padding-block: clamp(110px, 18vw, 240px) clamp(80px, 12vw, 160px); border-top: 1px solid var(--filo); overflow: clip; }
+  .chiama-n { position: relative; padding-block: var(--sp-sezione-forte) var(--sp-medio); border-top: 1px solid var(--filo); overflow: clip; }
   .chiama-luce { position: absolute; left: 50%; top: 40%; width: 120vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
     background: radial-gradient(closest-side, rgba(255,122,46,.2), transparent 70%); }
   .chiama-n .wrap { position: relative; }

@@ -2,10 +2,19 @@
 //   <picture><source type="image/avif"…><source type="image/webp"…><img…></picture>
 // così il telefono scarica la versione più leggera (AVIF circa metà del JPG). Le pagine non vanno toccate a mano.
 // picture ha display: contents (globale.css): l'impaginazione resta identica.
+// Poi, per le foto JPG con loading="lazy": il loro colore medio (sharp) va come background-color sul contenitore
+// (il <div>/<figure> che le avvolge), così prima che arrivino si vede il loro colore e non un riquadro grigio;
+// la foto entra poi in dissolvenza (globale.css + movimento.ts). Le foto di riserva del 3D (.riserva) restano fuori.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-export function picture(dist, base = "/") {
+// sharp arriva con Astro; se mancasse, niente colori (le foto restano come sono)
+let sharp = null;
+try { sharp = (await import("sharp")).default; } catch { /* niente colori */ }
+
+const CONTENITORE_FOTO = /(<(?:div|figure)\b(?:[^>"']|"[^"]*"|'[^']*')*>)((?:<picture>(?:<source\b[^>]*>)*)?)(<img\b[^>]*>)/gi;
+
+export async function picture(dist, base = "/") {
   const pre = base.replace(/\/?$/, "/");
   const file = (u) => join(dist, decodeURIComponent(u.split(/[?#]/)[0]).replace(pre, "/").replace(/^\//, ""));
   const leggera = (u, fmt) => u.replace(/\.(jpe?g|png)(?=$|[?#])/i, `.${fmt}`);
@@ -27,7 +36,41 @@ export function picture(dist, base = "/") {
       n++;
       return `<picture><source type="image/avif" srcset="${set("avif")}"${sz}><source type="image/webp" srcset="${set("webp")}"${sz}>${tag}</picture>`;
     });
-    if (nuovo !== html) writeFileSync(p, nuovo);
+    const colorato = await coloriMedi(nuovo, file);
+    if (colorato !== html) writeFileSync(p, colorato);
   }
   return n;
+}
+
+/* colore medio di ogni foto, una volta sola per file */
+const colori = new Map();
+async function colore(percorso) {
+  if (!colori.has(percorso)) {
+    colori.set(percorso, (async () => {
+      try {
+        const { channels } = await sharp(percorso).stats();
+        return "#" + channels.slice(0, 3).map((c) => Math.round(c.mean).toString(16).padStart(2, "0")).join("");
+      } catch { return null; }
+    })());
+  }
+  return colori.get(percorso);
+}
+
+async function coloriMedi(html, file) {
+  if (!sharp) return html;
+  const trovati = [];
+  for (const m of html.matchAll(CONTENITORE_FOTO)) {
+    const img = m[3];
+    const src = (img.match(/\ssrc="([^"]*)"/i) || [])[1];
+    if (!src || !/\sloading="lazy"/i.test(img) || /\sclass="[^"]*\briserva\b/i.test(img) || !/\.jpe?g(?:$|[?#])/i.test(src)) continue;
+    const p = file(src);
+    if (existsSync(p)) trovati.push([m.index, m[1], await colore(p)]);
+  }
+  // dal fondo, così gli indici restano giusti
+  for (const [i, apre, c] of trovati.reverse()) {
+    if (!c) continue;
+    const nuovo = /\sstyle="/i.test(apre) ? apre.replace(/\sstyle="/i, ` style="background-color:${c};`) : apre.replace(/>$/, ` style="background-color:${c}">`);
+    html = html.slice(0, i) + nuovo + html.slice(i + apre.length);
+  }
+  return html;
 }

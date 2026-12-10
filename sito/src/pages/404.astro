@@ -28,7 +28,7 @@ const tel = `tel:${INFO.telefonoLink}`;
 
 <style>
   .perso { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
-    padding: calc(var(--h-header) + 40px) 0 clamp(56px, 9vw, 112px); overflow: clip; }
+    padding: calc(var(--h-header) + 40px) 0 var(--sp-blocco); overflow: clip; }
   .perso-luce { position: absolute; left: 50%; top: 42%; width: 120vmax; height: 80vmax; transform: translate(-50%, -50%); pointer-events: none;
     background: radial-gradient(closest-side, rgba(255, 122, 46, .22), rgba(255, 122, 46, 0) 70%); animation: brace-404 3s ease-in-out infinite alternate; }
   @keyframes brace-404 { from { opacity: .55; } to { opacity: 1; } }

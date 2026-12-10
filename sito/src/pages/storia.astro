@@ -34,7 +34,8 @@ const fatti = [
 /* didascalie corte: solo il nome, prima dei due punti */
 const corta = (t: string) => t.split(":")[0].trim();
 ---
-<Base pagina="storia" titolo="La nostra storia – La Vespa, pizzeria da asporto"
+<Base pagina="storia" og={{ img: "img/og/storia.jpg", alt: "La nostra storia: il forno a legna della Vespa, nel locale di Via Statue" }}
+  titolo="La nostra storia – La Vespa, pizzeria da asporto"
   descrizione="Dal 2012 La Vespa è la pizzeria da asporto di Via Statue 147 a Mottinello Nuovo: più di trent'anni nel settore, prodotti del territorio, mozzarella di latte veneto e farina di un mulino locale.">
   <link slot="testa" rel="preload" as="image" href={url(LOCALE.insegna)} imagesrcset={srcset(LOCALE.insegna, 540, 1200)} imagesizes="100vw">
 
@@ -219,17 +220,17 @@ const corta = (t: string) => t.split(":")[0].trim();
   @media (min-width: 1100px) { .tavola-quadro { aspect-ratio: 16 / 9; } }
 
   /* ---- 2. Racconto ---- */
-  .racconto { padding-top: clamp(110px, 18vw, 230px); }
+  .racconto { padding-top: var(--sp-sezione-forte); }
   .prosa-grande { margin: 0; max-width: 24ch; font: italic 400 clamp(1.8rem, 7vw, 4rem)/1.16 var(--serif); letter-spacing: -.01em; text-wrap: pretty; }
   .prosa-grande em { font-style: normal; color: var(--brace-2); }
 
-  .citazione { margin: clamp(80px, 13vw, 170px) 0 0; padding-block: clamp(56px, 9vw, 120px); border-block: 1px solid var(--filo); }
+  .citazione { margin: clamp(80px, 13vw, 170px) 0 0; padding-block: var(--sp-blocco); border-block: 1px solid var(--filo); }
   .citazione-testo { margin: 0; font: italic 500 clamp(2.6rem, 11.5vw, 9.5rem)/.98 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
 
   /* ---- 3. Tappe ---- */
-  .tappe { padding-block: clamp(110px, 16vw, 200px) clamp(40px, 6vw, 80px); }
+  .tappe { padding-block: var(--sp-sezione) var(--sp-stretto); }
   .tappe-lista { list-style: none; margin: clamp(24px, 4vw, 48px) 0 0; padding: 0; }
-  .tappa { position: relative; display: grid; gap: 18px; padding: clamp(28px, 5vw, 56px) 0 clamp(56px, 9vw, 110px); }
+  .tappa { position: relative; display: grid; gap: 18px; padding: clamp(28px, 5vw, 56px) 0 var(--sp-blocco); }
   .tappa-filo { position: absolute; inset: 0 0 auto; height: 1px; background: var(--filo); }
   .tappa-filo span { display: block; height: 100%; background: var(--crema-2); transform-origin: left; }
   .tappa-n { margin: 0; font-size: .875rem; color: var(--muto); }
@@ -255,7 +256,7 @@ const corta = (t: string) => t.split(":")[0].trim();
   .foto figcaption .cifre, .logo-tavola figcaption .cifre { flex: none; color: var(--muto); }
 
   /* ---- 4. Il locale ---- */
-  .locale { padding-block: clamp(100px, 15vw, 200px); border-top: 1px solid var(--filo); overflow-x: clip; }
+  .locale { padding-block: var(--sp-sezione); border-top: 1px solid var(--filo); overflow-x: clip; }
   .locale .titolo-2 { max-width: 13ch; margin-bottom: 28px; }
   .locale-griglia { display: grid; gap: clamp(64px, 10vw, 96px); margin-top: clamp(48px, 8vw, 104px); align-items: center; }
   .foto-banco .foto-quadro { aspect-ratio: 20 / 17; }
@@ -277,7 +278,7 @@ const corta = (t: string) => t.split(":")[0].trim();
   }
 
   /* ---- 5. Il forno ---- */
-  .forno { position: relative; padding-block: clamp(100px, 15vw, 200px); background: var(--nero-2); overflow: clip; }
+  .forno { position: relative; padding-block: var(--sp-sezione); background: var(--nero-2); overflow: clip; }
   .forno .wrap { position: relative; }
   .forno-luce { position: absolute; left: 28%; top: 62%; width: 120vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
     background: radial-gradient(closest-side, rgba(255, 122, 46, .2), rgba(255, 122, 46, 0) 70%); animation: brace-forno 3.4s ease-in-out infinite alternate; }
@@ -292,7 +293,7 @@ const corta = (t: string) => t.split(":")[0].trim();
   }
 
   /* ---- 6. La dispensa ---- */
-  .dispensa { padding-block: clamp(100px, 15vw, 200px); }
+  .dispensa { padding-block: var(--sp-sezione); }
   .dispensa-griglia { display: grid; gap: clamp(64px, 10vw, 104px); }
   .dispensa .titolo-2 { max-width: 11ch; }
   .fatti { list-style: none; margin: clamp(36px, 6vw, 56px) 0 40px; padding: 0; border-top: 1px solid var(--filo); }
@@ -310,7 +311,7 @@ const corta = (t: string) => t.split(":")[0].trim();
   }
 
   /* ---- 7. Chiusura ---- */
-  .chiama { position: relative; padding-block: clamp(120px, 18vw, 240px); overflow: clip; border-top: 1px solid var(--filo); }
+  .chiama { position: relative; padding-block: var(--sp-sezione-forte); overflow: clip; border-top: 1px solid var(--filo); }
   .chiama-luce { position: absolute; left: 50%; top: 60%; width: 120vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
     background: radial-gradient(closest-side, rgba(255, 122, 46, .2), rgba(255, 122, 46, 0) 70%); }
   .chiama .wrap { position: relative; }
@@ -323,7 +324,7 @@ const corta = (t: string) => t.split(":")[0].trim();
   @media (hover: hover) { .chiama-numero:hover { color: var(--lime); } }
 
   /* ---- 8. Info ---- */
-  .info { padding-block: clamp(80px, 12vw, 150px); border-top: 1px solid var(--filo); }
+  .info { padding-block: var(--sp-medio); border-top: 1px solid var(--filo); }
   .info-griglia { display: grid; gap: 64px; }
   .info-titolo { margin: 0 0 18px; font: italic 500 clamp(1.75rem, 4vw, 2.3rem)/1.1 var(--serif); }
   .info-dove { margin: 0 0 8px; font-size: 1.0625rem; color: var(--crema-2); }

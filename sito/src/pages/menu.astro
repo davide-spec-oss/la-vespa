@@ -102,6 +102,9 @@ const copertina = {
   testo: "Una pizza appena sfornata sulla pala, davanti alla bocca del forno a legna con la fiamma e la brace: radicchio tardivo, pancetta e funghi"
 };
 // la foto della stagione: tra quelle segnate stagione, quella che nomina più ingredienti di stagione
+// ingredienti di stagione sottolineati nel listino (come in Novità): zucca arancio, radicchio viola
+const saporiS = (S.ingredienti || []).map((x) => piano(x).split(" ")[0]);
+const sapore = (x: string) => saporiS.find((s) => piano(x).includes(s));
 const punti = (t: string) => S.ingredienti.filter((i) => piano(t).includes(piano(i).split(" ")[0])).length;   // prima parola: "radicchio tardivo" → radicchio
 const fotoStagione = FOTO.galleria.filter((f) => f.stagione && f.vetrina !== false)
   .reduce<(typeof FOTO.galleria)[number] | undefined>((m, f) => (!m || punti(f.testo) > punti(m.testo) ? f : m), undefined);
@@ -110,13 +113,27 @@ const imgStagione = fotoStagione ? immagine(fotoStagione.file) : null;
 /* ---------- orari ---------- */
 const ORDINE = [1, 2, 3, 4, 5, 6, 0];
 const orari = ORDINE.map((g) => { const o = INFO.orari[g]; return { g, giorno: GIORNI[g], ore: o ? `${o[0]}–${o[1]}` : "" }; });
+// per la stampa: giorni di fila con lo stesso orario in una riga ("Martedì–Venerdì 18:00–22:00")
+const orariStampa = orari.reduce<{ da: string; a: string; ore: string }[]>((g, o) => {
+  const u = g[g.length - 1], ore = o.ore || "chiuso";
+  if (u && u.ore === ore) u.a = o.giorno; else g.push({ da: o.giorno, a: o.giorno, ore });
+  return g;
+}, []).map((g) => `${g.da === g.a ? g.da : `${g.da}–${g.a}`} ${g.ore}`).join(" · ");
 
 const [testaS, codaS] = accento(S.nome || "");
 ---
-<Base pagina="menu" titolo="Menu e prezzi – La Vespa, pizzeria da asporto"
+<Base pagina="menu" og={{ img: "img/og/menu.jpg", alt: "Menu e prezzi della Vespa: una pizza appena sfornata sulla pala" }}
+  titolo="Menu e prezzi – La Vespa, pizzeria da asporto"
   descrizione={`Il listino della pizzeria La Vespa di Mottinello Nuovo: pizze ${elenco(MENU.categorie.map((c) => breve(c.nome).toLowerCase()))}, con i prezzi. Formati da ${elenco(formati.map((f) => f.cm))} cm.`}>
   <link slot="testa" rel="preload" as="image" href={url(copertina.file)}
     imagesrcset={`${url(copertina.mini)} 800w, ${url(copertina.file)} 1600w`} imagesizes="100vw">
+
+  <!-- Solo in stampa: chi è, dove, telefono e orari in testa al listino -->
+  <div class="stampa-testa">
+    <p class="stampa-nome">{INFO.nome}</p>
+    <p>Menu e prezzi · {INFO.indirizzo}, {INFO.citta} · Tel. <span class="cifre">{INFO.telefono}</span></p>
+    <p>Orari: {orariStampa} · {INFO.servizi.join(" · ")}</p>
+  </div>
 
   <!-- 1. Apertura: la pizza sulla pala, nel buio del forno -->
   <section class="apertura" aria-labelledby="titolo-menu">
@@ -187,7 +204,7 @@ const [testaS, codaS] = accento(S.nome || "");
             <h3 class="stagione-titolo" data-righe>{testaS}{codaS && <em>{codaS}</em>}</h3>
             {S.ingredienti.length > 0 && (
               <ul class="stagione-ingr" aria-label="Ingredienti di stagione">
-                {S.ingredienti.map((i) => <li>{maiuscola(i)}</li>)}
+                {S.ingredienti.map((i) => <li><span class="di-stagione" data-sapore={sapore(i)}>{maiuscola(i)}</span></li>)}
               </ul>
             )}
             {S.nota && <p class="stagione-nota" data-entra>{S.nota} <a class="sottolineato" href="#formati">Vedi i formati</a></p>}
@@ -222,7 +239,11 @@ const [testaS, codaS] = accento(S.nome || "");
                     <span class="puntini" aria-hidden="true"></span>
                     <span class="voce-prezzo cifre">{haPrezzo(p.prezzo) && <>{euro(p.prezzo)}<span class="sr"> euro</span></>}</span>
                   </p>
-                  {p.ingredienti && p.ingredienti.length > 0 && <p class="voce-ingr">{maiuscola(p.ingredienti.join(", "))}</p>}
+                  {p.ingredienti && p.ingredienti.length > 0 && <p class="voce-ingr">{p.ingredienti.map((x, j) => (
+                    <>{j > 0 && ", "}{sapore(x)
+                      ? <span class="di-stagione" data-sapore={sapore(x)}>{j === 0 ? maiuscola(x) : x}</span>
+                      : (j === 0 ? maiuscola(x) : x)}</>
+                  ))}</p>}
                   {p.confermare && <p class="conferma">da confermare</p>}
                 </li>
               ))}
@@ -503,7 +524,7 @@ const [testaS, codaS] = accento(S.nome || "");
   .apertura-luce { position: absolute; left: 30%; bottom: -26%; z-index: -2; width: 140vmax; height: 62%; transform: translateX(-50%); pointer-events: none;
     background: radial-gradient(closest-side, rgba(255,122,46,.24), transparent 70%); mix-blend-mode: screen; }
   .apertura-buio { position: absolute; inset: 0; z-index: -1; background: var(--nero); opacity: 0; pointer-events: none; }
-  .apertura-testo { position: relative; padding-top: calc(var(--h-header) + 48px); padding-bottom: clamp(40px, 7vw, 88px); }
+  .apertura-testo { position: relative; padding-top: calc(var(--h-header) + 48px); padding-bottom: var(--sp-stretto); }
   .apertura .titolo { font-size: clamp(4rem, 19vw, 12rem); margin-bottom: clamp(28px, 4vw, 48px); text-shadow: 0 2px 40px rgba(0,0,0,.35); }
   .apertura .titolo em { display: block; }
   .apertura-piede { display: grid; gap: 36px; }
@@ -568,7 +589,7 @@ const [testaS, codaS] = accento(S.nome || "");
 
   /* ---- 3. Listino ---- */
   /* colonna con lo spazio tra i blocchi: quelli nascosti dai filtri non lasciano buchi */
-  .listino { display: flex; flex-direction: column; gap: clamp(72px, 11vw, 140px); padding-top: clamp(64px, 11vw, 140px); padding-bottom: clamp(80px, 12vw, 160px); }
+  .listino { display: flex; flex-direction: column; gap: clamp(72px, 11vw, 140px); padding-top: var(--sp-blocco); padding-bottom: var(--sp-medio); }
   .listino > * { min-width: 0; }
 
   .stagione { display: grid; gap: 32px; }
@@ -604,6 +625,8 @@ const [testaS, codaS] = accento(S.nome || "");
     background: radial-gradient(circle at 1.5px 1.5px, var(--filo-forte) 1px, transparent 1.4px) 0 calc(100% - 4px) / 7px 3px repeat-x; }
   .voce-prezzo { flex: none; min-width: 4ch; text-align: right; font-size: 1.1875rem; font-weight: 600; line-height: 1.2; color: var(--crema); white-space: nowrap; }
   .voce-ingr { margin: 4px 0 0; max-width: 52ch; font-size: .9375rem; color: var(--crema-2); }
+  .di-stagione { color: var(--crema); border-bottom: 1px solid var(--brace-2); }
+  .di-stagione[data-sapore="radicchio"] { border-bottom-color: #c0628e; }   /* viola radicchio tardivo, come in Novità */
   .voce .conferma { margin: 6px 0 0; }
   .segno { flex: none; display: inline-grid; place-items: center; width: 19px; height: 19px; border: 1px solid var(--filo-forte); border-radius: 50%;
     font: 600 .625rem/1 var(--sans); color: var(--crema-2); }
@@ -643,7 +666,7 @@ const [testaS, codaS] = accento(S.nome || "");
   @media (hover: hover) and (pointer: fine) { .lf-aiuto { display: none; } }
   :global(html:has(.lf[open])) { overflow: hidden; }
 
-  .vuoto { display: grid; justify-items: start; gap: 28px; padding-top: clamp(40px, 8vw, 96px); border-top: 1px solid var(--filo-forte); }
+  .vuoto { display: grid; justify-items: start; gap: 28px; padding-top: var(--sp-stretto); border-top: 1px solid var(--filo-forte); }
   .vuoto-testo { margin: 0; max-width: 18ch; font: italic 500 clamp(2rem, 8vw, 3.6rem)/1.05 var(--serif); text-wrap: balance; }
 
   .legenda { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0; padding-top: 20px; border-top: 1px solid var(--filo); font-size: .875rem; color: var(--crema-2); }
@@ -660,7 +683,7 @@ const [testaS, codaS] = accento(S.nome || "");
   }
 
   /* ---- 4. Da bere ---- */
-  .bere { position: relative; padding-block: clamp(100px, 16vw, 200px); border-top: 1px solid var(--filo); overflow: clip; }
+  .bere { position: relative; padding-block: var(--sp-sezione); border-top: 1px solid var(--filo); overflow: clip; }
   .bere-luce { position: absolute; left: 50%; top: 30%; width: 130vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
     background: radial-gradient(closest-side, rgba(255, 122, 46, .1), transparent 70%); }
   .bere-testa { position: relative; }
@@ -748,7 +771,7 @@ const [testaS, codaS] = accento(S.nome || "");
   }
 
   /* ---- 5. Formati ---- */
-  .formati { padding-block: clamp(100px, 16vw, 200px); border-top: 1px solid var(--filo); }
+  .formati { padding-block: var(--sp-sezione); border-top: 1px solid var(--filo); }
   .formati .titolo-2 { max-width: 13ch; }
   .formati-griglia { display: grid; gap: clamp(48px, 7vw, 104px); margin-top: clamp(48px, 7vw, 88px); }
   .formati-disegno { margin: 0; }
@@ -798,7 +821,7 @@ const [testaS, codaS] = accento(S.nome || "");
   }
 
   /* ---- 6. Impasti, consegna, note ---- */
-  .info-tre { padding-bottom: clamp(100px, 14vw, 180px); }
+  .info-tre { padding-bottom: var(--sp-sezione); }
   .info-tre-griglia { display: grid; gap: 40px; }
   .info-col + .info-col { padding-top: 36px; border-top: 1px solid var(--filo); }
   .info-titolo { margin: 0 0 18px; font: italic 500 clamp(1.8rem, 5vw, 2.4rem)/1 var(--serif); }
@@ -818,7 +841,7 @@ const [testaS, codaS] = accento(S.nome || "");
   }
 
   /* ---- 7. Chiama ---- */
-  .chiama { position: relative; padding-block: clamp(120px, 18vw, 240px) clamp(100px, 14vw, 180px); border-top: 1px solid var(--filo); overflow: clip; }
+  .chiama { position: relative; padding-block: var(--sp-sezione-forte) var(--sp-sezione); border-top: 1px solid var(--filo); overflow: clip; }
   .chiama-luce { position: absolute; left: 50%; top: 40%; width: 120vmax; height: 90vmax; transform: translate(-50%, -50%); pointer-events: none;
     background: radial-gradient(closest-side, rgba(255, 122, 46, .2), transparent 70%); }
   .chiama .wrap { position: relative; }
@@ -831,6 +854,74 @@ const [testaS, codaS] = accento(S.nome || "");
   .oggi-segno { color: var(--crema-2); font-weight: 400; }
   .dove-indirizzo { margin: 0 0 24px; color: var(--crema-2); font-size: 1.0625rem; }
   @media (min-width: 900px) { .dove { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(48px, 8vw, 128px); } }
+
+  /* ---- Stampa: il listino su carta bianca, due colonne, senza foto, 3D, filtri e bottoni ---- */
+  .stampa-testa { display: none; }
+  @media print {
+    .stampa-testa { display: block; margin: 0 0 6mm; padding-bottom: 4mm; border-bottom: 1.5pt solid #000; }
+    .stampa-testa p { margin: 0; font-size: 9.5pt; line-height: 1.45; }
+    .stampa-testa .stampa-nome { margin-bottom: 1.5mm; font: italic 600 24pt/1 var(--serif); }
+    .apertura, .filtri, .b3, .stagione-foto, .formati-disegno, .chiama, .lf, .voce-foto, .vuoto, .bere-luce, .bere-testa .lede,
+    .sorso-arte, .sorso-note, .gruppo-aiuto, .fila-linea, .categoria-filo, .categoria-n { display: none !important; }
+    /* tutto visibile anche se le entrate animate non sono partite (stili in linea di GSAP e di SplitText) */
+    :global(main [style]) { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+    :global(main), :global(main *) { color: #000 !important; background-color: transparent !important; }
+    .categoria[hidden], .voce[hidden] { display: block !important; }
+    .stagione[hidden] { display: grid !important; }
+    .listino-area, .listino { display: block; padding: 0; }
+    .listino > * + * { margin-top: 7mm; }
+    .stagione { display: grid; gap: 2mm; break-inside: avoid; }
+    .stagione-titolo, .categoria-titolo { font-size: 17pt; }
+    .stagione-ingr { margin-top: 2mm; padding-top: 2mm; font-size: 11pt; border-color: #999; }
+    .stagione-nota { margin-top: 2mm; font-size: 9pt; }
+    .stagione-nota a { text-decoration: none; }
+    .categoria { display: block; padding-top: 3mm; border-top: 1pt solid #000; }
+    .categoria-testa { position: static; padding-bottom: 2mm; break-after: avoid; }
+    .categoria-testa::after { background: #999; }
+    .categoria-meta { margin-top: 1mm; font-size: 8.5pt; color: #444 !important; }
+    .voci { columns: 2; column-gap: 8mm; column-rule: .5pt solid #bbb; }
+    .voce { break-inside: avoid; padding: 1.6mm 0 1.4mm; border-bottom: .5pt solid #ddd; }
+    .voce-nome { font-size: 10.5pt; }
+    .voce-prezzo { font-size: 10.5pt; }
+    .voce-ingr { margin-top: .5mm; font-size: 8.5pt; line-height: 1.35; color: #333 !important; }
+    .puntini { height: auto; align-self: flex-end; margin-bottom: .35em; background: none !important; border-bottom: 1pt dotted #888; }
+    .segno { border-color: #000; }
+    .legenda { padding-top: 2mm; font-size: 8.5pt; border-color: #999; }
+    .bere { padding: 6mm 0 0; border-top: 1pt solid #000; break-before: auto; }
+    .bere-testa .titolo-2, .formati .titolo-2 { font-size: 17pt; max-width: none; }
+    .gruppo { display: block !important; margin-top: 4mm; break-inside: avoid; }
+    .gruppo-titolo { font-size: 13pt; }
+    .gruppo-conta { display: none; }
+    .fila-box { margin-top: 2mm; padding: 0; }
+    .fila { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2mm 6mm; padding: 0; overflow: visible; }
+    .sorso { display: block; border: 0; border-bottom: .5pt solid #ddd; border-radius: 0; break-inside: avoid; }
+    .sorso-testo { display: block; padding: 1mm 0; }
+    .sorso-testo > * { margin: 0; }
+    .sorso-nome { font-size: 11pt; }
+    .sorso-meta, .sorso-desc { font-size: 8.5pt; min-height: 0; }
+    .sorso-prezzo { padding-top: 0; font-size: 10pt; }
+    .bere-nota { margin-top: 3mm; font-size: 8pt; }
+    .formati { padding: 6mm 0 0; border-top: 1pt solid #000; break-inside: avoid; }
+    .formati-griglia { display: block; margin-top: 2mm; }
+    .formati-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6mm; }
+    .formato { display: block; padding: 2mm 0; border: 0; }
+    .formato-cm { font-size: 20pt; }
+    .formato-cm small { display: inline; margin-left: 1mm; }
+    .formato-nome { font-size: 12pt; }
+    .formato-dati { gap: 1mm; font-size: 8.5pt; }
+    .formato-dati dt { font-size: 7.5pt; color: #555 !important; }
+    .sorso-chiedi { font-size: 8.5pt; }
+    .info-tre { padding: 6mm 0 0; break-inside: avoid; }
+    .info-tre-griglia { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6mm; }
+    .info-col + .info-col { padding: 0; border: 0; }
+    .info-titolo { margin-bottom: 2mm; font-size: 12pt; }
+    .tabella > li { padding: 1mm 0; border-color: #ddd; }
+    .tabella-val, .impasto-nota, .note { font-size: 8.5pt; }
+    .tabella-riga { font-size: 9pt; }
+    .note { gap: 1.5mm; }
+    .note li::before { border-color: #000; }
+    .conferma { border-color: #666; }
+  }
 </style>
 
 <script>

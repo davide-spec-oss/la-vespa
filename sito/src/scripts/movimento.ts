@@ -20,6 +20,22 @@ let lenis: Lenis | null = null;
 export const scorri = (dove: string | HTMLElement | number) =>
   lenis ? lenis.scrollTo(dove as never, { offset: -8 }) : (typeof dove === "number" ? scrollTo(0, dove) : (typeof dove === "string" ? document.querySelector(dove) : dove)?.scrollIntoView());
 
+/* foto pigre: arrivano in dissolvenza (globale.css). Il "load" non risale il DOM: si ascolta in cattura.
+   Anche l'errore mostra la foto (meglio l'icona rotta che un buco), e le foto già in cache si mostrano subito. */
+const arrivata = (e: Event) => { const t = e.target; if (t instanceof HTMLImageElement) t.classList.add("arrivata"); };
+document.addEventListener("load", arrivata, true);
+document.addEventListener("error", arrivata, true);
+function fotoPigre() {
+  document.documentElement.classList.add("foto-pigre");
+  document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]:not(.arrivata)').forEach((img) => {
+    if (img.complete) img.classList.add("arrivata");
+  });
+}
+
+/* Indietro/Avanti: Astro rimette lo scorrimento dov'era; la pagina non va riportata in cima */
+let ritorno = false;
+document.addEventListener("astro:before-preparation", (e) => { ritorno = (e as Event & { navigationType?: string }).navigationType === "traverse"; });
+
 /* Safari su iPhone mostra lo stato :active (la "pressione" dei bottoni, globale.css) solo se la pagina ascolta il tocco */
 document.addEventListener("touchstart", () => {}, { passive: true });
 
@@ -161,7 +177,19 @@ async function suPagina() {
   ctx = gsap.context(() => {});
   pulizie = [];
   avviaLenis();
-  lenis?.scrollTo(0, { immediate: true });
+  fotoPigre();
+  // con Indietro il punto lo ha già rimesso Astro (history.state): lo si ricorda per riprenderlo dopo le scene
+  const torna = ritorno ? Math.round(+(history.state?.scrollY ?? scrollY)) : -1;
+  ritorno = false;
+  if (torna < 0) lenis?.scrollTo(0, { immediate: true });
+  else {
+    lenis?.scrollTo(torna, { immediate: true, force: true });
+    // le sezioni fissate (pin) allungano la pagina sopra il punto solo dopo: l'ancoraggio dello scorrimento del browser
+    // seguirebbe il contenuto e porterebbe più in basso. Per un momento si tiene il numero, non il contenuto.
+    const html = document.documentElement;
+    html.style.overflowAnchor = "none";
+    setTimeout(() => html.style.removeProperty("overflow-anchor"), 3000);
+  }
   intestazione(ac.signal); indice(ac.signal); magneti(ac.signal); stato();
   document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
     const id = a.getAttribute("href")!; if (id.length < 2) return; e.preventDefault(); scorri(id);
@@ -172,6 +200,10 @@ async function suPagina() {
   scene.forEach((fns, pagina) => { if (qui(pagina)) fns.forEach(avviaScena); });
   await document.fonts.ready;
   ScrollTrigger.refresh();
+  // le sezioni fissate (pin) allungano la pagina solo adesso: se il punto era più in basso, ci si torna ora
+  if (torna > 0 && Math.abs(scrollY - torna) > 2) {
+    if (lenis) lenis.scrollTo(torna, { immediate: true, force: true }); else scrollTo({ top: torna, behavior: "instant" });
+  }
 }
 
 document.addEventListener("astro:page-load", suPagina);
