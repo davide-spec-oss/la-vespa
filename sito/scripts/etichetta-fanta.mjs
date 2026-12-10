@@ -4,6 +4,8 @@
    nell'arancio della lattina, la targhetta verde "Orange", gli spicchi d'arancia e "Original"; sul retro in blu
    il logo piccolo, tabella e ingredienti come righe illeggibili, simboli del riciclo, "Servire fresca",
    "330 ml ℮ / 33 cl" e il riquadro del codice a barre (il numero nella foto non si legge: barre senza numero).
+   Dopo il codice a barre (foto del retro) c'è un secondo logo grande, a cavallo della cucitura, e sotto l'etichetta
+   ambientale: simbolo tondo e capsula bianca "ALU 41" (codice dell'alluminio).
    Posizioni misurate sulle foto e riportate sulla fascia srotolata (1536 × 1024, centro = davanti).
    Uso (dalla cartella sito):  node scripts/etichetta-fanta.mjs
    Scrive:  ../blender/out/etichette/fanta-lattina.png (3072 × 2048, per Blender)
@@ -28,6 +30,11 @@ const grande = await sharp(data, { raw: { width: info.width, height: info.height
   .resize(LW * S, LH * S, { fit: "fill", kernel: "lanczos3" }).png().toBuffer();
 const piccolo = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
   .resize(124 * S, 98 * S, { fit: "fill", kernel: "lanczos3" }).png().toBuffer();
+
+// il secondo logo comincia a x 1414 e prosegue oltre la cucitura: lo divido in due pezzi
+const L2X = 1414, L2Y = 300, PEZZO = W - L2X * S;
+const logo2a = await sharp(grande).extract({ left: 0, top: 0, width: PEZZO, height: LH * S }).toBuffer();
+const logo2b = await sharp(grande).extract({ left: PEZZO, top: 0, width: LW * S - PEZZO, height: LH * S }).toBuffer();
 
 // 2. spicchi d'arancia (disegnati: buccia, polpa, spicchi), targhetta "Orange" e "Original"
 function spicchio(cx, cy, r, gradi) {
@@ -73,6 +80,13 @@ function retro() {
     <text x="${1190 * S}" y="${955 * S}" text-anchor="end" font-family="Arial" font-size="${17 * S}" fill="${BLU}">Best served chilled</text>
     <text x="${1190 * S}" y="${1006 * S}" text-anchor="end" font-family="Arial" font-weight="bold" font-size="${40 * S}" fill="${BLU}">330 ml ℮ / 33 cl</text>`;
   o += codiceABarre([1200, 736, 1300, 1016], null, "", BLU);
+  // etichetta ambientale sotto il secondo logo: simbolo tondo con due righe, capsula "ALU 41", due righe sotto
+  o += `<circle cx="${1440 * S}" cy="${775 * S}" r="${15 * S}" fill="none" stroke="${BLU}" stroke-width="${3.5 * S}"/>
+    <path d="M${1433 * S} ${775 * S} l${6 * S} ${7 * S} l${9 * S} ${-13 * S}" stroke="${BLU}" stroke-width="${3.5 * S}" fill="none" stroke-linecap="round"/>
+    <rect x="${1420 * S}" y="${860 * S}" width="${48 * S}" height="${72 * S}" rx="${24 * S}" fill="${BIANCO}"/>
+    <text x="${1444 * S}" y="${892 * S}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="${15 * S}" fill="${BLU}">ALU</text>
+    <text x="${1444 * S}" y="${913 * S}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="${17 * S}" fill="${BLU}">41</text>`;
+  o += riga(1462, 768, 58) + riga(1462, 780, 46) + riga(1420, 808, 92) + riga(1420, 944, 70) + riga(1420, 954, 56);
   return testo(W, H, o);
 }
 
@@ -80,5 +94,7 @@ await salva([
   { input: grande, left: LX * S, top: LY * S },
   { input: davanti, left: 0, top: 0 },
   { input: piccolo, left: 1076 * S, top: 160 * S },
+  { input: logo2a, left: L2X * S, top: L2Y * S },
+  { input: logo2b, left: 0, top: L2Y * S },
   { input: retro(), left: 0, top: 0 },
 ], ARANCIO, OUT_BLENDER, OUT_SITO);
