@@ -1,0 +1,11 @@
+---
+/* Avviso delle feste (data/info.js → feste): si vede fino al giorno "al" compreso.
+   La pagina è statica: dopo quella data lo nasconde il browser (movimento.ts → stato(), attributo data-fino). */
+import { INFO } from "../lib/dati";
+import { dataIso } from "../lib/orari";
+interface Props { class?: string }
+const { class: classe = "avviso" } = Astro.props;
+const f = INFO.feste;
+const vedi = f && f.testo && dataIso(new Date()) <= f.al;
+---
+{vedi && <p class={classe} data-fino={f!.al} role="note">{f!.testo}</p>}

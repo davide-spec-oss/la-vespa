@@ -1,11 +1,11 @@
 /* Nel browser: il giorno di oggi nella tabella degli orari e la parola "stasera / domani / martedì".
    Gli orari arrivano dal JSON che Base.astro mette nella pagina (#orari-dati), come per lo stato di apertura. */
-import { GIORNI, type Orari } from "../../lib/orari";
+import { GIORNI, orarioDel, type OrariConFeste } from "../../lib/orari";
 
 const minuti = (s: string) => { const [h, m] = s.split(":"); return +h * 60 + +m; };
 
-export const leggiOrari = (): Orari => {
-  try { return JSON.parse(document.getElementById("orari-dati")?.textContent || "{}") as Orari; }
+export const leggiOrari = (): OrariConFeste => {
+  try { return JSON.parse(document.getElementById("orari-dati")?.textContent || "{}") as OrariConFeste; }
   catch { return {}; }
 };
 
@@ -21,14 +21,14 @@ export function segnaOggi(radice: ParentNode = document) {
 }
 
 /* "Stasera" se oggi è aperto e non è ancora chiuso, poi "Domani", poi il giorno ("Martedì"): come quando() di js/main.js */
-export function quando(orari: Orari, d = new Date()) {
-  const o = orari[d.getDay()];
+export function quando(orari: OrariConFeste, d = new Date()) {
+  const o = orarioDel(orari, d);
   if (o && d.getHours() * 60 + d.getMinutes() < minuti(o[1])) return "Stasera";
-  for (let i = 1; i <= 7; i++) {
-    const g = (d.getDay() + i) % 7;
-    if (orari[g]) return i === 1 ? "Domani" : GIORNI[g];
+  for (let i = 1; i <= 6; i++) {                       // giorni di chiusura delle feste compresi
+    const g = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, 12);
+    if (orarioDel(orari, g)) return i === 1 ? "Domani" : GIORNI[g.getDay()];
   }
-  return "Stasera";
+  return "Presto";
 }
 
 /* [data-quando] in minuscolo, a metà frase ("Assaggiala stasera.") */

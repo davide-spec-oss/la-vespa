@@ -1196,7 +1196,132 @@ function pezzi(alfa, N, { raggio, seme, inclina }) {
   return { cupola, volo };
 }
 
+// punti dei fili: mozzarella → pomodoro, e condimenti → mozzarella vicina
+function filiDi(aMoz, aCon, rho, N) {
+  const vicinoMoz = sfocaM(aMoz, N, 8);
+  const scegli = (prova, quanti, seme, giu) => {
+    const r2 = casuale(seme), out = [];
+    for (let k = 0; k < 6000 && out.length < quanti; k++) {
+      const x = r2() * N | 0, y = r2() * N | 0, i = y * N + x;
+      if (!prova(i)) continue;
+      const u = (x + 0.5) / N, v = 1 - (y + 0.5) / N;
+      if (out.some((p) => Math.hypot(p.u - u, p.v - v) < 0.06)) continue;
+      const b = giu(x, y, r2);
+      if (b) out.push({ u, v, u2: b[0], v2: b[1], r: r2() });
+    }
+    return out;
+  };
+  const fili1 = scegli((i) => aMoz[i] > 0.95 && rho[i] < 0.76, 26, 5, (x, y, r2) => {
+    const dx = (r2() - 0.5) * 14, dy = (r2() - 0.5) * 14;
+    return [(x + dx + 0.5) / N, 1 - (y + dy + 0.5) / N];
+  });
+  const fili2 = scegli((i) => aCon[i] > 0.95 && vicinoMoz[i] > 0.25 && rho[i] < 0.76, 16, 6, (x, y) => {
+    let best = null, bd = 1e9;
+    for (let yy = Math.max(0, y - 14); yy <= Math.min(N - 1, y + 14); yy += 2) {
+      for (let xx = Math.max(0, x - 14); xx <= Math.min(N - 1, x + 14); xx += 2) {
+        if (aMoz[yy * N + xx] < 0.95) continue;
+        const d = (xx - x) ** 2 + (yy - y) ** 2;
+        if (d < bd) { bd = d; best = [(xx + 0.5) / N, 1 - (yy + 0.5) / N]; }
+      }
+    }
+    return best;
+  });
+  return { fili1, fili2 };
+}
+
+/* Gli strati dalle foto vere (data/foto.js → strati3d): impasto steso, pomodoro, mozzarella e würstel fotografati
+   uno per uno in pizzeria, raddrizzati da scripts/strati-foto.mjs nella stessa inquadratura. Ogni strato prende
+   la sua foto: il pomodoro è la spirale vera, la mozzarella i fili veri, i condimenti i pezzi di würstel. */
+async function stratiVeri(src) {
+  const N = 512, NN = N * N, K = 0.97;
+  const [fImp, fPom, fMoz, fCon] = await Promise.all([src.impasto, src.pomodoro, src.mozzarella, src.condimenti].map(carica));
+  const leggi = (img) => {
+    const c = tela(N), g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0, N, N);
+    const px = g.getImageData(0, 0, N, N).data;
+    const rgb = new Float32Array(NN * 3), H = new Float32Array(NN), S = new Float32Array(NN), L = new Float32Array(NN);
+    for (let i = 0; i < NN; i++) {
+      const r = px[i * 4] / 255, gg = px[i * 4 + 1] / 255, b = px[i * 4 + 2] / 255;
+      rgb[i * 3] = r; rgb[i * 3 + 1] = gg; rgb[i * 3 + 2] = b;
+      const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+      L[i] = 0.299 * r + 0.587 * gg + 0.114 * b; S[i] = mx > 0 ? (mx - mn) / mx : 0;
+      if (mx > mn) H[i] = mx === r ? (60 * ((gg - b) / (mx - mn)) + 360) % 360 : mx === gg ? 60 * ((b - r) / (mx - mn)) + 120 : 60 * ((r - gg) / (mx - mn)) + 240;
+    }
+    return { rgb, H, S, L };
+  };
+  const P = leggi(fPom); await respira();
+  const M = leggi(fMoz); await respira();
+  const C = leggi(fCon); await respira();
+  const rho = new Float32Array(NN), sugo = new Float32Array(NN), moz = new Float32Array(NN), con = new Float32Array(NN);
+  const rossi = (H) => H < 28 || H > 330;
+  for (let i = 0; i < NN; i++) {
+    rho[i] = Math.hypot((i % N + 0.5) / N - 0.5, ((i / N | 0) + 0.5) / N - 0.5) / (0.5 * K);
+    sugo[i] = rossi(P.H[i]) ? tratto(P.S[i], 0.4, 0.58) * (1 - tratto(P.L[i], 0.6, 0.72)) : 0;            // pomodoro
+    moz[i] = tratto(M.L[i], 0.5, 0.66) * (1 - tratto(M.S[i], 0.3, 0.46));                                   // mozzarella
+    con[i] = rossi(C.H[i]) ? tratto(C.S[i], 0.18, 0.26) * (1 - tratto(C.S[i], 0.5, 0.6)) * tratto(C.L[i], 0.45, 0.55) : 0;  // würstel
+  }
+  await respira();
+  const pS = sfocaM(sugo, N, 2), mS = sfocaM(moz, N, 1), cS = sfocaM(con, N, 3);
+  await respira();
+  const aSugo = new Float32Array(NN), aMoz = new Float32Array(NN), aCon = new Float32Array(NN);
+  for (let i = 0; i < NN; i++) {
+    const dentro = 1 - tratto(rho[i], 0.95, 0.98);
+    aSugo[i] = tratto(pS[i], 0.3, 0.46) * dentro;
+    aMoz[i] = tratto(mS[i], 0.22, 0.38) * dentro;
+    aCon[i] = tratto(cS[i], 0.42, 0.56) * dentro;
+  }
+  await respira();
+  const colore = (fn) => {
+    const cv = tela(N), cg = cv.getContext("2d"), im = cg.createImageData(N, N);
+    for (let i = 0; i < NN; i++) {
+      for (let k = 0; k < 3; k++) im.data[i * 4 + k] = Math.max(0, Math.min(255, fn(i, k) * 255));
+      im.data[i * 4 + 3] = 255;
+    }
+    cg.putImageData(im, 0, 0);
+    return cv;
+  };
+  // a passi, con una pausa tra l'uno e l'altro: tutto insieme bloccava lo scorrimento per mezzo secondo
+  const pC = pezzi(aCon, N, { raggio: 7, seme: 77, inclina: 0.006 });
+  await respira();
+  const pM = pezzi(aMoz, N, { raggio: 5, seme: 78, inclina: 0.004 });
+  await respira();
+  const hC = sfocaM(pC.cupola, N, 2), hM = sfocaM(pM.cupola, N, 1);
+  const campiona = (arr) => (u, v) => {
+    const x = Math.min(N - 1.001, Math.max(0, u * N - 0.5)), y = Math.min(N - 1.001, Math.max(0, (1 - v) * N - 0.5));
+    const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0;
+    return (arr[y0 * N + x0] * (1 - fx) + arr[y0 * N + x0 + 1] * fx) * (1 - fy) + (arr[(y0 + 1) * N + x0] * (1 - fx) + arr[(y0 + 1) * N + x0 + 1] * fx) * fy;
+  };
+  const sCon = campiona(hC), sMoz = campiona(hM);
+  await respira();
+  const { fili1, fili2 } = filiDi(aMoz, aCon, rho, N);
+  // le foto sono state fatte sotto una luce calda e piatta: in scena, con le luci del palco, sembravano slavate.
+  // Più saturazione e contrasto, un filo più scure (i würstel venivano quasi bianchi)
+  const vivo = (rgb, sat, contrasto, luce) => (i, k) => {
+    const m = (rgb[i * 3] + rgb[i * 3 + 1] + rgb[i * 3 + 2]) / 3;
+    return ((m + (rgb[i * 3 + k] - m) * sat - 0.5) * contrasto + 0.5) * luce;
+  };
+  // le tele una alla volta, con una pausa tra l'una e l'altra
+  const tele = {};
+  for (const [k, fn] of Object.entries({
+    colSugo: vivo(P.rgb, 1.3, 1.1, 0.88), colMoz: vivo(M.rgb, 1.0, 1.06, 0.93), colCon: vivo(C.rgb, 1.5, 1.12, 0.86),
+    aCon: (i) => aCon[i], aMoz: (i) => aMoz[i], aSugo: (i) => aSugo[i], bump: (i) => M.L[i], bumpCon: (i) => C.L[i],
+    voloCon: (i) => pC.volo[i], voloMoz: (i) => pM.volo[i]
+  })) { await respira(); tele[k] = colore(fn); }
+  return {
+    foto: fImp, impasto: fImp, K, ...tele,
+    quotaCon: campiona(pC.volo), quotaMoz: campiona(pM.volo),
+    hCon: (u, v) => 0.008 + 0.04 * sCon(u, v),
+    hMoz: (u, v) => 0.006 + 0.03 * sMoz(u, v),
+    hSugo: () => 0.004,
+    fili1, fili2
+  };
+}
+
 async function stratiFoto() {
+  if (FOTO.strati3d) {
+    try { return await stratiVeri(FOTO.strati3d); }
+    catch (e) { console.warn("Foto degli strati non caricate, uso la foto della pizza:", e); }
+  }
   const foto = await caricaPizza();
   const N = 512, NN = N * N, K = 0.97;
   const c = tela(N), g = c.getContext("2d", { willReadFrequently: true });
@@ -1267,35 +1392,7 @@ async function stratiFoto() {
   await respira();
 
   await respira();
-  // punti dei fili: mozzarella → pomodoro, e condimenti → mozzarella vicina
-  const vicinoMoz = sfocaM(aMoz, N, 8);
-  const scegli = (prova, quanti, seme, giu) => {
-    const r2 = casuale(seme), out = [];
-    for (let k = 0; k < 6000 && out.length < quanti; k++) {
-      const x = r2() * N | 0, y = r2() * N | 0, i = y * N + x;
-      if (!prova(i)) continue;
-      const u = (x + 0.5) / N, v = 1 - (y + 0.5) / N;
-      if (out.some((p) => Math.hypot(p.u - u, p.v - v) < 0.06)) continue;
-      const b = giu(x, y, r2);
-      if (b) out.push({ u, v, u2: b[0], v2: b[1], r: r2() });
-    }
-    return out;
-  };
-  const fili1 = scegli((i) => aMoz[i] > 0.95 && rho[i] < 0.76, 26, 5, (x, y, r2) => {
-    const dx = (r2() - 0.5) * 14, dy = (r2() - 0.5) * 14;
-    return [(x + dx + 0.5) / N, 1 - (y + dy + 0.5) / N];
-  });
-  const fili2 = scegli((i) => aCon[i] > 0.95 && vicinoMoz[i] > 0.25 && rho[i] < 0.76, 16, 6, (x, y) => {
-    let best = null, bd = 1e9;
-    for (let yy = Math.max(0, y - 14); yy <= Math.min(N - 1, y + 14); yy += 2) {
-      for (let xx = Math.max(0, x - 14); xx <= Math.min(N - 1, x + 14); xx += 2) {
-        if (aMoz[yy * N + xx] < 0.95) continue;
-        const d = (xx - x) ** 2 + (yy - y) ** 2;
-        if (d < bd) { bd = d; best = [(xx + 0.5) / N, 1 - (yy + 0.5) / N]; }
-      }
-    }
-    return best;
-  });
+  const { fili1, fili2 } = filiDi(aMoz, aCon, rho, N);
 
   await respira();
   const tele = {
@@ -1370,6 +1467,16 @@ function lastra(F, colore, alfa, altezza, { spessore = 0.012, rough = 0.6, clear
 // l'impasto: disco sottile con il bordo arrotondato; sopra pasta cotta, al bordo la foto vera
 function impasto(F) {
   const N = 1024, K = F.K, c = tela(N), g = c.getContext("2d"), rnd = casuale(4242);
+  if (F.impasto) {   // la pasta vera, stesa sul banco
+    g.filter = "saturate(1.15) contrast(1.06) brightness(0.9)"; g.drawImage(F.impasto, 0, 0, N, N); g.filter = "none";
+    // il bordo della foto non è un cerchio perfetto: dove spunterebbe il granito, sfumo nel colore della pasta
+    const m = g.getImageData(N / 2 - 64, N / 2 - 64, 128, 128).data, col = [0, 0, 0];
+    for (let i = 0; i < m.length; i += 4) for (let k = 0; k < 3; k++) col[k] += m[i + k] / (m.length / 4);
+    const anello = g.createRadialGradient(N / 2, N / 2, 0.44 * N, N / 2, N / 2, 0.468 * N), c = col.map((v) => v | 0).join(",");
+    anello.addColorStop(0, `rgba(${c},0)`); anello.addColorStop(1, `rgba(${c},1)`);
+    g.fillStyle = anello; g.fillRect(0, 0, N, N);
+  }
+  else {
   // pasta cotta: dorata, con le zone più tostate, la farina e le macchie scure della cottura
   g.fillStyle = "#c08a4a"; g.fillRect(0, 0, N, N);
   for (let i = 0; i < 520; i++) macchia(g, rnd() * N, rnd() * N, 5 + rnd() * 26, 4 + rnd() * 14, rnd() * 3, `rgba(${150 + rnd() * 40 | 0},${92 + rnd() * 30 | 0},${42 + rnd() * 22 | 0},${0.14 + rnd() * 0.26})`, 14);
@@ -1386,6 +1493,7 @@ function impasto(F) {
   gr.addColorStop(1, "rgba(0,0,0,1)");
   rg.fillStyle = gr; rg.fillRect(0, 0, N, N);
   g.drawImage(r, 0, 0);
+  }
 
   const H0 = 0.026, RE = 0.985, pts = [new THREE.Vector2(0, 0), new THREE.Vector2(RE, 0)];
   for (let k = 1; k < 8; k++) {
@@ -1415,7 +1523,7 @@ async function strati(el, canvas) {
   const base = impasto(F);
   const sugo = lastra(F, F.colSugo, F.aSugo, F.hSugo, { spessore: 0.01, rough: 0.34, clear: 0.55, clearRough: 0.25, bump: F.colSugo, sotto: 0x6a6a6a });
   const moz = lastra(F, F.colMoz, F.aMoz, F.hMoz, { spessore: 0.016, rough: 0.4, clear: 0.32, bump: F.bump, sotto: 0xb4aea2, volo: F.voloMoz, quota: F.quotaMoz });
-  const con = lastra(F, F.colCon, F.aCon, F.hCon, { spessore: 0.018, rough: 0.55, clear: 0.16, bump: F.bump, sotto: 0x7a7a7a, volo: F.voloCon, quota: F.quotaCon });
+  const con = lastra(F, F.colCon, F.aCon, F.hCon, { spessore: 0.018, rough: 0.55, clear: 0.16, bump: F.bumpCon || F.bump, sotto: 0x7a7a7a, volo: F.voloCon, quota: F.quotaCon });
   const Y = { sugo: 0.026, moz: 0.03, con: 0.034 };
   sugo.position.y = Y.sugo; moz.position.y = Y.moz; con.position.y = Y.con;
   giro.add(base, sugo, moz, con);

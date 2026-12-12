@@ -36,6 +36,15 @@ window.FOTO = {
   // la pizza che appare negli oggetti 3D: foto vista dall'alto, ritagliata quadrata
   pizza3d: "img/3d/pizza.jpg",
 
+  // "Strato per strato" (Home): le foto vere di ogni strato, fatte in pizzeria e raddrizzate da sito/scripts/strati-foto.mjs.
+  // Togliendo questa voce la scena torna a ricavare gli strati dalla sola pizza3d.
+  strati3d: {
+    impasto: "img/3d/strati/impasto.jpg",
+    pomodoro: "img/3d/strati/pomodoro.jpg",
+    mozzarella: "img/3d/strati/mozzarella.jpg",
+    condimenti: "img/3d/strati/condimenti.jpg"
+  },
+
   // foto del coperchio del cartone vero, vista dall'alto e ritagliata quadrata.
   // Vuoto = coperchio bianco con il logo stampato.
   scatola: "img/3d/scatola.jpg",

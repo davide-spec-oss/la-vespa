@@ -34,5 +34,15 @@ window.INFO = {
     0: ["17:30", "22:00"]
   },
   // Chiusure straordinarie o ferie: testo libero, vuoto = nascosto
-  avviso: ""
+  avviso: "",
+  // Feste: dal foglio "Buone feste! Calendario aperture e chiusure" appeso in pizzeria.
+  // chiuso: i giorni di chiusura (anno-mese-giorno). Lo stato "aperto ora" e "stasera/domani" ne tengono conto;
+  // l'avviso si vede su Menu e Contatti fino al giorno "al" compreso, poi sparisce da solo.
+  // Nei giorni aperti vale l'orario normale. Per le prossime feste: cambiare date e testo.
+  feste: {
+    dal: "2026-12-21",
+    al: "2027-01-06",
+    testo: "Feste: chiuso il 25 dicembre e dal 28 dicembre al 1° gennaio; chiuso anche lunedì 21 dicembre e lunedì 4 gennaio. Gli altri giorni siamo aperti con l'orario di sempre.",
+    chiuso: ["2026-12-21", "2026-12-25", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-04"]
+  }
 };

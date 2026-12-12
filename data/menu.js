@@ -183,41 +183,55 @@ window.MENU = {
      Modello 3D vero (facoltativo): glb: "img/3d/modelli/nome.glb" (fatto con Blender: blender/scripts/lattina.py, o con Meshy; alleggerito con
        sito/scripts/glb.mjs); se guarda di lato, glbGira: 90 (gradi). Finché non c'è, resta il disegno. */
   bibite: [
-    { nome: "Coca-Cola", formato: "Lattina 33 cl", prezzo: null, confermare: true,          // prezzo DA CONFERMARE
+    { nome: "Coca-Cola", formato: "Lattina 33 cl", prezzo: 1.5,          // cartellino del frigo: lattine 1,50 €
       forma: "lattina", corpo: "#C8202C", scritta: "#FFFFFF", sotto: "Gusto originale",
       // 3D vero: etichetta srotolata dalle foto fatte in pizzeria (sito/scripts/lattina-foto.mjs), lattina slim
       foto3d: "img/3d/coca-cola-lattina.jpg", snella: true,
       glb: "img/3d/modelli/coca-cola-lattina.glb" },      // modello Blender con la stessa etichetta vera
-    { nome: "Coca-Cola Zero", formato: "Lattina 33 cl", prezzo: null, confermare: true,     // prezzo DA CONFERMARE
+    { nome: "Coca-Cola Zero", formato: "Lattina 33 cl", prezzo: 1.5,          // cartellino del frigo: lattine 1,50 €
       forma: "lattina", corpo: "#C8202C", scritta: "#151312", sotto: "Zero zuccheri",
       // 3D vero: etichetta ricostruita dalle foto della lattina (sito/scripts/etichetta-zero.mjs), lattina slim
       foto3d: "img/3d/coca-cola-zero-lattina.jpg", snella: true,
       glb: "img/3d/modelli/coca-cola-zero-lattina.glb" },
-    { nome: "Fanta", formato: "Lattina 33 cl", prezzo: null, confermare: true,              // prezzo DA CONFERMARE
+    { nome: "Fanta", formato: "Lattina 33 cl", prezzo: 1.5,          // cartellino del frigo: lattine 1,50 €
       forma: "lattina", corpo: "#EE7F16", scritta: "#FFFFFF", sotto: "Aranciata",
       // 3D vero: etichetta ricostruita dalle foto della lattina (sito/scripts/etichetta-fanta.mjs), lattina slim
       foto3d: "img/3d/fanta-lattina.jpg", snella: true,
       glb: "img/3d/modelli/fanta-lattina.glb" },
-    { nome: "Coca-Cola", formato: "Bottiglia da 1 litro", prezzo: null, confermare: true,   // prezzo DA CONFERMARE
+    { nome: "Coca-Cola", formato: "Bottiglia da 1 litro", prezzo: 3,   // cartellino del frigo: "Coca bott. 3,00"
       forma: "bottiglia", corpo: "#E6ECEE", etichetta: "#C8202C", scritta: "#FFFFFF", tappo: "#C8202C", liquido: "#2A160C",
       // 3D vero: bottiglia PET fatta con Blender (blender/scripts/bottiglia.py), etichetta dalle foto (sito/scripts/etichetta-coca-bottiglia.mjs)
       glb: "img/3d/modelli/coca-cola-bottiglia.glb" }
   ],
 
-  // Le birre scorrono una alla volta. Quali Zötler e quali Weizen ci sono, e i prezzi: DA CONFERMARE.
-  // gradi: numero (5.2) oppure null se non si sa. colore, gusto, con: tre righe brevi.
+  // Le birre scorrono una alla volta. Nomi, gradi e formati letti dalle bottiglie, prezzi dai cartellini del frigo
+  // (foto del 11/12/2026 in Materiali/drive-2026-12-12). gradi: numero (5.2) oppure null se non si sa.
+  // colore, gusto, con: tre righe brevi (descrizioni brevi, da correggere se il titolare preferisce altro).
+  // Modello 3D vero: arriverà dalle immagini di Nano Banana (cartelle Materiali/birre-3d/<nome>); finché non c'è, resta il disegno.
   birre: [
-    { marca: "Zötler", nome: "Gold", stile: "Lager chiara", gradi: 5.2, formato: "50 cl", prezzo: null, confermare: true,  // DA CONFERMARE
-      colore: "Oro brillante", gusto: "Maltata e morbida, poco amara", con: "Margherita, diavola, fritti",
-      vetro: "#4A2A10", etichetta: "#F1E4C3", scritta: "#6B4A12", tappo: "#C9A23A", liquido: "#E0A53A", tinta: "#D49A2A" },
-    { marca: "Zötler", nome: "Pils", stile: "Pils", gradi: null, formato: "50 cl", prezzo: null, confermare: true,        // DA CONFERMARE
+    { marca: "Zötler", nome: "Gold", stile: "Export, chiara", gradi: 5.3, formato: "50 cl", prezzo: 3.8,
+      colore: "Giallo oro, brillante", gusto: "Maltata e morbida, poco amara", con: "Margherita, diavola, fritti",
+      vetro: "#4A2A10", etichetta: "#C7343A", scritta: "#FFFFFF", tappo: "#C9A23A", liquido: "#E0A53A", tinta: "#C7343A" },
+    { marca: "Zötler", nome: "Pils", stile: "Pils", gradi: 4.9, formato: "50 cl", prezzo: 3.8,
       colore: "Giallo paglierino", gusto: "Secca e luppolata, finale amaro", con: "Capricciosa, salumi, fritti",
-      vetro: "#4A2A10", etichetta: "#EEF0E4", scritta: "#2F5233", tappo: "#2F5233", liquido: "#E8C25A", tinta: "#A3B24C" },
-    { marca: "", nome: "Weizen", stile: "Birra di frumento chiara, non filtrata", gradi: null, formato: "50 cl", prezzo: null, confermare: true,  // marca DA CONFERMARE
-      colore: "Giallo dorato, torbido", gusto: "Fruttata e morbida, molto frizzante", con: "Verdure, quattro formaggi",
-      vetro: "#4A2A10", etichetta: "#F5E6A6", scritta: "#28407A", tappo: "#28407A", liquido: "#E8B04A", tinta: "#E2AE3C" },
-    { marca: "", nome: "Weizen scura", stile: "Birra di frumento scura", gradi: null, formato: "50 cl", prezzo: null, confermare: true,       // c'è davvero? DA CONFERMARE
-      colore: "Ambrato scuro", gusto: "Caramello e pane tostato", con: "Porchetta, salsiccia, speck",
-      vetro: "#4A2A10", etichetta: "#3B2414", scritta: "#F1E1C2", tappo: "#8A5A2B", liquido: "#7A3C12", tinta: "#A65A24" }
+      vetro: "#4A2A10", etichetta: "#EFE6C8", scritta: "#2A3550", tappo: "#C9A23A", liquido: "#E8C25A", tinta: "#C2A24A" },
+    { marca: "Zötler", nome: "Hefeweizen hell", stile: "Birra di frumento chiara, non filtrata", gradi: 5.2, formato: "50 cl", prezzo: 3.8,
+      colore: "Giallo dorato, torbido", gusto: "Fruttata e morbida, frizzante", con: "Verdure, quattro formaggi",
+      vetro: "#4A2A10", etichetta: "#F3D21C", scritta: "#28407A", tappo: "#C9A23A", liquido: "#E8B04A", tinta: "#E8C21C" },
+    { marca: "Zötler", nome: "Korbinian Dunkel", stile: "Scura", gradi: 5.1, formato: "50 cl", prezzo: 3.8,
+      colore: "Bruno scuro", gusto: "Malto tostato, caramello", con: "Porchetta, salsiccia, speck",
+      vetro: "#3A2210", etichetta: "#8A6A3E", scritta: "#28407A", tappo: "#C9A23A", liquido: "#5A2A0E", tinta: "#8A6A3E" },
+    { marca: "Zötler", nome: "Festbier", stile: "Birra speciale, stagionale", gradi: 5.8, formato: "50 cl", prezzo: 3.8,
+      colore: "Dorato carico", gusto: "Piena e maltata", con: "Salumi, salsiccia, speck",
+      vetro: "#4A2A10", etichetta: "#2F6B3A", scritta: "#FFFFFF", tappo: "#C9A23A", liquido: "#D9962E", tinta: "#3F8A4A" },
+    { marca: "Heineken", nome: "Original", stile: "Lager chiara", gradi: 5, formato: "33 cl", prezzo: 2.5,
+      colore: "Giallo chiaro", gusto: "Leggera e beverina", con: "Margherita, fritti",
+      vetro: "#1F5A2A", etichetta: "#0F3D22", scritta: "#FFFFFF", tappo: "#1F5A2A", liquido: "#E8C25A", tinta: "#2E8A44" },
+    { marca: "San Miguel", nome: "Cerveza lager", stile: "Lager spagnola", gradi: 5, formato: "1 litro", prezzo: 5,
+      colore: "Giallo dorato", gusto: "Equilibrata, poco amara", con: "Da dividere: famiglia e battute",
+      vetro: "#4A2A10", etichetta: "#EFE9DC", scritta: "#1E4A36", tappo: "#C9A23A", liquido: "#E0A53A", tinta: "#1E6A4A" },
+    { marca: "Corona", nome: "Cero", stile: "Analcolica", gradi: 0, formato: "33 cl", prezzo: null, confermare: true,   // prezzo DA CONFERMARE: il cartellino non si legge
+      colore: "Giallo chiaro", gusto: "Leggera, 0,0% alcol", con: "Per chi guida",
+      vetro: "#D9CFA8", etichetta: "#A9C7E8", scritta: "#1E2F5A", tappo: "#C9CDD2", liquido: "#E8C25A", tinta: "#7FA8D8" }
   ]
 };

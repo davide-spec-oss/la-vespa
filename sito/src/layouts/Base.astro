@@ -59,7 +59,7 @@ const anno = new Date().getFullYear();
 <body>
   <a class="salta" href="#contenuto">Vai al contenuto</a>
   <Consenso />
-  <script type="application/json" id="orari-dati" set:html={JSON.stringify(INFO.orari)} />
+  <script type="application/json" id="orari-dati" set:html={JSON.stringify({ ...INFO.orari, chiusi: INFO.feste?.chiuso || [] })} />
 
   <div class="sipario" aria-hidden="true" transition:persist="sipario">
     <div class="sipario-luce"></div>

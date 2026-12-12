@@ -327,7 +327,8 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
 
 <script>
   import { scena, gsap, ScrollTrigger, SplitText, ridotto, dur, telefono } from "../scripts/movimento";
-  import { GIORNI, type Orari } from "../lib/orari";
+  import type { OrariConFeste } from "../lib/orari";
+  import { quando as quandoComune } from "../components/pagine/tempo";
 
   // il video di stagione gira solo quando si vede (risparmia batteria e dati)
   scena("novita", () => {
@@ -340,17 +341,8 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
     return () => io.disconnect();
   });
 
-  /* "stasera" se oggi è aperto e non è ancora l'ora di chiusura, poi "domani", poi il giorno (come js/main.js → quando) */
-  function quando(orari: Orari, d = new Date()) {
-    const minuti = (s: string) => { const [h, m] = s.split(":"); return +h * 60 + +m; };
-    const o = orari[d.getDay()];
-    if (o && d.getHours() * 60 + d.getMinutes() < minuti(o[1])) return "stasera";
-    for (let i = 1; i <= 7; i++) {
-      const g = (d.getDay() + i) % 7;
-      if (orari[g]) return i === 1 ? "domani" : GIORNI[g].toLowerCase();
-    }
-    return "stasera";
-  }
+  /* "stasera / domani / martedì" in minuscolo, a metà frase: la funzione comune (conosce anche i giorni chiusi per le feste) */
+  const quando = (orari: OrariConFeste) => quandoComune(orari).toLowerCase();
 
   scena("novita", () => {
     const k = ridotto ? 0.5 : 1;                       // ampiezza dei movimenti: dimezzata con "riduci movimento"
@@ -359,7 +351,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
 
     /* 0. Quello che dipende dall'ora: "Chiedile stasera/domani", il giorno di oggi negli orari */
     const dati = document.getElementById("orari-dati");
-    const orari = dati ? (JSON.parse(dati.textContent || "{}") as Orari) : null;
+    const orari = dati ? (JSON.parse(dati.textContent || "{}") as OrariConFeste) : null;
     const em = document.querySelector<HTMLElement>("[data-quando]");
     if (orari && em) em.textContent = quando(orari);
     const oggi = String(new Date().getDay());

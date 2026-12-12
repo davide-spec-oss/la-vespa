@@ -7,7 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
-import { statoApertura, type Orari } from "../lib/orari";
+import { statoApertura, dataIso, type OrariConFeste } from "../lib/orari";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 export { gsap, ScrollTrigger, SplitText };
@@ -145,9 +145,12 @@ function magneti(segnale: AbortSignal) {
 
 /* stato di apertura calcolato nel browser (la pagina statica non sa che ore sono) */
 function stato() {
+  // avvisi con scadenza (le feste): passato il giorno, spariscono anche se la pagina non è stata rifatta
+  const oggi = dataIso(new Date());
+  document.querySelectorAll<HTMLElement>("[data-fino]").forEach((el) => { el.hidden = oggi > (el.dataset.fino || ""); });
   const dati = document.getElementById("orari-dati");
   if (!dati) return;
-  const s = statoApertura(JSON.parse(dati.textContent || "{}") as Orari);
+  const s = statoApertura(JSON.parse(dati.textContent || "{}") as OrariConFeste);
   document.querySelectorAll<HTMLElement>("[data-stato]").forEach((el) => {
     el.textContent = s.testo;
     el.closest("[data-stato-box]")?.setAttribute("data-aperto", String(s.aperto));

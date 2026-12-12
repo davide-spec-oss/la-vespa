@@ -7,6 +7,7 @@
 import Icona from "../components/Icona.astro";
 import Base from "../layouts/Base.astro";
 import Sagoma from "../components/menu/Sagoma.astro";
+import Feste from "../components/Feste.astro";
 import { immagine } from "../components/novita/aiuti";   // misure vere dei JPEG (width/height e srcset), solo in build
 import { INFO, MENU, FOTO, url, euro, type Pizza } from "../lib/dati";
 import { riepilogo, GIORNI } from "../lib/orari";
@@ -151,6 +152,7 @@ const [testaS, codaS] = accento(S.nome || "");
         <div class="apertura-pezzo">
           <p class="lede">Prezzi della classica da {classica?.cm ?? 33} cm. Battuta e famiglia sono <a class="sottolineato" href="#formati">più sotto</a>.</p>
           {INFO.avviso && <p class="avviso">{INFO.avviso}</p>}
+          <Feste />
           <div class="apertura-azioni">
             <a class="btn btn-chiama" href={tel} data-magnete><span class="anello" aria-hidden="true"></span>Chiama e ordina</a>
             {bere && (
@@ -529,7 +531,7 @@ const [testaS, codaS] = accento(S.nome || "");
   .apertura .titolo em { display: block; }
   .apertura-piede { display: grid; gap: 36px; }
   .apertura .lede { max-width: 34ch; }
-  .avviso { margin: 16px 0 0; padding-left: 14px; border-left: 1px solid var(--crema); color: var(--crema); max-width: 40ch; }
+  :global(.avviso) { margin: 16px 0 0; padding-left: 14px; border-left: 1px solid var(--crema); color: var(--crema); max-width: 40ch; }
   .apertura-azioni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
   .apertura-stato { margin: 20px 0 0; font-size: .875rem; color: var(--crema-2); }
   @media (min-width: 900px) {

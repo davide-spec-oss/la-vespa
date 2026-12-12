@@ -10,6 +10,7 @@ import Base from "../layouts/Base.astro";
 import Strati from "../components/home/Strati.astro";
 import Ordine from "../components/home/Ordine.astro";
 import Formati from "../components/home/Formati.astro";
+import Feste from "../components/Feste.astro";
 import "../components/home/palco.css";
 import { INFO, MENU, FOTO, url, vociListino } from "../lib/dati";
 import { riepilogo, GIORNI } from "../lib/orari";
@@ -48,22 +49,29 @@ const dati3d = {
     ...(typeof f3.pizza3dGrande === "string" && f3.pizza3dGrande ? { pizza3dGrande: url(f3.pizza3dGrande) } : {}),
     scatola: percorso("scatola", "img/3d/scatola.jpg"),
     logo: percorso("logo", "img/logo/logo.png"),
-    mascotte: percorso("mascotte", "img/logo/mascotte.png")
+    mascotte: percorso("mascotte", "img/logo/mascotte.png"),
+    ...(f3.strati3d && typeof f3.strati3d === "object"
+      ? { strati3d: Object.fromEntries(Object.entries(f3.strati3d as Record<string, string>).map(([k, v]) => [k, url(v)])) } : {})
   },
   info: { telefono: INFO.telefono },
   formati: MENU.formati || null
 };
 ---
 <Base pagina="home" og={{ img: "img/og/home.jpg", alt: "La Vespa, pizzeria da asporto: il fuoco nel forno a legna" }} titolo="La Vespa – Pizzeria da asporto a Mottinello Nuovo" descrizione="Pizza sottile cotta nel forno a legna, da asporto e a domicilio. Via Statue 147, Mottinello Nuovo. Si ordina al telefono o alla cassa.">
-  <link slot="testa" rel="preload" as="image" href={url("img/forno/forno-loop.jpg")}>
+  <link slot="testa" rel="preload" as="image" href={url("img/forno/forno-fuoco-9x16.jpg")} media="(max-aspect-ratio: 1/1)">
+  <link slot="testa" rel="preload" as="image" href={url("img/forno/forno-fuoco-16x9.jpg")} media="(min-aspect-ratio: 1/1)">
   <script type="application/json" id="dati-3d" set:html={JSON.stringify(dati3d)} />
 
   <!-- 1. Copertina: la clip vera del forno a legna -->
   <section class="film" aria-labelledby="titolo-home">
     <div class="film-palco">
-      <div class="film-quadro">
-        <video class="film-video" src={url("img/forno/forno-loop.mp4")} poster={url("img/forno/forno-loop.jpg")}
-          muted loop playsinline autoplay preload="auto" disableremoteplayback aria-hidden="true"></video>
+      <!-- il forno vero, girato in pizzeria in 4K: verticale sul telefono, ritagliato in orizzontale sul computer.
+           Il fotogramma d'attesa è lo sfondo del quadro (il poster di <video> sarebbe uno solo per tutti e due i formati) -->
+      <div class="film-quadro" style={`--attesa-alto: url(${url("img/forno/forno-fuoco-9x16.jpg")}); --attesa-largo: url(${url("img/forno/forno-fuoco-16x9.jpg")})`}>
+        <video class="film-video" muted loop playsinline autoplay preload="auto" disableremoteplayback aria-hidden="true">
+          <source src={url("img/forno/forno-fuoco-16x9.mp4")} type="video/mp4" media="(min-aspect-ratio: 1/1)">
+          <source src={url("img/forno/forno-fuoco-9x16.mp4")} type="video/mp4">
+        </video>
       </div>
       <div class="film-velo"></div>
       <div class="film-buio" aria-hidden="true"></div>
@@ -196,6 +204,7 @@ const dati3d = {
       <h2 class="titolo" id="titolo-chiama" data-righe>Stasera, <em>chiama.</em></h2>
       <a class="chiama-numero cifre" href={tel} data-magnete>{INFO.telefono}</a>
       <p class="lede chiama-orari" data-stato-box><span class="punto" aria-hidden="true"></span><span data-stato>{r.apertura}</span><br>Ritiro al banco in {INFO.indirizzo}, oppure consegna a casa.</p>
+      <Feste class="chiama-feste" />
     </div>
   </section>
 
@@ -225,8 +234,10 @@ const dati3d = {
   /* ---- 1. Copertina ---- */
   .film { position: relative; height: 190svh; }
   .film-palco { position: sticky; top: 0; height: 100svh; overflow: clip; display: flex; align-items: flex-end; }
-  .film-quadro { position: absolute; inset: 0; }
-  .film-video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  .film-quadro { position: absolute; inset: 0; background: #0b0908 var(--attesa-alto) 50% 40% / cover no-repeat; }
+  @media (min-aspect-ratio: 1/1) { .film-quadro { background-image: var(--attesa-largo); background-position: 50% 50%; } }
+  .film-video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  @media (min-aspect-ratio: 1/1) { .film-video { object-position: 50% 50%; } }
   .film-velo { position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(180deg, rgba(11,9,7,.6) 0%, rgba(11,9,7,.08) 20%, rgba(11,9,7,.5) 42%, rgba(11,9,7,.9) 68%, rgba(11,9,7,.97) 100%); }
   @media (min-width: 900px) { .film-velo { background: linear-gradient(180deg, rgba(11,9,7,.55) 0%, rgba(11,9,7,0) 28%, rgba(11,9,7,.35) 55%, rgba(11,9,7,.94) 100%), linear-gradient(90deg, rgba(11,9,7,.6), rgba(11,9,7,0) 60%); } }
@@ -338,6 +349,7 @@ const dati3d = {
   .chiama-numero { display: inline-block; margin: clamp(28px, 5vw, 56px) 0 28px; font-size: clamp(3rem, 14.5vw, 12rem); line-height: .9; font-weight: 600; letter-spacing: -.03em; color: var(--lime);
     transform: translate(var(--x, 0), var(--y, 0)); transition: transform .5s var(--ease); }
   .chiama-orari { max-width: 46ch; }
+  :global(.chiama-feste) { max-width: 46ch; margin: 18px 0 0; padding-left: 14px; border-left: 1px solid var(--brace-2); color: var(--crema); font-size: .9375rem; line-height: 1.5; }
 
   /* ---- 12. Orari, consegna, dove ---- */
   .info { display: grid; gap: 36px; padding-block: 8px var(--sp-medio); font-size: .9375rem; }

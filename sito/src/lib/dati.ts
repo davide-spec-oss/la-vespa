@@ -19,6 +19,7 @@ export interface Info {
   telefono: string; telefonoLink: string; whatsapp: string; email: string;
   indirizzo: string; citta: string; mappaQuery: string; servizi: string[];
   social: { facebook: string; instagram: string }; orari: Orari; avviso: string;
+  feste?: { dal: string; al: string; testo: string; chiuso: string[] };
 }
 export interface Pizza { nome: string; ingredienti?: string[]; prezzo: number | null; tag?: string[]; foto?: string; confermare?: boolean }
 export interface Categoria { id: string; nome: string; pizze: Pizza[]; [k: string]: unknown }

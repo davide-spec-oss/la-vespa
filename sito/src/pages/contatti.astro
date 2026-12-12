@@ -5,6 +5,7 @@
 import Icona from "../components/Icona.astro";
 import Base from "../layouts/Base.astro";
 import Orari from "../components/pagine/Orari.astro";
+import Feste from "../components/Feste.astro";
 import Consegna from "../components/pagine/Consegna.astro";
 import { INFO, FOTO, url } from "../lib/dati";
 import { riepilogo } from "../lib/orari";
@@ -34,6 +35,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
     <div class="wrap apre-contenuto">
       <p class="occhiello" data-entra>Contatti</p>
       {INFO.avviso && <p class="avviso" role="status">{INFO.avviso}</p>}
+      <Feste />
       <h1 class="titolo" id="titolo-contatti" data-righe>Chiama, al resto <em>pensiamo noi</em></h1>
       <a class="numero cifre" href={tel} aria-label={`Chiama lo ${INFO.telefono}`} data-magnete>
         <span class="numero-filo su" aria-hidden="true"></span>
@@ -151,9 +153,9 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
   .apre-contenuto { position: relative; }
   .apre .titolo { max-width: 14ch; }
   @media (min-width: 900px) { .apre .titolo { font-size: min(12.5vw, 8.5rem); } }
-  .avviso { display: flex; align-items: baseline; gap: 12px; max-width: 44ch; margin: 0 0 28px; padding: 14px 18px; border: 1px solid var(--filo-forte);
+  :global(.avviso) { display: flex; align-items: baseline; gap: 12px; max-width: 44ch; margin: 0 0 28px; padding: 14px 18px; border: 1px solid var(--filo-forte);
     border-radius: 4px; background: rgba(255, 122, 46, .08); color: var(--crema); }
-  .avviso::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--brace-2); transform: translateY(-1px); }
+  :global(.avviso)::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--brace-2); transform: translateY(-1px); }
 
   .numero { position: relative; display: block; width: fit-content; max-width: 100%; margin: clamp(28px, 5vw, 56px) 0 clamp(28px, 5vw, 48px);
     padding-block: clamp(14px, 2.4vw, 28px); font-size: clamp(3rem, 15vw, 13rem); line-height: .9; font-weight: 600; letter-spacing: -.03em;
