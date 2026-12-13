@@ -169,7 +169,7 @@ const dati3d = {
           <li class="pizza">
             <figure>
               <div class="pizza-foto"><img src={im.src} srcset={im.srcset} width={im.w} height={im.h}
-                sizes="(min-width: 1467px) 440px, (min-width: 900px) 30vw, (max-height: 620px) 300px, (min-width: 584px) 420px, 72vw"
+                sizes="(min-width: 1467px) 440px, (min-width: 900px) 30vw, (max-height: 620px) and (orientation: landscape) 300px, (min-width: 584px) 420px, 72vw"
                 alt={f.testo} loading="lazy" decoding="async"></div>
               <figcaption><span class="cifre">{String(i + 1).padStart(2, "0")}</span>{f.testo}</figcaption>
             </figure>
@@ -325,16 +325,20 @@ const dati3d = {
   .pizze-palco { position: relative; height: 100svh; overflow: clip; display: flex; flex-direction: column; justify-content: center; gap: clamp(24px, 4vh, 48px); }
   .pizze-testa { flex: none; }
   .pizze-fila { display: flex; gap: clamp(14px, 2vw, 28px); margin: 0; padding: 0 var(--margine); list-style: none; width: max-content; will-change: transform; }
-  .pizza { width: min(72vw, 420px); flex: none; }
+  /* la foto si stringe sui telefoni bassi (barra del browser aperta), così titolo, foto e descrizione stanno sopra la barra "Chiama" */
+  .pizza { width: clamp(min(56vw, 420px), calc((100svh - var(--h-barra) - 300px) * .8), min(72vw, 420px)); flex: none; }
   .pizza figure { margin: 0; }
   .pizza-foto { aspect-ratio: 4 / 5; overflow: clip; border-radius: 4px; background: var(--nero-3); }
   .pizza-foto img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); will-change: transform; }
   .pizza figcaption { display: flex; gap: 14px; margin-top: 14px; font-size: .9375rem; color: var(--crema-2); line-height: 1.35; }
   .pizza figcaption span { color: var(--lime); }
-  .pizze-avanzamento { position: absolute; left: var(--margine); right: var(--margine); bottom: calc(var(--h-barra) + 28px); height: 1px; background: var(--filo); }
+  /* la linea d'avanzamento sta nella colonna, sotto le descrizioni: prima era fissata dal fondo dello schermo e sui telefoni
+     bassi passava sopra il testo. Sul telefono la colonna si centra nello spazio sopra la barra "Chiama" */
+  .pizze-avanzamento { position: relative; flex: none; margin-inline: var(--margine); height: 1px; background: var(--filo); }
+  @media (max-width: 899px) { .pizze-palco { padding-bottom: calc(var(--h-barra) + 10px); gap: clamp(18px, 3.2vh, 32px); } }
   .pizze-avanzamento span { display: block; height: 100%; background: var(--crema); transform: scaleX(0); transform-origin: left; }
-  @media (min-width: 900px) { .pizze-avanzamento { bottom: 40px; } .pizza { width: min(30vw, 440px); } }
-  @media (max-height: 620px) { .pizza { width: min(40vw, 300px); } .pizza-foto { aspect-ratio: 4 / 3; } }
+  @media (min-width: 900px) { .pizza { width: min(30vw, 440px, calc((100svh - 330px) * .8)); } }
+  @media (max-height: 620px) and (orientation: landscape) { .pizza { width: min(40vw, 300px); } .pizza-foto { aspect-ratio: 4 / 3; } }
 
   /* ---- 10. Locale ---- */
   .locale { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: var(--sp-sezione); }
