@@ -259,7 +259,10 @@ function fotoSu(mesh: THREE.Object3D, src: string, renderer: THREE.WebGLRenderer
   });
 }
 
-const altezzaDi = (d: Voce3D) => (d.forma === "lattina" ? (d.snella ? 2.12 : 1.72) : 2.5);
+// altezza nell'arco (1 = circa 10 cm per le bottiglie): le birre come quelle vere, 25 cm la Zötler da mezzo litro,
+// 23 le bottigliette da 33 cl (Heineken, Corona), 28 la San Miguel da un litro
+const altezzaBirra = (f = "") => (/33\s*cl/i.test(f) ? 2.3 : /litro/i.test(f) ? 2.8 : 2.5);
+const altezzaDi = (d: Voce3D) => (d.forma === "lattina" ? (d.snella ? 2.12 : 1.72) : d.forma === "bottiglia" ? 2.5 : altezzaBirra(d.formato));   // senza forma = birra
 
 // libera geometrie, materiali e TUTTE le loro trame (i GLB hanno anche normalMap, roughnessMap...)
 function libera(radice: THREE.Object3D) {
@@ -292,6 +295,24 @@ function ritocca(mat: THREE.MeshStandardMaterial) {
         "#include <emissivemap_fragment>\n float taglio = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 4.0);\n totalEmissiveRadiance += vec3(0.30, 0.065, 0.010) * taglio;");
     };
     mat.customProgramCacheKey = () => "cola";
+    mat.needsUpdate = true;
+  } else if (mat.name === "vetro") {
+    // birre (blender/scripts/birra.py): vetro colorato o chiaro, come la plastica: i riflessi lo fanno pieno,
+    // il resto lascia vedere la birra
+    mat.envMapIntensity = 1.4;
+    mat.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>",
+        "#include <opaque_fragment>\n gl_FragColor.a = clamp(diffuseColor.a + dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) * 1.2, 0.0, 0.97);");
+    };
+    mat.customProgramCacheKey = () => "vetro";
+    mat.needsUpdate = true;
+  } else if (mat.name === "birra") {
+    // la birra (opaca, colori nei vertici): ai bordi, dove è sottile, la luce che passa la accende del suo colore
+    mat.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>",
+        "#include <emissivemap_fragment>\n float taglio = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0);\n totalEmissiveRadiance += diffuseColor.rgb * taglio * 0.7;");
+    };
+    mat.customProgramCacheKey = () => "birra";
     mat.needsUpdate = true;
   }
 }
@@ -335,7 +356,7 @@ function modello(d: Voce3D, renderer: THREE.WebGLRenderer) {
     g = birra(d, { corpo: trama(etichettaBirra(d), renderer), collo: trama(collarino(d), renderer) });
     if (d.foto3d) fotoSu(g.children[2], d.foto3d, renderer);
   }
-  // tutte alte uguali a schermo (le lattine un po' meno), con il perno a metà altezza
+  // alte come in altezzaDi (le lattine un po' meno, le birre come quelle vere), con il perno a metà altezza
   const meta = altezzaDi(d);
   g.scale.setScalar(meta / g.userData.alto);
   g.position.y = -meta / 2;

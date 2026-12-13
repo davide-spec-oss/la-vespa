@@ -207,31 +207,49 @@ window.MENU = {
   // Le birre scorrono una alla volta. Nomi, gradi e formati letti dalle bottiglie, prezzi dai cartellini del frigo
   // (foto del 11/12/2026 in Materiali/drive-2026-12-12). gradi: numero (5.2) oppure null se non si sa.
   // colore, gusto, con: tre righe brevi (descrizioni brevi, da correggere se il titolare preferisce altro).
-  // Modello 3D vero: arriverà dalle immagini di Nano Banana (cartelle Materiali/birre-3d/<nome>); finché non c'è, resta il disegno.
+  // storia: due frasi semplici, solo fatti verificati (siti dei birrifici, enciclopedie; dicembre 2026).
+  // Modello 3D vero: bottiglie fatte con Blender (blender/scripts/birra.py) dalle immagini di Nano Banana corrette sulle foto vere
+  // (Materiali/birre-3d/<nome>; profilo e etichette: sito/scripts/birre-sagome.mjs ed etichette-birre.mjs).
   birre: [
     { marca: "Zötler", nome: "Gold", stile: "Export, chiara", gradi: 5.3, formato: "50 cl", prezzo: 3.8,
       colore: "Giallo oro, brillante", gusto: "Maltata e morbida, poco amara", con: "Margherita, diavola, fritti",
-      vetro: "#4A2A10", etichetta: "#C7343A", scritta: "#FFFFFF", tappo: "#C9A23A", liquido: "#E0A53A", tinta: "#C7343A" },
+      storia: "Zötler è un birrificio di famiglia di Rettenberg, in Baviera, dove si fa birra dal Quattrocento. La Gold è una Export, lo stile tedesco nato per viaggiare.",
+      vetro: "#4A2A10", etichetta: "#C7343A", scritta: "#FFFFFF", tappo: "#C9A23A", liquido: "#E0A53A", tinta: "#C7343A",
+      glb: "img/3d/modelli/zotler-gold.glb" },
     { marca: "Zötler", nome: "Pils", stile: "Pils", gradi: 4.9, formato: "50 cl", prezzo: 3.8,
       colore: "Giallo paglierino", gusto: "Secca e luppolata, finale amaro", con: "Capricciosa, salumi, fritti",
-      vetro: "#4A2A10", etichetta: "#EFE6C8", scritta: "#2A3550", tappo: "#C9A23A", liquido: "#E8C25A", tinta: "#C2A24A" },
+      storia: "La famiglia Zötler fa birra a Rettenberg, ai piedi delle Alpi bavaresi. La Pils segue lo stile nato nel 1842 a Plzeň, in Boemia, da cui prende il nome.",
+      vetro: "#4A2A10", etichetta: "#EFE6C8", scritta: "#2A3550", tappo: "#C9A23A", liquido: "#E8C25A", tinta: "#C2A24A",
+      glb: "img/3d/modelli/zotler-pils.glb" },
     { marca: "Zötler", nome: "Hefeweizen hell", stile: "Birra di frumento chiara, non filtrata", gradi: 5.2, formato: "50 cl", prezzo: 3.8,
       colore: "Giallo dorato, torbido", gusto: "Fruttata e morbida, frizzante", con: "Verdure, quattro formaggi",
-      vetro: "#4A2A10", etichetta: "#F3D21C", scritta: "#28407A", tappo: "#C9A23A", liquido: "#E8B04A", tinta: "#E8C21C" },
+      storia: "Dal birrificio Zötler di Rettenberg, in Baviera. Hefe vuol dire lievito e Weizen frumento: è la birra di frumento bavarese, torbida perché non filtrata.",
+      vetro: "#4A2A10", etichetta: "#F3D21C", scritta: "#28407A", tappo: "#C9A23A", liquido: "#E8B04A", tinta: "#E8C21C",
+      glb: "img/3d/modelli/zotler-hefeweizen-hell.glb" },
     { marca: "Zötler", nome: "Korbinian Dunkel", stile: "Scura", gradi: 5.1, formato: "50 cl", prezzo: 3.8,
       colore: "Bruno scuro", gusto: "Malto tostato, caramello", con: "Porchetta, salsiccia, speck",
-      vetro: "#3A2210", etichetta: "#8A6A3E", scritta: "#28407A", tappo: "#C9A23A", liquido: "#5A2A0E", tinta: "#8A6A3E" },
+      storia: "Dal birrificio Zötler di Rettenberg, in Baviera. Dunkel vuol dire scura: è la birra tradizionale di Monaco, col colore del malto tostato.",
+      vetro: "#3A2210", etichetta: "#8A6A3E", scritta: "#28407A", tappo: "#C9A23A", liquido: "#5A2A0E", tinta: "#8A6A3E",
+      glb: "img/3d/modelli/zotler-korbinian-dunkel.glb" },
     { marca: "Zötler", nome: "Festbier", stile: "Birra speciale, stagionale", gradi: 5.8, formato: "50 cl", prezzo: 3.8,
       colore: "Dorato carico", gusto: "Piena e maltata", con: "Salumi, salsiccia, speck",
-      vetro: "#4A2A10", etichetta: "#2F6B3A", scritta: "#FFFFFF", tappo: "#C9A23A", liquido: "#D9962E", tinta: "#3F8A4A" },
+      storia: "Dal birrificio Zötler di Rettenberg, in Baviera. È la birra delle feste popolari bavaresi, come l'Oktoberfest: più piena e un po' più forte.",
+      vetro: "#4A2A10", etichetta: "#2F6B3A", scritta: "#FFFFFF", tappo: "#C9A23A", liquido: "#D9962E", tinta: "#3F8A4A",
+      glb: "img/3d/modelli/zotler-festbier.glb" },
     { marca: "Heineken", nome: "Original", stile: "Lager chiara", gradi: 5, formato: "33 cl", prezzo: 2.5,
       colore: "Giallo chiaro", gusto: "Leggera e beverina", con: "Margherita, fritti",
-      vetro: "#1F5A2A", etichetta: "#0F3D22", scritta: "#FFFFFF", tappo: "#1F5A2A", liquido: "#E8C25A", tinta: "#2E8A44" },
+      storia: "Nel 1864 Gerard Adriaan Heineken, a 22 anni, comprò un birrificio ad Amsterdam. Dal 1873 la birra porta il nome della famiglia.",
+      vetro: "#1F5A2A", etichetta: "#0F3D22", scritta: "#FFFFFF", tappo: "#1F5A2A", liquido: "#E8C25A", tinta: "#2E8A44",
+      glb: "img/3d/modelli/heineken-33cl.glb" },
     { marca: "San Miguel", nome: "Cerveza lager", stile: "Lager spagnola", gradi: 5, formato: "1 litro", prezzo: 5,
       colore: "Giallo dorato", gusto: "Equilibrata, poco amara", con: "Da dividere: famiglia e battute",
-      vetro: "#4A2A10", etichetta: "#EFE9DC", scritta: "#1E4A36", tappo: "#C9A23A", liquido: "#E0A53A", tinta: "#1E6A4A" },
+      storia: "Nasce nel 1890 a Manila, nelle Filippine allora spagnole, nel quartiere di San Miguel. In Spagna si produce dal 1957, a Lleida.",
+      vetro: "#4A2A10", etichetta: "#EFE9DC", scritta: "#1E4A36", tappo: "#C9A23A", liquido: "#E0A53A", tinta: "#1E6A4A",
+      glb: "img/3d/modelli/san-miguel-1-litro.glb" },
     { marca: "Corona", nome: "Cero", stile: "Analcolica", gradi: 0, formato: "33 cl", prezzo: 2.5,   // prezzo confermato dal titolare (13/12/2026)
       colore: "Giallo chiaro", gusto: "Leggera, 0,0% alcol", con: "Per chi guida",
-      vetro: "#D9CFA8", etichetta: "#A9C7E8", scritta: "#1E2F5A", tappo: "#C9CDD2", liquido: "#E8C25A", tinta: "#7FA8D8" }
+      storia: "Corona nasce nel 1925 a Città del Messico, nella Cervecería Modelo. La Cero è la sua versione senza alcol, arrivata nel 2016.",
+      vetro: "#D9CFA8", etichetta: "#A9C7E8", scritta: "#1E2F5A", tappo: "#C9CDD2", liquido: "#E8C25A", tinta: "#7FA8D8",
+      glb: "img/3d/modelli/corona-cero-33cl.glb" }
   ]
 };

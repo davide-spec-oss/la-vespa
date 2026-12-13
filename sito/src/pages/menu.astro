@@ -18,7 +18,7 @@ interface Consegna { quando: string; prezzo: string }
 interface Bevanda {
   nome: string; formato?: string; prezzo?: number | null; confermare?: boolean; sotto?: string;
   forma?: string; corpo?: string; vetro?: string; etichetta?: string; scritta?: string; tappo?: string; liquido?: string; tinta?: string;
-  marca?: string; stile?: string; gradi?: number | null; colore?: string; gusto?: string; con?: string; foto3d?: string; snella?: boolean; glb?: string; glbGira?: number;
+  marca?: string; stile?: string; gradi?: number | null; colore?: string; gusto?: string; con?: string; storia?: string; foto3d?: string; snella?: boolean; glb?: string; glbGira?: number;
 }
 type Voce = Pizza & { stagionale?: boolean };
 
@@ -320,6 +320,7 @@ const [testaS, codaS] = accento(S.nome || "");
                   <p class="b3-tipo">{s.tipo}{s.d.confermare && <span class="conferma">da confermare</span>}</p>
                   <h3 class="b3-nome">{s.d.nome}</h3>
                   {s.riga && <p class="b3-riga">{s.riga}</p>}
+                  {s.d.storia && <p class="b3-storia">{s.d.storia}</p>}
                   {s.note.length > 0 && <dl class="b3-note">{s.note.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
                   <p class="b3-prezzo">{prezzoBere(s.d) ? <span class="cifre">{prezzoBere(s.d)}</span> : <span class="sorso-chiedi">{chiediBere}</span>}</p>
                 </div>
@@ -381,6 +382,7 @@ const [testaS, codaS] = accento(S.nome || "");
                       <p class="sorso-meta">{marca}{d.confermare && <span class="conferma">da confermare</span>}</p>
                       <h4 class="sorso-nome">{d.nome}</h4>
                       <p class="sorso-desc">{[d.stile, gradi(d.gradi), d.formato].filter(Boolean).join(" · ")}</p>
+                      {d.storia && <p class="sorso-storia">{d.storia}</p>}
                       {dati.length > 0 && <dl class="sorso-note">{dati.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
                       <p class="sorso-prezzo">{haPrezzo(d.prezzo)
                         ? <span class="cifre">{euro(d.prezzo)} €</span>
@@ -714,6 +716,7 @@ const [testaS, codaS] = accento(S.nome || "");
   .sorso-meta .conferma:first-child { margin-left: 0; }
   .sorso-nome { margin: 0; font: italic 500 2.1rem/1 var(--serif); letter-spacing: -.01em; }
   .sorso-desc { margin: 0; font-size: .9375rem; color: var(--crema-2); }
+  .sorso-storia { margin: 6px 0 0; font: italic 400 1rem/1.45 var(--serif); color: var(--crema); text-wrap: pretty; }
   .sorso-note { display: grid; gap: 10px; margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--filo); font-size: .9375rem; }
   .sorso-note dt { font-size: .875rem; color: var(--muto); }
   .sorso-note dd { margin: 2px 0 0; color: var(--crema-2); }
@@ -754,6 +757,7 @@ const [testaS, codaS] = accento(S.nome || "");
   .b3-tipo { margin: 0; font-size: 1rem; font-weight: 600; color: var(--crema-2); }
   .b3-nome { margin: 0; font: italic 500 clamp(2.4rem, 9vw, 3.6rem)/1 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
   .b3-riga { margin: 0; font-size: .9375rem; color: var(--crema-2); text-wrap: balance; }
+  .b3-storia { max-width: 27rem; margin: 6px 0 0; font: italic 400 1.0625rem/1.45 var(--serif); color: var(--crema); text-wrap: pretty; }
   .b3-note { width: 100%; margin: 8px 0 0; border-top: 1px solid var(--filo); text-align: left; font-size: .9375rem; }
   .b3-note div { display: grid; grid-template-columns: 6.25rem 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--filo); }
   .b3-note dt { font-size: .875rem; color: var(--muto); }
@@ -901,6 +905,7 @@ const [testaS, codaS] = accento(S.nome || "");
     .sorso-testo > * { margin: 0; }
     .sorso-nome { font-size: 11pt; }
     .sorso-meta, .sorso-desc { font-size: 8.5pt; min-height: 0; }
+    .sorso-storia { display: none; }
     .sorso-prezzo { padding-top: 0; font-size: 10pt; }
     .bere-nota { margin-top: 3mm; font-size: 8pt; }
     .formati { padding: 6mm 0 0; border-top: 1pt solid #000; break-inside: avoid; }
