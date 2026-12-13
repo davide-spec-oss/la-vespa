@@ -318,7 +318,8 @@ function ritocca(mat: THREE.MeshStandardMaterial) {
 }
 
 // i modelli veri (glb), uno alla volta nell'ordine dell'arco: ognuno sostituisce il suo disegno appena è pronto
-async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: () => boolean, condensa?: THREE.Texture) {
+async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: () => boolean, condensa?: THREE.Texture,
+  prepara?: (o: THREE.Object3D) => void) {
   const conGlb = pezzi.filter((p) => p.d.glb);
   if (!conGlb.length) return;
   const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
@@ -338,6 +339,7 @@ async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: (
       if (condensa) perno.userData.gocce = rugiada(m, condensa, dim.y, (mat) => mat.name === "etichetta", true);
       const vecchio = perno.children[0];
       perno.remove(vecchio); libera(vecchio); perno.add(w);
+      prepara?.(w);
     } catch (e) {
       console.warn("Modello 3D non caricato, resta il disegno:", d.glb, e);
     }
@@ -534,8 +536,11 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
       let k = i - pos;
       k = ((k % n) + n * 1.5) % n - n / 2;           // distanza sull'anello: da -n/2 a n/2
       const a = Math.abs(k), dentro = Math.min(1, a);
+      // quanto la voce è "di lato" (0 davanti, 1 di fianco), senza gradini: con la voce avvicinata, passando alla
+      // successiva distanza e grandezza saltavano di colpo a metà strada (a = 0,5) e si vedeva uno scatto
+      const lato = a <= 0.15 ? 0 : a >= 0.85 ? 1 : ((a - 0.15) / 0.7) ** 2 * (3 - 2 * ((a - 0.15) / 0.7));
       const x = Math.sign(k) * (a < 1 ? a : 1 + (a - 1) * 0.8) * passo;
-      const z = -Math.pow(a, 1.2) * 1.05 - (a > 0.5 ? zoom * 3.5 : 0);
+      const z = -Math.pow(a, 1.2) * 1.05 - lato * zoom * 3.5;
       const y = Math.sin(t * 1.1 + p.fase) * 0.07 * ondeggia + dentro * 0.12 - a * 0.04;
       p.perno.position.set(x, y, z);
       // inclinate come cadute sull'arco; davanti dritta
@@ -546,7 +551,7 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
       else { const giusto = Math.round(p.giro / (Math.PI * 2)) * Math.PI * 2; p.giro += (giusto - p.giro) * (1 - Math.exp(-dt * 3)); }
       p.perno.rotation.y = p.giro + Math.sin(t * 0.55 + p.fase) * 0.4 * ondeggia * (1 - zoom) * Math.min(1, a * 2) + k * 0.55;
       const s = (1 - Math.min(a, 3) * 0.11) * (1 + (1 - dentro) * 0.12) * (a > 3.2 ? Math.max(0, 1 - (a - 3.2) * 2) : 1);
-      p.perno.scale.setScalar(Math.max(0.001, s * (a > 0.5 ? 1 - zoom * 0.35 : 1)));
+      p.perno.scale.setScalar(Math.max(0.001, s * (1 - lato * zoom * 0.35)));
       p.perno.visible = s > 0.01;
       gocce(p.perno.userData.gocce, 1 - 0.75 * Math.min(1, a));
     });
@@ -640,6 +645,17 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
   misuraBox();
   aggiorna(0, 0.016);
   renderer.render(scene, camera);
-  modelliVeri(pezzi, () => finito, condensa).then(sveglia);   // i glb arrivano dopo, senza bloccare l'avvio
+  // ogni modello va subito sulla scheda grafica (trame e shader): altrimenti ci andava la prima volta che entrava
+  // nell'inquadratura, cioè mentre l'arco girava verso di lui, e quel fotogramma lungo si vedeva come uno scatto
+  const prepara = (o: THREE.Object3D) => {
+    o.traverse((x) => {
+      const mesh = x as THREE.Mesh; if (!mesh.isMesh) return;
+      (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach((m) =>
+        Object.values(m).forEach((v) => { if ((v as THREE.Texture)?.isTexture) renderer.initTexture(v as THREE.Texture); }));
+    });
+    renderer.compileAsync(o, camera, scene).catch(() => {});
+  };
+  pezzi.forEach((p) => prepara(p.perno));
+  modelliVeri(pezzi, () => finito, condensa, prepara).then(sveglia);   // i glb arrivano dopo, senza bloccare l'avvio
   return { vai, vaiA, vicino: (si: boolean) => { vicino = si; sveglia(); }, ferma };
 }

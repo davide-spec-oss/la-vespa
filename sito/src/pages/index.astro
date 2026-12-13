@@ -293,6 +293,12 @@ const dati3d = {
   .numeri-griglia div { padding-top: 20px; }
   .numeri-griglia dd { margin: 0; font-size: clamp(3.4rem, 15vw, 11rem); line-height: .9; font-weight: 500; letter-spacing: -.03em; }
   .numeri-griglia dt { font-size: .875rem; color: var(--crema-2); margin-bottom: 8px; }
+  /* contachilometri (creato dallo script): ogni cifra è un nastro 0–9 che scorre dentro una finestra alta una riga */
+  .numeri-griglia :global(.rullo) { display: inline-flex; }
+  .numeri-griglia :global(.rullo-col) { display: block; height: 1em; overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); }
+  .numeri-griglia :global(.rullo-nastro) { display: flex; flex-direction: column; will-change: transform; }
+  .numeri-griglia :global(.rullo-nastro span) { display: block; height: 1em; line-height: 1em; text-align: center; }
 
   /* ---- 6. Stagione ---- */
   .stagione { padding-block: var(--sp-sezione); overflow: clip; }
@@ -402,11 +408,33 @@ const dati3d = {
     scatola(ac.signal);
     formati(ac.signal);
 
-    /* 5. Numeri che contano */
+    /* 5. Numeri: le cifre girano come un contachilometri, le unità più veloci delle decine.
+       Prima il numero cresceva riscrivendo il testo a ogni fotogramma: sul telefono, con la scatola 3D appena sopra,
+       andava a scatti e restava fermo sulle ultime cifre. Ora si muove solo un transform in CSS (lo fa la scheda grafica)
+       con una frenata lunga e morbida: niente scatti, e il numero vero resta sempre leggibile per i lettori di schermo. */
     gsap.utils.toArray<HTMLElement>("[data-conta]").forEach((el) => {
-      const n = { v: 0 }, fine = +el.dataset.conta!;
-      gsap.to(n, { v: fine, duration: dur(1.8), ease: "power3.out", onUpdate: () => (el.textContent = String(Math.round(n.v))),
-        scrollTrigger: { trigger: el, start: "top 85%", toggleActions: "play none none none" } });
+      const numero = el.dataset.conta || "";
+      if (!/^\d+$/.test(numero) || el.querySelector(".rullo")) return;
+      const cifre = [...numero];
+      const vero = document.createElement("span");
+      vero.className = "sr"; vero.textContent = numero;
+      const rullo = document.createElement("span");
+      rullo.className = "rullo"; rullo.setAttribute("aria-hidden", "true");
+      const nastri = cifre.map((c, k) => {
+        const fine = +c + 10 * (cifre.length - k);          // l'ultima cifra fa più giri
+        const col = document.createElement("span"), nastro = document.createElement("span");
+        col.className = "rullo-col"; nastro.className = "rullo-nastro";
+        for (let i = 0; i <= fine; i++) { const s = document.createElement("span"); s.textContent = String(i % 10); nastro.append(s); }
+        col.append(nastro); rullo.append(col);
+        return { nastro, fine, k };
+      });
+      el.replaceChildren(vero, rullo);
+      const durata = ridotto ? 1.6 : 2.4;
+      const gira = () => nastri.forEach(({ nastro, fine, k }) => {
+        nastro.style.transition = `transform ${durata - 0.25 * k}s cubic-bezier(.12, .72, .18, 1) ${0.06 * k}s`;
+        nastro.style.transform = `translate3d(0, ${-fine}em, 0)`;
+      });
+      ScrollTrigger.create({ trigger: el, start: "top 88%", once: true, onEnter: gira, onEnterBack: gira });
     });
 
     /* 6. Nastro degli ingredienti: va di lato con lo scorrimento */
@@ -419,6 +447,16 @@ const dati3d = {
 
     /* 9. Pizze: lo scorrimento verticale porta la fila di lato, le foto scorrono dentro la cornice */
     const fila = document.querySelector<HTMLElement>(".pizze-fila")!;
+    /* le foto della fila stanno fuori dallo schermo di lato, dentro un riquadro che taglia (overflow: clip): il browser
+       le chiedeva solo quando entravano, e sul telefono si vedeva il riquadro vuoto. Quando la sezione è a un paio
+       di schermate di distanza si scaricano tutte */
+    const prendi = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      prendi.disconnect();
+      fila.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
+    }, { rootMargin: "200% 0px 200% 0px" });
+    prendi.observe(fila.closest(".pizze") || fila);
+    ac.signal.addEventListener("abort", () => prendi.disconnect());
     const distanza = () => Math.max(0, fila.scrollWidth - innerWidth);
     const lato = gsap.to(fila, { x: () => -distanza(), ease: "none",
       scrollTrigger: { trigger: ".pizze-palco", start: "top top", end: () => "+=" + distanza(), pin: true, scrub: ridotto ? true : 0.6, invalidateOnRefresh: true, anticipatePin: 1 } });

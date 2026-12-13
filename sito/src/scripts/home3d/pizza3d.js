@@ -1528,6 +1528,19 @@ async function strati(el, canvas) {
   sugo.position.y = Y.sugo; moz.position.y = Y.moz; con.position.y = Y.con;
   giro.add(base, sugo, moz, con);
 
+  /* la prima vista: la pizza cotta vera (data/foto.js → pizza3d, la stessa della foto di riserva), in rilievo.
+     Gli strati sono fotografati crudi, uno per uno: messi insieme sembravano una pizza vuota e slavata.
+     Appena si scorre la pizza cotta si alza e svanisce, e sotto si aprono gli strati. */
+  await respira();
+  const cotta = await pizza();
+  await respira();
+  const mCotta = cotta.material;
+  mCotta.forEach((m) => { m.transparent = true; });
+  cotta.castShadow = false;            // svanendo non deve lasciare l'ombra sugli strati
+  const QC = 0.062;                    // sopra ai pezzi più alti dei condimenti: non li attraversa
+  cotta.position.y = QC;
+  giro.add(cotta);
+
   // fili di mozzarella: si allungano, si assottigliano e si rompono quando gli strati si allontanano
   const rnd = casuale(808), KK = 0.5 * F.K;
   const punto = (strato, u, v, dy) => new THREE.Vector3((u - 0.5) / KK, strato.userData.altezza(u, v) + dy, (v - 0.5) / KK);
@@ -1626,7 +1639,8 @@ async function strati(el, canvas) {
     }
     camera.clearViewOffset();
     L.d2 = adatta(bordi, TY1, L.ax2, L.ay2);
-    L.d1 = adatta(chiusa, 0.04, L.ax1 * 0.86, L.ay1 * 0.86);
+    // sul telefono la pizza intera riempie quasi tutta la larghezza
+    L.d1 = adatta(chiusa, 0.04, L.ax1 * (largo ? 0.86 : 0.97), L.ay1 * (largo ? 0.86 : 0.97));
     L.d0 = 0.62 / (Math.tan(THREE.MathUtils.degToRad(15)) * Math.min(1, camera.aspect));
     // schermo stretto (telefono): niente primo piano, la pizza parte intera dentro lo schermo e si inclina
     if (!largo) L.d0 = Math.max(L.d0, L.d1);
@@ -1676,6 +1690,13 @@ async function strati(el, canvas) {
   const posa = (t) => {
     const s3 = tratto(t, 0.2, 0.58), s2 = tratto(t, 0.28, 0.68), s1 = tratto(t, 0.36, 0.78);
     Object.assign(stato, { t, c: tratto(t, 0, 0.3), e: (s1 + s2 + s3) / 3, k: s3, s: [s1, s1, s2, s3], giro: -0.5 + 0.9 * t });
+    // la pizza cotta svanisce quasi sul posto e lascia uscire gli strati; finché copre tutto gli strati non si disegnano
+    const via = tratto(t, 0.12, 0.3);   // svanisce mentre i condimenti cominciano a salire: gli strati crudi non si vedono mai chiusi
+    cotta.position.y = QC + 0.05 * via;
+    cotta.scale.setScalar(1 + 0.02 * via);
+    mCotta.forEach((m) => { m.opacity = 1 - via; m.depthWrite = via < 0.5; });
+    cotta.visible = via < 0.995;
+    sugo.visible = moz.visible = con.visible = via > 0.001;
     sugo.position.y = Y.sugo + 0.56 * s1;
     moz.position.y = Y.moz + 0.56 * s1 + 0.5 * s2;
     con.position.y = Y.con + 0.56 * s1 + 0.5 * s2 + 0.4 * s3;

@@ -790,6 +790,7 @@ const [testaS, codaS] = accento(S.nome || "");
   .pila3d-scena { position: absolute; left: 50%; bottom: calc(var(--u) * 17); transform-style: preserve-3d; transform: rotateX(-24deg); }
   .pila3d-giro, .sc-posto, .sc { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
   .pila3d-giro { transform: rotateY(-36deg); }
+  .pila3d-giro, .sc { will-change: transform; }   /* livelli pronti prima che la pila cada */
   .sc-posto { transform: translateY(calc(var(--i) * var(--t) * -1 - var(--t) / 2)) rotateY(var(--gira)); }
   .sc { --w: calc(var(--u) * var(--cm)); }
   .sc-f { position: absolute; left: 0; top: 0; width: var(--w); height: var(--t); margin: calc(var(--t) / -2) 0 0 calc(var(--w) / -2);
@@ -1232,7 +1233,16 @@ const [testaS, codaS] = accento(S.nome || "");
           gsap.from(box, { opacity: 0, duration: dur(1.2), ease: "power2.out" });
         })
         .catch(() => { /* restano le carte */ });
-      const io = new IntersectionObserver((v) => { if (v.some((x) => x.isIntersecting)) { io.disconnect(); carica(); } }, { rootMargin: "1200px 0px" });
+      // se la sezione è solo vicina e non a schermo (per esempio dopo il salto di "Vedi i formati", che le passa
+      // sopra) la scena parte un attimo dopo, quando la pagina è libera: il suo avvio ferma la pagina per qualche
+      // decimo di secondo e non deve capitare proprio all'arrivo
+      const io = new IntersectionObserver((v) => {
+        if (!v.some((x) => x.isIntersecting)) return;
+        io.disconnect();
+        if (v.some((x) => x.boundingClientRect.bottom > 0 && x.boundingClientRect.top < innerHeight)) { carica(); return; }
+        const libera = (f: () => void) => "requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 1);
+        setTimeout(() => libera(() => { if (!finito) carica(); }), 900);
+      }, { rootMargin: "1200px 0px" });
       io.observe(sez);
       signal.addEventListener("abort", () => { finito = true; io.disconnect(); ctrl?.ferma(); ctrl = null; });
     }
@@ -1242,12 +1252,36 @@ const [testaS, codaS] = accento(S.nome || "");
       // quando la pila arriva a schermo le scatole cadono una sull'altra (una volta sola, non legate allo scorrimento:
       // così non restano mai sospese) e la pila gira piano fino a posto. Prima sono solo nascoste (visibility, non
       // opacità: l'opacità appiattirebbe il 3D); senza JavaScript la pila è già ferma al suo posto
-      const sc = gsap.utils.toArray<HTMLElement>(".pila3d .sc");
-      gsap.set(sc, { visibility: "hidden" });
-      const cade = gsap.timeline({ paused: true })
-        .from(sc, { y: (i: number) => -(80 + i * 28), duration: dur(0.75), ease: "bounce.out", stagger: dur(0.22) }, 0)
-        .from(".pila3d-giro", { rotationY: -72, duration: dur(1.7), ease: "power3.out" }, 0);
-      ScrollTrigger.create({ trigger: ".pila3d", start: "top 78%", once: true, onEnter: () => { gsap.set(sc, { visibility: "visible" }); cade.play(); } });
+      // Prima: rimbalzo ("bounce") e un giro lungo, mossi da GSAP. Arrivando con "Vedi i formati" il salto passa
+      // sopra Bibite e birre e fa partire la loro scena 3D (circa 300 ms di lavoro) proprio mentre le scatole cadono:
+      // la caduta restava ferma e poi ripartiva. Ora è un'animazione del browser (Web Animations), che la scheda
+      // grafica porta avanti anche quando la pagina è occupata, con una frenata morbida e senza rimbalzi.
+      const sc = Array.from(document.querySelectorAll<HTMLElement>(".pila3d .sc"));
+      const giro = document.querySelector<HTMLElement>(".pila3d-giro");
+      sc.forEach((s) => { s.style.visibility = "hidden"; });
+      const stampa = document.querySelector<HTMLElement>(".pila3d")?.style.getPropertyValue("--stampa").match(/url\((.*)\)/)?.[1];
+      if (stampa) {
+        // la stampa della scatola pronta in memoria prima che la pila arrivi, così non compare a metà caduta
+        const prepara = new IntersectionObserver(([e]) => {
+          if (!e.isIntersecting) return;
+          prepara.disconnect();
+          const im = new Image(); im.src = stampa; im.decode().catch(() => {});
+        }, { rootMargin: "150% 0px" });
+        prepara.observe(document.querySelector(".formati")!);
+        signal.addEventListener("abort", () => prepara.disconnect());
+      }
+      const frena = "cubic-bezier(.165, .84, .44, 1)";   // come power3.out
+      const cadi = () => {
+        sc.forEach((s, i) => {
+          s.style.visibility = "visible";
+          if (typeof s.animate !== "function") return;
+          s.animate([{ transform: `translate3d(0, ${-(70 + i * 24)}px, 0)` }, { transform: "translate3d(0, 0, 0)" }],
+            { duration: dur(0.8) * 1000, delay: dur(0.1) * 1000 * i, easing: frena, fill: "backwards" });
+        });
+        if (giro && typeof giro.animate === "function")
+          giro.animate([{ transform: "rotateY(-96deg)" }, { transform: "rotateY(-36deg)" }], { duration: dur(1.2) * 1000, easing: frena });
+      };
+      ScrollTrigger.create({ trigger: ".pila3d", start: "top 92%", once: true, onEnter: cadi });
       document.querySelectorAll<HTMLElement>(".formato").forEach((li) => {
         const sc = document.querySelector(`.sc[data-id="${li.dataset.id}"]`);
         li.addEventListener("pointerenter", () => sc?.classList.add("acceso"), { signal });
