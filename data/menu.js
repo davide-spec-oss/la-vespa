@@ -230,7 +230,7 @@ window.MENU = {
     { marca: "San Miguel", nome: "Cerveza lager", stile: "Lager spagnola", gradi: 5, formato: "1 litro", prezzo: 5,
       colore: "Giallo dorato", gusto: "Equilibrata, poco amara", con: "Da dividere: famiglia e battute",
       vetro: "#4A2A10", etichetta: "#EFE9DC", scritta: "#1E4A36", tappo: "#C9A23A", liquido: "#E0A53A", tinta: "#1E6A4A" },
-    { marca: "Corona", nome: "Cero", stile: "Analcolica", gradi: 0, formato: "33 cl", prezzo: null, confermare: true,   // prezzo DA CONFERMARE: il cartellino non si legge
+    { marca: "Corona", nome: "Cero", stile: "Analcolica", gradi: 0, formato: "33 cl", prezzo: 2.5,   // prezzo confermato dal titolare (13/12/2026)
       colore: "Giallo chiaro", gusto: "Leggera, 0,0% alcol", con: "Per chi guida",
       vetro: "#D9CFA8", etichetta: "#A9C7E8", scritta: "#1E2F5A", tappo: "#C9CDD2", liquido: "#E8C25A", tinta: "#7FA8D8" }
   ]
