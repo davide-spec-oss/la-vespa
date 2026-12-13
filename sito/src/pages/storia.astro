@@ -1,10 +1,11 @@
 ---
 /* STORIA – "Cinema scuro". Testi e foto di storia.html (sito attuale): dal 2012 in Via Statue, il meccanico di Vespe,
-   il logo, il locale, il forno, le materie prime. Capitoli con i numeri grandi, foto che si svelano, parallasse. */
+   il locale (lo scooter disegnato la cui ruota diventa la pizza), il forno, le materie prime. Capitoli con i numeri grandi, foto che si svelano, parallasse. */
 import Icona from "../components/Icona.astro";
 import Base from "../layouts/Base.astro";
 import Orari from "../components/pagine/Orari.astro";
 import Consegna from "../components/pagine/Consegna.astro";
+import RuotaPizza from "../components/storia/RuotaPizza.astro";
 import { INFO, FOTO, url } from "../lib/dati";
 import { riepilogo } from "../lib/orari";
 import { srcset, srcsetPizza } from "../components/pagine/foto";
@@ -12,10 +13,9 @@ import { srcset, srcsetPizza } from "../components/pagine/foto";
 const r = riepilogo(INFO.orari);
 const tel = `tel:${INFO.telefonoLink}`;
 
-const LOCALE = { insegna: "img/locale/insegna.jpg", bancoCucina: "img/locale/banco-cucina.jpg", banconeSera: "img/locale/bancone-sera.jpg",
+const LOCALE = { insegna: "img/locale/insegna.jpg", banconeSera: "img/locale/bancone-sera.jpg",
   ...((FOTO.locale as Record<string, string> | undefined) || {}) };
 const FORNO = { verticale: "img/forno/forno-verticale.jpg", ...((FOTO.forno as Record<string, string> | undefined) || {}) };
-const LOGO = (FOTO.logo as string | undefined) || "img/logo/logo.png";
 const quattro = FOTO.galleria.filter((f) => f.vetrina !== false).slice(0, 4);
 
 const citazione = "Un listino un po' diverso dalle altre pizzerie.";
@@ -93,29 +93,13 @@ const corta = (t: string) => t.split(":")[0].trim();
     </section>
   </article>
 
-  <!-- 4. Il locale: il banco e il logo -->
+  <!-- 4. Il locale: lo scooter disegnato, la sua ruota diventa la pizza -->
   <section class="locale" aria-labelledby="titolo-locale">
     <div class="wrap">
       <p class="occhiello">Il locale</p>
       <h2 class="titolo-2" id="titolo-locale" data-righe>Dove una volta si riparavano <em>le Vespe</em></h2>
-      <div class="locale-griglia">
-        <figure class="foto foto-banco">
-          <div class="foto-quadro" data-rivela>
-            <img src={url(LOCALE.bancoCucina)} srcset={srcset(LOCALE.bancoCucina, 640, 740)} sizes="(min-width: 900px) 600px, 100vw"
-              width="740" height="629" loading="lazy" decoding="async" alt="Il banco visto dall'ingresso">
-          </div>
-          <figcaption><span class="cifre">A</span>Il banco visto dall'ingresso</figcaption>
-        </figure>
-        <figure class="logo-tavola">
-          <div class="logo-carta" data-lento="30">
-            <span class="logo-crocini" aria-hidden="true"></span>
-            <img class="logo-img" src={url(LOGO)} width="440" height="671" loading="lazy" decoding="async"
-              alt="Il logo della Vespa: un personaggio disegnato con i capelli bianchi, in piedi su una pizza">
-          </div>
-          <figcaption><span class="cifre">B</span>Il logo della Vespa, lo stesso dell'insegna</figcaption>
-        </figure>
-      </div>
     </div>
+    <RuotaPizza />
   </section>
 
   <!-- 5. Il forno e il banco di sera -->
@@ -252,30 +236,12 @@ const corta = (t: string) => t.split(":")[0].trim();
   .foto { margin: 0; }
   .foto-quadro { position: relative; overflow: clip; border-radius: 4px; background: var(--nero-3); }
   .foto-quadro img { width: 100%; height: 100%; object-fit: cover; }
-  .foto figcaption, .logo-tavola figcaption { display: flex; gap: 12px; margin-top: 14px; font-size: .9375rem; line-height: 1.35; color: var(--crema-2); }
-  .foto figcaption .cifre, .logo-tavola figcaption .cifre { flex: none; color: var(--muto); }
+  .foto figcaption { display: flex; gap: 12px; margin-top: 14px; font-size: .9375rem; line-height: 1.35; color: var(--crema-2); }
+  .foto figcaption .cifre { flex: none; color: var(--muto); }
 
   /* ---- 4. Il locale ---- */
   .locale { padding-block: var(--sp-sezione); border-top: 1px solid var(--filo); overflow-x: clip; }
   .locale .titolo-2 { max-width: 13ch; margin-bottom: 28px; }
-  .locale-griglia { display: grid; gap: clamp(64px, 10vw, 96px); margin-top: clamp(48px, 8vw, 104px); align-items: center; }
-  .foto-banco .foto-quadro { aspect-ratio: 20 / 17; }
-  .foto-banco { max-width: 640px; }
-  .logo-tavola { margin: 0; display: grid; justify-items: center; }
-  .logo-carta { position: relative; width: min(78%, 330px); aspect-ratio: 4 / 5; display: grid; place-items: center; padding: 10%; border-radius: 3px;
-    background: var(--crema); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .8); }
-  .logo-img { width: 100%; height: 100%; object-fit: contain; }
-  .logo-crocini { position: absolute; inset: -14px; pointer-events: none; --c: var(--filo-forte);
-    background:
-      linear-gradient(var(--c), var(--c)) left top / 18px 1px no-repeat, linear-gradient(var(--c), var(--c)) left top / 1px 18px no-repeat,
-      linear-gradient(var(--c), var(--c)) right top / 18px 1px no-repeat, linear-gradient(var(--c), var(--c)) right top / 1px 18px no-repeat,
-      linear-gradient(var(--c), var(--c)) left bottom / 18px 1px no-repeat, linear-gradient(var(--c), var(--c)) left bottom / 1px 18px no-repeat,
-      linear-gradient(var(--c), var(--c)) right bottom / 18px 1px no-repeat, linear-gradient(var(--c), var(--c)) right bottom / 1px 18px no-repeat; }
-  .logo-tavola figcaption { margin-top: 32px; max-width: 28ch; }
-  @media (min-width: 900px) {
-    .locale-griglia { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(48px, 7vw, 120px); }
-    .logo-carta { width: calc(100% - 28px); }   /* i crocini (14px per parte) restano dentro la colonna */
-  }
 
   /* ---- 5. Il forno ---- */
   .forno { position: relative; padding-block: var(--sp-sezione); background: var(--nero-2); overflow: clip; }
@@ -373,13 +339,9 @@ const corta = (t: string) => t.split(":")[0].trim();
         scrollTrigger: { trigger: tappa, start: "top 78%", toggleActions: "play none none none" } });
     });
 
-    /* 4–6. Foto che si svelano, parallasse leggera (numeri e figure), il logo che ondeggia appena */
+    /* 5–6. Foto che si svelano, parallasse leggera (numeri e figure); la sezione 4 ha il suo script (RuotaPizza) */
     rivela();
     lento();
-    gsap.fromTo(".logo-img", { rotate: -ampio(4) }, { rotate: ampio(3), ease: "none",
-      scrollTrigger: { trigger: ".logo-tavola", start: "top bottom", end: "bottom top", scrub: true } });
-    gsap.from(".logo-crocini", { scale: 1.12, autoAlpha: 0, duration: dur(1.2), ease: "expo.out",
-      scrollTrigger: { trigger: ".logo-tavola", start: "top 80%", toggleActions: "play none none none" } });
     scaglia(".fatti li", ".fatti");
 
     /* 7. Chiusura: prima "stasera / domani / martedì", poi il titolo riga per riga (data-righe-manuali: lo divido qui,
