@@ -109,9 +109,10 @@ window.MENU = {
       nome: "Pizze Oktoberfest",
       // Ingredienti dal foglio appeso in pizzeria (8 dicembre 2026). Prezzi dai cartelli con le foto delle pizze
       // appesi in pizzeria (foto del 12 dicembre 2026): n° 1 = "Oktoberfest 2014", n° 2 = "2016", n° 3 = "2017", n° 4 = "2018".
+      // Si vedono tutto l'anno, senza foto (scelta del titolare, 13 dicembre 2026). n° 2: cipolla caramellata come sul cartello.
       pizze: [
         { nome: "Oktoberfest n° 1", ingredienti: ["patate al forno", "speck", "wurstel intero"], prezzo: 10.50 },
-        { nome: "Oktoberfest n° 2", ingredienti: ["pancetta stufata", "peperoni", "cipolline borettane", "wurstel intero"], prezzo: 10.50 },
+        { nome: "Oktoberfest n° 2", ingredienti: ["pancetta stufata", "peperoni", "cipolla caramellata", "wurstel intero"], prezzo: 10.50 },
         { nome: "Oktoberfest n° 3", ingredienti: ["peperoni", "salsiccia", "scamorza", "senape"], prezzo: 10.00 },
         { nome: "Oktoberfest n° 4", ingredienti: ["cipolla", "peperoni", "senape", "speck"], prezzo: 10.00 }
       ]
