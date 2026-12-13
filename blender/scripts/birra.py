@@ -55,10 +55,11 @@ COLORI = {
     "san-miguel-1-litro": dict(vetro=(0.060, 0.022, 0.005), alfa=0.58, birra=(0.24, 0.080, 0.009), tappo=(0.80, 0.60, 0.33),
                                metallo=1.0, ruvido_tappo=0.28),
     # vetro trasparente: si vede la birra, paglierino. I colori nei vertici si salvano come sRGB (Blender li converte), e nel
-    # sito il tono ACES e il bordo di controluce spingono i gialli verso l'arancio: qui serve un paglierino poco saturo
-    "corona-cero-33cl": dict(vetro=(0.030, 0.036, 0.034), alfa=0.16, birra=(0.84, 0.72, 0.32), tappo=(0.30, 0.38, 0.48),
+    # sito il tono ACES e il bordo di controluce spingono i gialli verso l'arancio: qui un dorato chiaro, poco saturo
+    "corona-cero-33cl": dict(vetro=(0.030, 0.036, 0.034), alfa=0.16, birra=(0.86, 0.66, 0.21), tappo=(0.30, 0.38, 0.48),
                              metallo=1.0, ruvido_tappo=0.30),
 }
+COLORI["heineken-15cl"] = COLORI["heineken-33cl"]   # la bottiglia piccola: stesso vetro, birra e tappo
 C = COLORI[ID]
 A_VITE = ID == "san-miguel-1-litro"
 

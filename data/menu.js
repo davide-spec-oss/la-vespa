@@ -241,6 +241,11 @@ window.MENU = {
       storia: "Nel 1864 Gerard Adriaan Heineken, a 22 anni, comprò un birrificio ad Amsterdam. Dal 1873 la birra porta il nome della famiglia.",
       vetro: "#1F5A2A", etichetta: "#0F3D22", scritta: "#FFFFFF", tappo: "#1F5A2A", liquido: "#E8C25A", tinta: "#2E8A44",
       glb: "img/3d/modelli/heineken-33cl.glb" },
+    { marca: "Heineken", nome: "Original", stile: "Lager chiara", gradi: 5, formato: "15 cl", prezzo: 2,   // prezzo detto dal titolare
+      colore: "Giallo chiaro", gusto: "Leggera e beverina", con: "Margherita, fritti",
+      storia: "Dal 1886 la Heineken usa sempre lo stesso lievito, scelto dal chimico Elion, allievo di Louis Pasteur. È la stessa birra della 33 cl, in bottiglia piccola.",
+      vetro: "#1F5A2A", etichetta: "#0F3D22", scritta: "#FFFFFF", tappo: "#1F5A2A", liquido: "#E8C25A", tinta: "#2E8A44",
+      glb: "img/3d/modelli/heineken-15cl.glb" },   // ricavata dalla 33 cl con le misure delle foto vere (sito/scripts/heineken-15cl.mjs)
     { marca: "San Miguel", nome: "Cerveza lager", stile: "Lager spagnola", gradi: 5, formato: "1 litro", prezzo: 5,
       colore: "Giallo dorato", gusto: "Equilibrata, poco amara", con: "Da dividere: famiglia e battute",
       storia: "Nasce nel 1890 a Manila, nelle Filippine allora spagnole, nel quartiere di San Miguel. In Spagna si produce dal 1957, a Lleida.",

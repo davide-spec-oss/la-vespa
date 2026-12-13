@@ -261,7 +261,7 @@ function fotoSu(mesh: THREE.Object3D, src: string, renderer: THREE.WebGLRenderer
 
 // altezza nell'arco (1 = circa 10 cm per le bottiglie): le birre come quelle vere, 25 cm la Zötler da mezzo litro,
 // 23 le bottigliette da 33 cl (Heineken, Corona), 28 la San Miguel da un litro
-const altezzaBirra = (f = "") => (/33\s*cl/i.test(f) ? 2.3 : /litro/i.test(f) ? 2.8 : 2.5);
+const altezzaBirra = (f = "") => (/15\s*cl/i.test(f) ? 1.8 : /33\s*cl/i.test(f) ? 2.3 : /litro/i.test(f) ? 2.8 : 2.5);
 const altezzaDi = (d: Voce3D) => (d.forma === "lattina" ? (d.snella ? 2.12 : 1.72) : d.forma === "bottiglia" ? 2.5 : altezzaBirra(d.formato));   // senza forma = birra
 
 // libera geometrie, materiali e TUTTE le loro trame (i GLB hanno anche normalMap, roughnessMap...)
