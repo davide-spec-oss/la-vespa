@@ -159,7 +159,7 @@ window.MENU = {
 
   impasti: [
     { nome: "Classico", nota: "Farina 100% grano italiano, da un mulino locale", prezzo: 0 },
-    { nome: "100% integrale", nota: "Su richiesta", prezzo: 0 },          // supplemento DA CONFERMARE
+    { nome: "100% integrale", nota: "Su richiesta", prezzo: 2.00 },       // supplemento confermato dal cliente (14/12/2026)
     { nome: "Semintegrale alla curcuma", nota: "Su richiesta", prezzo: 2.00 }
   ],
 

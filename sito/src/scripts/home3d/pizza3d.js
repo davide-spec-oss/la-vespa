@@ -24,6 +24,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { gsap as G, dur } from "../movimento";
+import { casuale, tratto, sfocaM, pezzi, filiDi, calcolaPizza, calcolaStrati } from "./calcoli.js";
 
 // "riduci movimento" non ferma il 3D: il cliente vuole vedere scatola e pizza muoversi anche così (2026-12-07)
 const riduci = false;
@@ -59,18 +60,63 @@ const caricaPizza = () => {
   return fotoPizza;
 };
 const respira = () => new Promise((ok) => setTimeout(ok, 0));
-const tratto = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
-// numeri casuali ripetibili: la pizza viene uguale a ogni visita
-const casuale = (seme) => {
-  let a = seme >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+/* i calcoli sui pixel (calcoli.js) nel worker, fuori dalla pagina; se non si può, sulla pagina come prima */
+let lavoro = null, nId = 0;
+const inAttesa = new Map();
+const lavoratore = () => {
+  if (lavoro !== null) return lavoro;
+  try {
+    lavoro = new Worker(new URL("./calcoli.worker.js", import.meta.url), { type: "module" });
+    lavoro.onmessage = (e) => { const f = inAttesa.get(e.data.id); inAttesa.delete(e.data.id); f?.(e.data); };
+    lavoro.onerror = () => { inAttesa.forEach((f) => f({ errore: "worker" })); inAttesa.clear(); lavoro?.terminate?.(); lavoro = false; };
+  } catch { lavoro = false; }
+  return lavoro;
 };
+const nelWorker = (tipo, url, dati = null, via = []) => new Promise((ok, ko) => {
+  const w = lavoratore();
+  if (!w) { ko(new Error("niente worker")); return; }
+  const id = ++nId;
+  inAttesa.set(id, (d) => (d.errore ? ko(new Error(d.errore)) : ok(d.r)));
+  w.postMessage({ id, tipo, dati, url: Object.fromEntries(Object.entries(url).map(([k, v]) => [k, new URL(v, location.href).href])) }, via);
+});
+// sfocatura di una mappa grande nel worker (si manda una copia); senza worker sulla pagina
+const sfocaFuori = (a, M, r) => { const c = a.slice(); return nelWorker("sfoca", {}, { a: c, M, r }, [c.buffer]).catch(() => sfocaM(a, M, r)); };
+// un ciclo lungo sulla pagina, a tratti di pochi millisecondi: tra un tratto e l'altro la pagina scorre
+async function aTratti(n, fn) {
+  let t0 = performance.now();
+  for (let i = 0; i < n;) {
+    const fine = Math.min(n, i + 8192);
+    for (; i < fine; i++) fn(i);
+    if (performance.now() - t0 > 6) { await respira(); t0 = performance.now(); }
+  }
+}
+// ripiego sulla pagina: i pixel di una foto ridotta a N×N
+const pixelSulla = (img, N, alta = false) => {
+  const c = tela(N), g = c.getContext("2d", { willReadFrequently: true });
+  if (alta) g.imageSmoothingQuality = "high";
+  g.drawImage(img, 0, 0, N, N);
+  return g.getImageData(0, 0, N, N).data;
+};
+const telaDa = (px, N) => { const c = tela(N); c.getContext("2d").putImageData(new ImageData(px, N, N), 0, 0); return c; };
+
+/* prima di mostrare una scena: trame sulla scheda grafica e shader preparati in parallelo, anche per le parti
+   ancora nascoste (gli strati che salgono, il vapore…). Prima si preparavano al loro primo disegno, mentre
+   si scorreva, e quel fotogramma fermava la pagina. compile() gira subito dentro compileAsync: le parti
+   nascoste tornano nascoste prima del prossimo disegno. */
+async function preparaScena(renderer, scene, camera) {
+  const nascosti = [], trame = new Set();
+  scene.traverse((o) => {
+    if (!o.visible) { nascosti.push(o); o.visible = true; }
+    if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) =>
+      Object.values(m).forEach((v) => { if (v && v.isTexture && v.image) trame.add(v); }));
+  });
+  let fatto;
+  try { fatto = renderer.compileAsync ? renderer.compileAsync(scene, camera) : (renderer.compile(scene, camera), null); }
+  finally { nascosti.forEach((o) => { o.visible = false; }); }
+  for (const v of trame) { renderer.initTexture(v); await respira(); }
+  if (fatto) await fatto.catch(() => {});
+}
+
 const tela = (w, h = w) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const tex = (c, srgb = true) => {
   const t = new THREE.CanvasTexture(c);
@@ -86,28 +132,6 @@ const macchia = (g, x, y, rx, ry, rot, colore, sfuma) => {
   g.beginPath(); g.ellipse(x - 10000, y, Math.max(0.5, rx), Math.max(0.5, ry), rot, 0, Math.PI * 2); g.fill();
   g.restore();
 };
-
-// sfocatura a scatola separabile di una mappa M×M, raggio r
-function sfocaM(a, M, r) {
-  const t = new Float32Array(M * M), o = new Float32Array(M * M), w = 2 * r + 1;
-  for (let y = 0; y < M; y++) {
-    let s = 0;
-    for (let x = -r; x <= r; x++) s += a[y * M + Math.min(M - 1, Math.max(0, x))];
-    for (let x = 0; x < M; x++) {
-      t[y * M + x] = s / w;
-      s += a[y * M + Math.min(M - 1, x + r + 1)] - a[y * M + Math.max(0, x - r)];
-    }
-  }
-  for (let x = 0; x < M; x++) {
-    let s = 0;
-    for (let y = -r; y <= r; y++) s += t[Math.min(M - 1, Math.max(0, y)) * M + x];
-    for (let y = 0; y < M; y++) {
-      o[y * M + x] = s / w;
-      s += t[Math.min(M - 1, y + r + 1) * M + x] - t[Math.max(0, y - r) * M + x];
-    }
-  }
-  return o;
-}
 
 /* ---------- motore comune: luci, riflessi, ombre, disegno su richiesta ----------
    esposizione e cielo (luce diffusa) cambiano per scena: strati sta sul fondo scuro, scatola e formati sulla carta.
@@ -226,76 +250,29 @@ function ombra(r, forza) {
    (mozzarella, salumi e verdure sporgono, il pomodoro resta in basso),
    più un bordo sottile e arrotondato che mostra lo spessore della base.
    ========================================================= */
-async function pizza() {
+/* la parte pesante della pizza (foto ritoccata, rilievo, forma) si fa una volta sola per pagina, nel worker:
+   prima la rifacevano tutte e tre le scene (scatola, tagliere, strati), sulla pagina */
+let datiPizza = null;
+const calcolaDatiPizza = () => (datiPizza ||= (async () => {
   const foto = await caricaPizza();
   const K = 0.97;        // la foto si usa fino al 97% del raggio, così non si prende lo sfondo
   const H0 = 0.026;      // spessore della base: sottile
   const HT = 0.065;      // altezza massima dei condimenti
   const RE = 0.985;      // dove comincia il bordo arrotondato
 
-  // 1. colore: la foto, appena più viva perché regga la luce 3D
-  const N = 1024, colore = tela(N), g = colore.getContext("2d", { willReadFrequently: true });
-  g.drawImage(foto, 0, 0, N, N);
-  const im = g.getImageData(0, 0, N, N), px = im.data;
-  for (let i = 0; i < px.length; i += 4) {
-    const m = (px[i] + px[i + 1] + px[i + 2]) / 3;
-    for (let c = 0; c < 3; c++) px[i + c] = Math.max(0, Math.min(255, (m + (px[i + c] - m) * 1.16 - 128) * 1.04 + 128));
-  }
-  g.putImageData(im, 0, 0);
-
-  // 2. rilievo dei condimenti (256×256): alto dove non c'è solo pomodoro, più alto sulla mozzarella
-  const M = 256, pic = tela(M), pg = pic.getContext("2d", { willReadFrequently: true });
-  pg.imageSmoothingQuality = "high";
-  pg.drawImage(foto, 0, 0, M, M);
-  const d = pg.getImageData(0, 0, M, M).data;
-  const passa = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const lum = new Float32Array(M * M), alto = new Float32Array(M * M);
-  for (let i = 0; i < M * M; i++) {
-    const r = d[i * 4] / 255, gg = d[i * 4 + 1] / 255, b = d[i * 4 + 2] / 255;
-    const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), L = 0.299 * r + 0.587 * gg + 0.114 * b;
-    const S = mx > 0 ? (mx - mn) / mx : 0;
-    let h = 0;
-    if (mx > mn) {
-      if (mx === r) h = (60 * ((gg - b) / (mx - mn)) + 360) % 360;
-      else if (mx === gg) h = 60 * ((b - r) / (mx - mn)) + 120;
-      else h = 60 * ((r - gg) / (mx - mn)) + 240;
-    }
-    const dh = Math.min(Math.abs(h - 14), 360 - Math.abs(h - 14));
-    const sugo = (1 - passa(dh, 12, 24)) * passa(S, 0.45, 0.7) * passa(L, 0.16, 0.28) * (1 - passa(L, 0.6, 0.76));
-    const mozzarella = passa(L, 0.62, 0.84) * (1 - passa(S, 0.22, 0.42));
-    lum[i] = L;
-    alto[i] = (1 - sugo) * 0.62 + mozzarella * 0.38;
-  }
-  const sfoca = (a, r) => sfocaM(a, M, r);
-  // i condimenti hanno più dettaglio del pomodoro liscio: anche questo li alza
-  const media = sfoca(lum, 3), dett = new Float32Array(M * M);
-  for (let i = 0; i < M * M; i++) dett[i] = Math.abs(lum[i] - media[i]);
-  const dettS = sfoca(dett, 2);
-  let maxD = 1e-6;
-  for (let i = 0; i < M * M; i++) maxD = Math.max(maxD, dettS[i]);
-  for (let i = 0; i < M * M; i++) alto[i] = alto[i] * 0.75 + Math.min(1, (dettS[i] / maxD) * 1.6) * 0.25;
-  const rilievo = sfoca(alto, 2);
-  let lo = 1, hi = 0;
-  for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
-    const dx = (x + 0.5) / M - 0.5, dy = (y + 0.5) / M - 0.5;
-    if (dx * dx + dy * dy < 0.2) { const v = rilievo[y * M + x]; lo = Math.min(lo, v); hi = Math.max(hi, v); }
-  }
+  // 1-2. colore (1024), rilievo dei condimenti (256) e rilievo fine per la luce (512): calcoli.js
+  let r;
+  try { r = await nelWorker("pizza", { pizza: foto.src }); }
+  catch { await respira(); r = calcolaPizza(pixelSulla(foto, 1024), pixelSulla(foto, 256, true), pixelSulla(foto, 512)); }
+  const colore = telaDa(r.colore, 1024), fine = telaDa(r.fine, 512);
+  const M = 256, { rilievo, lo, hi } = r;
   const altezza = (u, v) => {
     const x = Math.min(M - 1.001, Math.max(0, u * M - 0.5)), y = Math.min(M - 1.001, Math.max(0, (1 - v) * M - 0.5));
     const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, a = (xx, yy) => rilievo[yy * M + xx];
     const val = (a(x0, y0) * (1 - fx) + a(x0 + 1, y0) * fx) * (1 - fy) + (a(x0, y0 + 1) * (1 - fx) + a(x0 + 1, y0 + 1) * fx) * fy;
     return Math.min(1, Math.max(0, (val - lo) / (hi - lo || 1)));
   };
-
-  // rilievo fine per la luce (bump): la luminosità della foto a 512
-  const fine = tela(512), fgc = fine.getContext("2d", { willReadFrequently: true });
-  fgc.drawImage(foto, 0, 0, 512, 512);
-  const fi = fgc.getImageData(0, 0, 512, 512), fp = fi.data;
-  for (let i = 0; i < fp.length; i += 4) {
-    const L = 0.299 * fp[i] + 0.587 * fp[i + 1] + 0.114 * fp[i + 2];
-    fp[i] = fp[i + 1] = fp[i + 2] = L;
-  }
-  fgc.putImageData(fi, 0, 0);
+  await respira();
 
   // 3. forma: anelli a uguale area (triangoli regolari), bordo sottile arrotondato, fondo piatto
   const rnd = casuale(1733);
@@ -343,10 +320,16 @@ async function pizza() {
   geo.addGroup(facceSopra, idx.length - facceSopra, 1);
   geo.computeVertexNormals();
 
-  // 4. materiali: sopra la foto (lucida come mozzarella e olio), il bordo e il fondo cotti
+  // 4. il fondo cotto (tela), poi i materiali in pizza()
   const fondo = tela(256), fg = fondo.getContext("2d");
   fg.fillStyle = "#c98f55"; fg.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 90; i++) macchia(fg, rnd() * 256, rnd() * 256, 2 + rnd() * 9, 2 + rnd() * 6, rnd() * 3, `rgba(70,38,18,${0.2 + rnd() * 0.45})`, 6);
+  return { colore, fine, fondo, geo };
+})());
+
+// la pizza per una scena: forma e tele in comune, materiali (e trame) suoi
+async function pizza() {
+  const { colore, fine, fondo, geo } = await calcolaDatiPizza();
   const sopra = new THREE.MeshPhysicalMaterial({
     map: tex(colore), bumpMap: tex(fine, false), bumpScale: 1.6, roughness: 0.6,
     clearcoat: 0.14, clearcoatRoughness: 0.5, envMapIntensity: 0.55
@@ -496,7 +479,7 @@ function fascia(img, da, a) {
 
 async function scatola(el, canvas) {
   // meno luce di prima (0.95 / 0.55): era tarata sulla carta chiara del vecchio sito, sul nero la pizza sembrava slavata
-  const { scene, camera, sole, sveglia, ogniFrame } = motore(canvas, 30, { esposizione: 0.8, cielo: 0.34 });
+  const { renderer, scene, camera, sole, sveglia, ogniFrame } = motore(canvas, 30, { esposizione: 0.8, cielo: 0.34 });
   sole.intensity = 1.75;
   camera.position.set(0, 6.6, 7.6);
   camera.lookAt(0, 1.05, 0);
@@ -624,6 +607,7 @@ async function scatola(el, canvas) {
   };
   // la guida lo script di pagina anche con il movimento ridotto: si muove solo quando lo chiede l'utente
   el.scena = { posa };
+  await preparaScena(renderer, scene, camera);   // vapore e braci compresi: si preparano prima, non al primo sbuffo
   el.classList.add("pronta");
   if (el.dataset.modo === "scroll" || el.dataset.modo === "tocco") {
     // scroll: parte dal punto in cui si trova la pagina; tocco: chiusa finché non la si tocca
@@ -719,7 +703,7 @@ async function legnoTagliere(RB) {
   const mezzo = TAGLIERE.manico + 0.06, listelli = [[-mezzo, mezzo]];
   for (let y = mezzo; y < RB + 0.2;) { const w = 0.36 + rnd() * 0.26; listelli.push([y, y + w]); y += w; }
   for (let y = -mezzo; y > -RB - 0.2;) { const w = 0.36 + rnd() * 0.26; listelli.push([y - w, y]); y -= w; }
-  listelli.forEach(([a, b], i) => {
+  for (const [i, [a, b]] of listelli.entries()) {   // un listello alla volta, con una pausa: la pagina resta libera
     const y0 = py(b), hh = py(a) - y0;
     g.save(); g.beginPath(); g.rect(0, y0, N, hh); g.clip();
     g.fillStyle = toni[(i * 3 + ((rnd() * 2) | 0)) % toni.length]; g.fillRect(0, y0, N, hh);
@@ -757,29 +741,31 @@ async function legnoTagliere(RB) {
       g.fillRect(rnd() * N, y0 + rnd() * hh, 1.5 + rnd() * 5, 0.8 + rnd() * 0.6);
     }
     g.restore();
-  });
+    await respira();
+  }
   g.fillStyle = "rgba(70,38,16,0.35)";                    // linee di colla
   listelli.forEach(([a]) => g.fillRect(0, py(a) - 0.6, N, 1.2));
   await respira();
 
   // 2. grana fine, rilievo e ruvidezza dalla luminosità (passa-alto: conta la venatura, non il tono del listello)
   const im = g.getImageData(0, 0, N, N), d = im.data, L = new Float32Array(N * N);
-  for (let i = 0; i < N * N; i++) {
+  await aTratti(N * N, (i) => {
     const n = (rnd() - 0.5) * 10;
     d[i * 4] += n; d[i * 4 + 1] += n * 0.9; d[i * 4 + 2] += n * 0.8;
     L[i] = (0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2]) / 255;
-  }
+  });
   g.putImageData(im, 0, 0);
-  const B = sfocaM(L, N, 4);
+  const B = await sfocaFuori(L, N, 4);
   const ril = tela(N), rg = ril.getContext("2d"), ri = rg.createImageData(N, N);
   const ruv = tela(N), ug = ruv.getContext("2d"), ui = ug.createImageData(N, N);
-  for (let i = 0; i < N * N; i++) {
+  await aTratti(N * N, (i) => {
     const h = Math.min(255, Math.max(0, 128 + (L[i] - B[i]) * 500));
     const r = Math.min(255, Math.max(0, (0.62 + (B[i] - L[i]) * 0.9 + (rnd() - 0.5) * 0.04) * 255));
     ri.data[i * 4] = ri.data[i * 4 + 1] = ri.data[i * 4 + 2] = h; ri.data[i * 4 + 3] = 255;
     ui.data[i * 4] = ui.data[i * 4 + 1] = ui.data[i * 4 + 2] = r; ui.data[i * 4 + 3] = 255;
-  }
+  });
   rg.putImageData(ri, 0, 0);
+  await respira();
   ug.putImageData(ui, 0, 0);
   await respira();
 
@@ -811,6 +797,7 @@ async function legnoTagliere(RB) {
   incidi(g, (f) => `rgba(70,38,16,${0.14 * f})`, 0.8, 1);        // e il suo filo d'ombra
   incidi(rg, (f) => `rgba(30,30,30,${0.55 * f})`, 1.2, 0);       // solco
   incidi(ug, (f) => `rgba(255,255,255,${0.15 * f})`, 1.2, 0);    // un po' più ruvido
+  await respira();
 
   // 5. marchio piccolo sull'orlo, dalla parte opposta al manico: "LA VESPA · PIZZERIA DA ASPORTO" a fuoco
   const orlo = (gg, colore, alone, sfuma) => {
@@ -822,6 +809,7 @@ async function legnoTagliere(RB) {
   orlo(g, "rgba(48,26,12,0.85)", "rgba(110,60,24,0.6)", 4);
   orlo(rg, "#262626", "rgba(0,0,0,0.5)", 2);
   orlo(ug, "#c8c8c8", null, 0);
+  await respira();
 
   // 6. un velo di farina attorno alla pizza (non sul manico)
   for (let k = 0; k < 16; k++) {
@@ -839,6 +827,7 @@ async function legnoTagliere(RB) {
     }
   }
 
+  await respira();
   // 7. il fianco: lo stesso legno, più scuro e caldo (le teste dei listelli bevono più olio)
   const fianco = tela(512), fg = fianco.getContext("2d");
   fg.drawImage(c, 0, 0, 512, 512);
@@ -859,6 +848,7 @@ async function marchioTagliere() {
     const sy = m.height * 0.06, sh = m.height * 0.77, w = 250, h = Math.round((w * sh) / m.width), x0 = (N - w) / 2, y0 = 40;
     g.drawImage(m, 0, sy, m.width, sh, x0, y0, w, h);
     const d = g.getImageData(0, 0, N, N).data;
+    await respira();
     for (let y = y0; y < y0 + h; y++) {
       const sfuma = 1 - tratto(y, y0 + h * 0.88, y0 + h);    // sotto la barba niente camicia
       for (let x = x0; x < x0 + w; x++) {
@@ -879,23 +869,25 @@ async function marchioTagliere() {
   g.save(); g.translate(N / 2, 342); g.rotate(Math.PI / 4); g.fillRect(-5, -5, 10, 10); g.restore();
   g.font = LETTERA_MOTTO;
   spaziato(g, "PIZZERIA DA ASPORTO", N / 2, 378, 3.2);
+  await respira();
   const t = g.getImageData(0, 0, N, N).data;
-  for (let i = 0; i < N * N; i++) {
+  await aTratti(N * N, (i) => {
     I[i] = Math.max(I[i], (t[i * 4 + 3] / 255) * 0.95);
     if (I[i]) I[i] *= 0.84 + rnd() * 0.16;                   // la punta a fuoco non brucia mai uguale
-  }
-  const alone = sfocaM(I, N, 5), morbido = sfocaM(I, N, 1);
+  });
+  const [alone, morbido] = await Promise.all([sfocaFuori(I, N, 5), sfocaFuori(I, N, 1)]);
   const col = g.createImageData(N, N), o = col.data;
   const ril = tela(N), rg = ril.getContext("2d"), ri = rg.createImageData(N, N);
   const ruv = tela(N), ug = ruv.getContext("2d"), ui = ug.createImageData(N, N);
-  for (let i = 0; i < N * N; i++) {
+  await aTratti(N * N, (i) => {
     const q = Math.min(1, morbido[i] * 0.95 + alone[i] * 0.4), b = Math.pow(q, 0.8);
     o[i * 4] = 176 - 140 * b; o[i * 4 + 1] = 116 - 97 * b; o[i * 4 + 2] = 60 - 51 * b; o[i * 4 + 3] = Math.min(255, q * 330);
     ri.data[i * 4] = ri.data[i * 4 + 1] = ri.data[i * 4 + 2] = 255 - 170 * Math.min(1, morbido[i] * 1.1); ri.data[i * 4 + 3] = 255;
     ui.data[i * 4] = ui.data[i * 4 + 1] = ui.data[i * 4 + 2] = (0.62 + 0.22 * q) * 255; ui.data[i * 4 + 3] = 255;
-  }
+  });
   g.putImageData(col, 0, 0);
   rg.putImageData(ri, 0, 0);
+  await respira();
   ug.putImageData(ui, 0, 0);
   return { colore: c, rilievo: ril, ruvido: ruv };
 }
@@ -911,7 +903,9 @@ function teleTagliere(RB) {
       }
       const legno = await legnoTagliere(RB);
       await respira();
-      return { legno, marchio: await marchioTagliere() };
+      const marchio = await marchioTagliere();
+      await respira();
+      return { legno, marchio };
     })());
   }
   return cacheTagliere.get(chiave);
@@ -974,7 +968,7 @@ function tagliereMesh(RB, tele) {
 const ANELLO = { spento: 0x4a443b, opaco: 0.45, acceso: 0x8cc63e };   // inchiostro-2 a riposo, lime sul formato scelto
 
 async function formati(el, canvas) {
-  const { scene, camera, sveglia, ogniFrame, aOgniMisura } = motore(canvas, 30, { esposizione: 0.95, cielo: 0.55 });
+  const { renderer, scene, camera, sveglia, ogniFrame, aOgniMisura } = motore(canvas, 30, { esposizione: 0.95, cielo: 0.55 });
   // palco scuro (sito nuovo): luce calda da dietro sul bordo del tagliere e della pizza
   const calda = new THREE.DirectionalLight(0xffa25a, 1.2);
   calda.position.set(-3.5, 2.6, -4.5);
@@ -1001,9 +995,11 @@ async function formati(el, canvas) {
   scene.add(ombraGiro);
 
   // il manico verso chi guarda: il marchio si legge dritto
+  await respira();
   const { gruppo: tagliere, punta } = tagliereMesh(RB, tele);
   tagliere.rotation.y = -Math.PI / 2;
   giro.add(tagliere);
+  await respira();
 
   // anelli segnati sul legno, uno per formato
   const anelli = {};
@@ -1079,6 +1075,7 @@ async function formati(el, canvas) {
   };
   imposta(el.dataset.formato || elenco[0].id);
   el.scena = { imposta };
+  await preparaScena(renderer, scene, camera);
   el.classList.add("pronta");
   el.dispatchEvent(new CustomEvent("scena-pronta"));
 }
@@ -1135,185 +1132,35 @@ function riempi(rgb, peso, N) {
   return su.c;
 }
 
-// legge la foto e la divide in strati: colori, maschere, rilievi, punti dei fili di mozzarella
-/* pezzi separati: ogni condimento e ogni pezzo di mozzarella diventa un oggetto a sé.
-   cupola = rilievo (piatto sopra, arrotondato ai bordi); volo = quota e inclinazione del pezzo quando si apre */
-function pezzi(alfa, N, { raggio, seme, inclina }) {
-  const NN = N * N, lab = new Int32Array(NN).fill(-1), pila = new Int32Array(NN), info = [];
-  const pieno = (j) => alfa[j] >= 0.5;
-  for (let i = 0; i < NN; i++) {
-    if (!pieno(i) || lab[i] >= 0) continue;
-    const k = info.length;
-    let sp = 0, n = 0, sx = 0, sy = 0;
-    pila[sp++] = i; lab[i] = k;
-    while (sp) {
-      const j = pila[--sp], x = j % N, y = j / N | 0;
-      n++; sx += x; sy += y;
-      if (x > 0 && lab[j - 1] < 0 && pieno(j - 1)) { lab[j - 1] = k; pila[sp++] = j - 1; }
-      if (x < N - 1 && lab[j + 1] < 0 && pieno(j + 1)) { lab[j + 1] = k; pila[sp++] = j + 1; }
-      if (y > 0 && lab[j - N] < 0 && pieno(j - N)) { lab[j - N] = k; pila[sp++] = j - N; }
-      if (y < N - 1 && lab[j + N] < 0 && pieno(j + N)) { lab[j + N] = k; pila[sp++] = j + N; }
-    }
-    info.push({ cx: sx / n, cy: sy / n });
-  }
-  // distanza dal bordo del pezzo (chamfer a due passate)
-  const d = new Float32Array(NN), R2 = Math.SQRT2;
-  for (let i = 0; i < NN; i++) d[i] = pieno(i) ? 1e6 : 0;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const i = y * N + x; if (!d[i]) continue;
-    let m = d[i];
-    if (x > 0) m = Math.min(m, d[i - 1] + 1);
-    if (y > 0) { m = Math.min(m, d[i - N] + 1); if (x > 0) m = Math.min(m, d[i - N - 1] + R2); if (x < N - 1) m = Math.min(m, d[i - N + 1] + R2); }
-    d[i] = m;
-  }
-  for (let y = N - 1; y >= 0; y--) for (let x = N - 1; x >= 0; x--) {
-    const i = y * N + x; if (!d[i]) continue;
-    let m = d[i];
-    if (x < N - 1) m = Math.min(m, d[i + 1] + 1);
-    if (y < N - 1) { m = Math.min(m, d[i + N] + 1); if (x < N - 1) m = Math.min(m, d[i + N + 1] + R2); if (x > 0) m = Math.min(m, d[i + N - 1] + R2); }
-    d[i] = m;
-  }
-  const cupola = new Float32Array(NN);
-  for (let i = 0; i < NN; i++) cupola[i] = d[i] ? Math.sqrt(Math.min(1, d[i] / raggio)) : 0;
-  // ogni pezzo ha la sua quota e una leggera inclinazione; fuori dai pezzi vale il pezzo più vicino
-  const rnd = casuale(seme);
-  info.forEach((p) => { p.q = 0.2 + 0.8 * rnd(); p.tx = (rnd() - 0.5) * inclina; p.ty = (rnd() - 0.5) * inclina; });
-  const vicino = lab.slice(), coda = new Int32Array(NN);
-  let testa = 0, fine = 0;
-  for (let i = 0; i < NN; i++) if (vicino[i] >= 0) coda[fine++] = i;
-  while (testa < fine) {
-    const j = coda[testa++], x = j % N, k = vicino[j];
-    for (const v of [x > 0 ? j - 1 : -1, x < N - 1 ? j + 1 : -1, j - N, j + N]) {
-      if (v < 0 || v >= NN || vicino[v] >= 0) continue;
-      vicino[v] = k; coda[fine++] = v;
-    }
-  }
-  const volo = new Float32Array(NN);
-  for (let i = 0; i < NN; i++) {
-    const p = info[vicino[i]];
-    if (p) volo[i] = Math.min(1, Math.max(0, p.q + p.tx * (i % N - p.cx) + p.ty * ((i / N | 0) - p.cy)));
-  }
-  return { cupola, volo };
-}
-
-// punti dei fili: mozzarella → pomodoro, e condimenti → mozzarella vicina
-function filiDi(aMoz, aCon, rho, N) {
-  const vicinoMoz = sfocaM(aMoz, N, 8);
-  const scegli = (prova, quanti, seme, giu) => {
-    const r2 = casuale(seme), out = [];
-    for (let k = 0; k < 6000 && out.length < quanti; k++) {
-      const x = r2() * N | 0, y = r2() * N | 0, i = y * N + x;
-      if (!prova(i)) continue;
-      const u = (x + 0.5) / N, v = 1 - (y + 0.5) / N;
-      if (out.some((p) => Math.hypot(p.u - u, p.v - v) < 0.06)) continue;
-      const b = giu(x, y, r2);
-      if (b) out.push({ u, v, u2: b[0], v2: b[1], r: r2() });
-    }
-    return out;
-  };
-  const fili1 = scegli((i) => aMoz[i] > 0.95 && rho[i] < 0.76, 26, 5, (x, y, r2) => {
-    const dx = (r2() - 0.5) * 14, dy = (r2() - 0.5) * 14;
-    return [(x + dx + 0.5) / N, 1 - (y + dy + 0.5) / N];
-  });
-  const fili2 = scegli((i) => aCon[i] > 0.95 && vicinoMoz[i] > 0.25 && rho[i] < 0.76, 16, 6, (x, y) => {
-    let best = null, bd = 1e9;
-    for (let yy = Math.max(0, y - 14); yy <= Math.min(N - 1, y + 14); yy += 2) {
-      for (let xx = Math.max(0, x - 14); xx <= Math.min(N - 1, x + 14); xx += 2) {
-        if (aMoz[yy * N + xx] < 0.95) continue;
-        const d = (xx - x) ** 2 + (yy - y) ** 2;
-        if (d < bd) { bd = d; best = [(xx + 0.5) / N, 1 - (yy + 0.5) / N]; }
-      }
-    }
-    return best;
-  });
-  return { fili1, fili2 };
-}
-
 /* Gli strati dalle foto vere (data/foto.js → strati3d): impasto steso, pomodoro, mozzarella e würstel fotografati
    uno per uno in pizzeria, raddrizzati da scripts/strati-foto.mjs nella stessa inquadratura. Ogni strato prende
    la sua foto: il pomodoro è la spirale vera, la mozzarella i fili veri, i condimenti i pezzi di würstel. */
 async function stratiVeri(src) {
-  const N = 512, NN = N * N, K = 0.97;
-  const [fImp, fPom, fMoz, fCon] = await Promise.all([src.impasto, src.pomodoro, src.mozzarella, src.condimenti].map(carica));
-  const leggi = (img) => {
-    const c = tela(N), g = c.getContext("2d", { willReadFrequently: true });
-    g.drawImage(img, 0, 0, N, N);
-    const px = g.getImageData(0, 0, N, N).data;
-    const rgb = new Float32Array(NN * 3), H = new Float32Array(NN), S = new Float32Array(NN), L = new Float32Array(NN);
-    for (let i = 0; i < NN; i++) {
-      const r = px[i * 4] / 255, gg = px[i * 4 + 1] / 255, b = px[i * 4 + 2] / 255;
-      rgb[i * 3] = r; rgb[i * 3 + 1] = gg; rgb[i * 3 + 2] = b;
-      const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
-      L[i] = 0.299 * r + 0.587 * gg + 0.114 * b; S[i] = mx > 0 ? (mx - mn) / mx : 0;
-      if (mx > mn) H[i] = mx === r ? (60 * ((gg - b) / (mx - mn)) + 360) % 360 : mx === gg ? 60 * ((b - r) / (mx - mn)) + 120 : 60 * ((r - gg) / (mx - mn)) + 240;
-    }
-    return { rgb, H, S, L };
-  };
-  const P = leggi(fPom); await respira();
-  const M = leggi(fMoz); await respira();
-  const C = leggi(fCon); await respira();
-  const rho = new Float32Array(NN), sugo = new Float32Array(NN), moz = new Float32Array(NN), con = new Float32Array(NN);
-  const rossi = (H) => H < 28 || H > 330;
-  for (let i = 0; i < NN; i++) {
-    rho[i] = Math.hypot((i % N + 0.5) / N - 0.5, ((i / N | 0) + 0.5) / N - 0.5) / (0.5 * K);
-    sugo[i] = rossi(P.H[i]) ? tratto(P.S[i], 0.4, 0.58) * (1 - tratto(P.L[i], 0.6, 0.72)) : 0;            // pomodoro
-    moz[i] = tratto(M.L[i], 0.5, 0.66) * (1 - tratto(M.S[i], 0.3, 0.46));                                   // mozzarella
-    con[i] = rossi(C.H[i]) ? tratto(C.S[i], 0.18, 0.26) * (1 - tratto(C.S[i], 0.5, 0.6)) * tratto(C.L[i], 0.45, 0.55) : 0;  // würstel
-  }
-  await respira();
-  const pS = sfocaM(sugo, N, 2), mS = sfocaM(moz, N, 1), cS = sfocaM(con, N, 3);
-  await respira();
-  const aSugo = new Float32Array(NN), aMoz = new Float32Array(NN), aCon = new Float32Array(NN);
-  for (let i = 0; i < NN; i++) {
-    const dentro = 1 - tratto(rho[i], 0.95, 0.98);
-    aSugo[i] = tratto(pS[i], 0.3, 0.46) * dentro;
-    aMoz[i] = tratto(mS[i], 0.22, 0.38) * dentro;
-    aCon[i] = tratto(cS[i], 0.42, 0.56) * dentro;
-  }
-  await respira();
-  const colore = (fn) => {
-    const cv = tela(N), cg = cv.getContext("2d"), im = cg.createImageData(N, N);
-    for (let i = 0; i < NN; i++) {
-      for (let k = 0; k < 3; k++) im.data[i * 4 + k] = Math.max(0, Math.min(255, fn(i, k) * 255));
-      im.data[i * 4 + 3] = 255;
-    }
-    cg.putImageData(im, 0, 0);
-    return cv;
-  };
-  // a passi, con una pausa tra l'uno e l'altro: tutto insieme bloccava lo scorrimento per mezzo secondo
-  const pC = pezzi(aCon, N, { raggio: 7, seme: 77, inclina: 0.006 });
-  await respira();
-  const pM = pezzi(aMoz, N, { raggio: 5, seme: 78, inclina: 0.004 });
-  await respira();
-  const hC = sfocaM(pC.cupola, N, 2), hM = sfocaM(pM.cupola, N, 1);
+  const N = 512;
+  const [fImp, r] = await Promise.all([
+    carica(src.impasto),
+    nelWorker("strati", { pomodoro: src.pomodoro, mozzarella: src.mozzarella, condimenti: src.condimenti }).catch(async () => {
+      const [a, b, c] = await Promise.all([src.pomodoro, src.mozzarella, src.condimenti].map(carica));
+      await respira();
+      return calcolaStrati(pixelSulla(a, N), pixelSulla(b, N), pixelSulla(c, N));
+    })
+  ]);
+  // le tele una alla volta, con una pausa tra l'una e l'altra
+  const tele = {};
+  for (const [k, px] of Object.entries(r.tele)) { await respira(); tele[k] = telaDa(px, N); }
   const campiona = (arr) => (u, v) => {
     const x = Math.min(N - 1.001, Math.max(0, u * N - 0.5)), y = Math.min(N - 1.001, Math.max(0, (1 - v) * N - 0.5));
     const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0;
     return (arr[y0 * N + x0] * (1 - fx) + arr[y0 * N + x0 + 1] * fx) * (1 - fy) + (arr[(y0 + 1) * N + x0] * (1 - fx) + arr[(y0 + 1) * N + x0 + 1] * fx) * fy;
   };
-  const sCon = campiona(hC), sMoz = campiona(hM);
-  await respira();
-  const { fili1, fili2 } = filiDi(aMoz, aCon, rho, N);
-  // le foto sono state fatte sotto una luce calda e piatta: in scena, con le luci del palco, sembravano slavate.
-  // Più saturazione e contrasto, un filo più scure (i würstel venivano quasi bianchi)
-  const vivo = (rgb, sat, contrasto, luce) => (i, k) => {
-    const m = (rgb[i * 3] + rgb[i * 3 + 1] + rgb[i * 3 + 2]) / 3;
-    return ((m + (rgb[i * 3 + k] - m) * sat - 0.5) * contrasto + 0.5) * luce;
-  };
-  // le tele una alla volta, con una pausa tra l'una e l'altra
-  const tele = {};
-  for (const [k, fn] of Object.entries({
-    colSugo: vivo(P.rgb, 1.3, 1.1, 0.88), colMoz: vivo(M.rgb, 1.0, 1.06, 0.93), colCon: vivo(C.rgb, 1.5, 1.12, 0.86),
-    aCon: (i) => aCon[i], aMoz: (i) => aMoz[i], aSugo: (i) => aSugo[i], bump: (i) => M.L[i], bumpCon: (i) => C.L[i],
-    voloCon: (i) => pC.volo[i], voloMoz: (i) => pM.volo[i]
-  })) { await respira(); tele[k] = colore(fn); }
+  const sCon = campiona(r.hC), sMoz = campiona(r.hM);
   return {
-    foto: fImp, impasto: fImp, K, ...tele,
-    quotaCon: campiona(pC.volo), quotaMoz: campiona(pM.volo),
+    foto: fImp, impasto: fImp, K: r.K, ...tele,
+    quotaCon: campiona(r.voloCon), quotaMoz: campiona(r.voloMoz),
     hCon: (u, v) => 0.008 + 0.04 * sCon(u, v),
     hMoz: (u, v) => 0.006 + 0.03 * sMoz(u, v),
     hSugo: () => 0.004,
-    fili1, fili2
+    fili1: r.fili1, fili2: r.fili2
   };
 }
 
@@ -1521,8 +1368,11 @@ async function strati(el, canvas) {
   const giro = new THREE.Group();
   scene.add(giro);
   const base = impasto(F);
+  await respira();
   const sugo = lastra(F, F.colSugo, F.aSugo, F.hSugo, { spessore: 0.01, rough: 0.34, clear: 0.55, clearRough: 0.25, bump: F.colSugo, sotto: 0x6a6a6a });
+  await respira();
   const moz = lastra(F, F.colMoz, F.aMoz, F.hMoz, { spessore: 0.016, rough: 0.4, clear: 0.32, bump: F.bump, sotto: 0xb4aea2, volo: F.voloMoz, quota: F.quotaMoz });
+  await respira();
   const con = lastra(F, F.colCon, F.aCon, F.hCon, { spessore: 0.018, rough: 0.55, clear: 0.16, bump: F.bumpCon || F.bump, sotto: 0x7a7a7a, volo: F.voloCon, quota: F.quotaCon });
   const Y = { sugo: 0.026, moz: 0.03, con: 0.034 };
   sugo.position.y = Y.sugo; moz.position.y = Y.moz; con.position.y = Y.con;
@@ -1597,8 +1447,11 @@ async function strati(el, canvas) {
   // la distanza cambia in modo che la grandezza a schermo vari con continuità:
   // primo piano → pizza chiusa ben inquadrata → si allontana mentre gli strati salgono
   const verso = (a, b, k) => 1 / (1 / a + (1 / b - 1 / a) * k);
+  // la misura del riquadro si legge solo quando cambia (aOgniMisura): letta a ogni fotogramma, subito dopo che
+  // regia.ts ha scritto --progresso, costringeva il browser a ricalcolare l'impaginazione mentre si scorre
+  let W = canvas.clientWidth || 1, H = canvas.clientHeight || 1;
   const inquadra = () => {
-    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, { c, e, k } = stato;
+    const w = W, h = H, { c, e, k } = stato;
     metti(EL0 + (EL1 - EL0) * c, verso(verso(L.d0, L.d1, c), L.d2, k), 0.04 + (TY1 - 0.04) * e);
     const cx = 0.5 + (L.cx1 + (L.cx2 - L.cx1) * k - 0.5) * c, cy = 0.5 + (L.cy1 + (L.cy2 - L.cy1) * k - 0.5) * c;
     camera.setViewOffset(w, h, (0.5 - cx) * w, (0.5 - cy) * h, w, h);
@@ -1624,6 +1477,7 @@ async function strati(el, canvas) {
   const testa = el.parentElement.querySelector(".strati-testa > div");
   aOgniMisura(() => {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+    W = w; H = h;
     const largo = w >= 900 && w > h * 1.15;
     const cb = canvas.getBoundingClientRect(), tb = testa ? testa.getBoundingClientRect() : null;
     if (largo) {
@@ -1714,8 +1568,8 @@ async function strati(el, canvas) {
   giro.rotation.y = stato.giro;
   scene.updateMatrixWorld();
   aggiornaFili();
-  // gli shader si preparano in parallelo, così il primo disegno non blocca lo scroll
-  if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+  // gli shader e le trame si preparano prima (anche per gli strati ancora nascosti): il primo disegno non blocca lo scroll
+  await preparaScena(renderer, scene, camera);
   el.classList.add("pronta");
   // guidata dallo scroll anche con il movimento ridotto: la scomposizione segue il dito o la rotella
   if (el.dataset.modo === "scroll") { el.dispatchEvent(new CustomEvent("scena-pronta")); return; }
@@ -1735,6 +1589,8 @@ async function strati(el, canvas) {
 export function ferma() {
   motori.forEach((m) => { try { m.chiudi(); } catch (e) { /* già chiuso */ } });
   motori.clear();
+  if (lavoro) lavoro.terminate();
+  lavoro = null; inAttesa.forEach((f) => f({ errore: "pagina chiusa" })); inAttesa.clear();
 }
 export async function avvia(el) {
   const canvas = el.querySelector("canvas");

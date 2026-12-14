@@ -113,7 +113,11 @@ function intestazione(segnale: AbortSignal) {
     barra?.classList.toggle("vista", y > innerHeight * 0.6);
     ultimo = y;
   };
-  addEventListener("scroll", su, { passive: true, signal: segnale });
+  // una volta per fotogramma, non a ogni evento: leggere scrollY obbliga il browser a rifare l'impaginazione
+  // se nel frattempo qualcosa l'ha cambiata (le scene che si aprono mentre si scorre)
+  let attesa = 0;
+  addEventListener("scroll", () => { attesa ||= requestAnimationFrame(() => { attesa = 0; su(); }); }, { passive: true, signal: segnale });
+  segnale.addEventListener("abort", () => cancelAnimationFrame(attesa));
   su();
 }
 
