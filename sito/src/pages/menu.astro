@@ -728,7 +728,7 @@ const [testaS, codaS] = accento(S.nome || "");
   @property --b-tinta { syntax: "<color>"; inherits: true; initial-value: #C99A3A; }
   .bere--3d .gruppo { display: none; }
   .b3 { --b-tinta: #C99A3A; position: relative; margin-top: clamp(32px, 6vw, 72px); transition: --b-tinta .9s ease; }
-  .b3-palco { position: relative; isolation: isolate; overflow: hidden; height: clamp(460px, 68svh, 640px);
+  .b3-palco { position: relative; isolation: isolate; overflow: hidden; height: clamp(420px, 68svh, 640px);
     background:
       radial-gradient(46% 52% at 50% 50%, color-mix(in srgb, var(--b-tinta) 58%, transparent), transparent 72%),
       radial-gradient(90% 46% at 50% 100%, color-mix(in srgb, var(--b-tinta) 30%, transparent), transparent 70%); }
@@ -933,7 +933,7 @@ const [testaS, codaS] = accento(S.nome || "");
 </style>
 
 <script>
-  import { scena, gsap, ScrollTrigger, ridotto, dur, scorri } from "../scripts/movimento";
+  import { scena, gsap, ScrollTrigger, ridotto, dur, scorri, scorriA } from "../scripts/movimento";
   import type { Comandi, Voce3D } from "../scripts/bere3d/scena";
 
   const piano = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -1218,11 +1218,25 @@ const [testaS, codaS] = accento(S.nome || "");
         if (!prima && schede[i]) gsap.fromTo(schede[i], { opacity: 0, y: 10 * passo }, { opacity: 1, y: 0, duration: dur(0.45), ease: "expo.out" });
         prima = false;
       };
-      palco.querySelectorAll<HTMLButtonElement>(".b3-freccia").forEach((b) => b.addEventListener("click", () => ctrl?.vai(Number(b.dataset.dir)), { signal }));
-      gruppi.forEach((b) => b.addEventListener("click", () => ctrl?.vaiA(Number(b.dataset.vai)), { signal }));
+      // scelta una voce, il riquadro 3D si mostra tutto: se in parte stava sotto l'intestazione (o sotto la barra
+      // "Chiama" sul telefono), la cima della bottiglia non si vedeva. Scorre solo quanto basta.
+      const mostra = () => {
+        const r = box.getBoundingClientRect();
+        const su = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--h-header")) || 64) + 8;
+        const barra = document.querySelector<HTMLElement>(".barra");
+        const giu = (barra && barra.offsetParent ? barra.getBoundingClientRect().top : innerHeight) - 8;
+        let d = 0;
+        if (r.top < su) d = r.top - su;                                   // la cima sotto l'intestazione
+        else if (r.bottom > giu) d = Math.min(r.bottom - giu, r.top - su); // il fondo sotto la barra, senza scoprire la cima
+        if (Math.abs(d) < 2) return;
+        const y = Math.round(scrollY + d);
+        scorriA(y);
+      };
+      palco.querySelectorAll<HTMLButtonElement>(".b3-freccia").forEach((b) => b.addEventListener("click", () => { ctrl?.vai(Number(b.dataset.dir)); mostra(); }, { signal }));
+      gruppi.forEach((b) => b.addEventListener("click", () => { ctrl?.vaiA(Number(b.dataset.vai)); mostra(); }, { signal }));
 
       const carica = () => import("../scripts/bere3d/scena")
-        .then((m) => m.avvia(box, voci, { cambia, ridotto }))
+        .then((m) => m.avvia(box, voci, { cambia, ridotto, tocco: mostra }))
         .then((c) => {
           if (!c) return;
           if (finito) { c.ferma(); return; }

@@ -19,6 +19,8 @@ export const dur = (s: number) => (ridotto ? s * 0.6 : s);
 let lenis: Lenis | null = null;
 export const scorri = (dove: string | HTMLElement | number) =>
   lenis ? lenis.scrollTo(dove as never, { offset: -8 }) : (typeof dove === "number" ? scrollTo(0, dove) : (typeof dove === "string" ? document.querySelector(dove) : dove)?.scrollIntoView());
+// un piccolo spostamento morbido fino a y (anche senza Lenis, cioè con "riduci movimento": è breve e guidato dal tocco)
+export const scorriA = (y: number) => (lenis ? lenis.scrollTo(y, { duration: 0.6 }) : scrollTo({ top: y, behavior: "smooth" }));
 
 /* foto pigre: arrivano in dissolvenza (globale.css). Il "load" non risale il DOM: si ascolta in cattura.
    Anche l'errore mostra la foto (meglio l'icona rotta che un buco), e le foto già in cache si mostrano subito. */

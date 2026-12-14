@@ -30,7 +30,7 @@ export interface Voce3D {
   glb?: string; glbGira?: number;   // modello 3D vero (url) e quanto girarlo in gradi perché guardi avanti
 }
 export interface Comandi { vai: (k: number) => void; vaiA: (i: number) => void; vicino: (si: boolean) => void; ferma: () => void }
-interface Opzioni { cambia?: (i: number, voce: Voce3D, tinta: string) => void; ridotto?: boolean }
+interface Opzioni { cambia?: (i: number, voce: Voce3D, tinta: string) => void; tocco?: () => void; ridotto?: boolean }
 type Ctx = CanvasRenderingContext2D;
 
 const SERIF = "Fraunces, Georgia, serif";
@@ -511,6 +511,8 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
 
   /* stato */
   let pos = 0, meta = 0, attiva = -1, vicino = false, zoom = 0;
+  // altezza della voce davanti (davanti è grande 1,12): avvicinata, la camera si ferma dove la voce entra tutta
+  let altaDavanti = altezzaDi(voci[0]) * 1.12, altaMeta = altaDavanti;
   let largo = 1, alto = 1, stretto = true;
   // "riduci movimento": tutto resta, ma il galleggiamento è più piccolo
   const ondeggia = opz.ridotto ? 0.55 : 1;
@@ -555,10 +557,15 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
       p.perno.visible = s > 0.01;
       gocce(p.perno.userData.gocce, 1 - 0.75 * Math.min(1, a));
     });
-    // camera: dall'alto (si vedono coperchi e tappi); avvicinata, scende verso l'etichetta
-    const D = (stretto ? 10.6 : 9.4) * (1 - zoom * (stretto ? 0.3 : 0.4));
-    camera.position.set(0, 2.5 - zoom * 1.9, D);
-    camera.lookAt(0, -0.3 + zoom * 0.2, 0);
+    // camera: dall'alto (si vedono coperchi e tappi); avvicinata, scende verso l'etichetta ma non più vicino di
+    // quanto serve a vedere tutta la voce, tappo compreso: prima si avvicinava sempre allo stesso modo e le birre
+    // più alte (la San Miguel da 1 L, le Zötler da mezzo litro) uscivano in alto dal riquadro, sul computer tagliate
+    altaDavanti += (altaMeta - altaDavanti) * (1 - Math.exp(-dt * 6));
+    const lontano = stretto ? 10.6 : 9.4;
+    const tutta = (altaDavanti * 0.5 * 1.3) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));   // la voce occupa ~3/4 dell'altezza
+    const vicinoD = Math.max(lontano * (stretto ? 0.7 : 0.6), tutta);
+    camera.position.set(0, 2.5 - zoom * 2.05, lontano + (vicinoD - lontano) * zoom);
+    camera.lookAt(0, -0.3 + zoom * 0.45, 0);
     // luce e anello del colore della voce davanti
     tinta.lerp(tintaMeta, 1 - Math.exp(-dt * 4));
     contro1.color.copy(tinta); contro2.color.copy(tinta);
@@ -573,6 +580,7 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
     if (i !== attiva) {
       attiva = i;
       tintaMeta.set(tintaDi(voci[i]));
+      altaMeta = altezzaDi(voci[i]) * 1.12;
       opz.cambia?.(i, voci[i], tintaDi(voci[i]));
     }
   }
@@ -627,6 +635,7 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
     const r = tela3d.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
     if (Math.abs(x - 0.5) < (stretto ? 0.22 : 0.1)) { vicino = !vicino; sveglia(); }
     else vai(x < 0.5 ? -1 : 1);
+    opz.tocco?.();
   };
   tela3d.addEventListener("pointerup", lascia, { signal });
   tela3d.addEventListener("pointercancel", lascia, { signal });

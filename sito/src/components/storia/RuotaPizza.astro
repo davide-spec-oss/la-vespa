@@ -1,8 +1,9 @@
 ---
 /* "La ruota che diventa pizza" (sezione 4 di Storia, "Dove una volta si riparavano le Vespe"; scelta del titolare il
    13 dicembre 2026, al posto delle foto del banco e del logo).
-   Uno scooter d'epoca di profilo, disegnato a linee come un'illustrazione tecnica (nostro, generico: niente marchi né
-   scritte), si disegna mentre si scorre, accende il faro e poi svanisce; resta la ruota davanti, che rotola al centro,
+   Una Vespa d'epoca di profilo, disegnata a linee come un'illustrazione tecnica, con sul cofano il marchio della
+   pizzeria come nell'intestazione del sito (la mascotte nel tondo lime e "La Vespa" in Fraunces corsivo; non il logo
+   Piaggio). Si disegna mentre si scorre, accende il faro e poi svanisce; resta la ruota davanti, che rotola al centro,
    cresce e diventa la pizza vera (img/3d/pizza: la stessa della Home), poi si tagliano le fette e compare la riga
    "Dal 2012 qui gira un'altra ruota." Senza JavaScript si vedono lo scooter disegnato e la riga.
    Misure: 1 unità ≈ 5 mm (ruote da 10 pollici, passo ≈ 1,2 m, sella a ≈ 78 cm da terra); il suolo è a y = 360. */
@@ -41,7 +42,7 @@ const pannelli: Pannello[] = [
   { // scudo per le gambe e pedana, un pezzo solo
     d: "M206 184C198 214 186 250 180 284C177 300 182 318 194 326L304 326L302 312L244 312C235 312 229 306 228 296C225 266 225 222 230 186Z",
     tono: true,
-    dettagli: [["f2", "M248 319H298"], ["f2", "M219 196C214 226 212 262 216 300"], ["f3", "M203 196C196 224 188 256 184 280"]] },
+    dettagli: [["f2", "M248 319H298"], ["f2", "M250 309.4H294"], ["f2", "M219 196C214 226 212 262 216 300"], ["f3", "M203 196C196 224 188 256 184 280"]] },
   { // scocca: la gobba sotto la sella e la coda
     d: "M296 312C300 290 301 262 312 247C317 241 321 239 328 239L444 236C462 238 476 252 476 268C476 286 464 296 448 298L324 312L310 326L296 326Z",
     tono: true,
@@ -50,11 +51,12 @@ const pannelli: Pannello[] = [
     d: "M322 312C312 292 316 263 342 249C374 231 432 231 454 258C466 274 462 296 444 302C410 309 356 312 322 312Z",
     tono: true,
     dettagli: [["f2", "M332 286C368 279 420 277 455 282"], ["f2", "M333 290C369 283 420 281 454 286"],
-      ["f2", "M336 302C329 290 332 272 345 262"], ["f3", "M350 248C378 236 426 236 446 254"]] },
+      ["f3", "M350 248C378 236 426 236 446 254"]] },
   { // sella lunga, con la cinghia
     d: "M314 237C313 224 320 213 338 211L420 207C434 206 444 212 444 222C444 231 437 235 427 235L326 239C318 239 314 239 314 237Z",
     tono: true,
     dettagli: [["f2", "M322 230L436 226"], ["f2", "M378 209V236.5M383 208.8V236.3"], ["f3", "M328 215C340 212 380 210 424 208.5"]] },
+  { d: "M468 265L481 268.5L477.5 291L465 287.5Z", livello: "f2", tono: true },     // portatarga (senza numeri)
   { d: "M467 244h6q4 0 4 4v4q0 4 -4 4h-6Z", livello: "f2", classe: "rp-stop" },   // fanalino dietro
   { // specchietto tondo sul suo stelo
     d: ellisse(230, 124, 6, 8), livello: "f2", tono: true,
@@ -91,9 +93,11 @@ const tagli = [0, 45, 90, 135, 180, 225, 270, 315].map((g) => {
   <div class="rp-palco">
     <p class="rp-tappe" aria-hidden="true"><span class="rp-tappa">Una volta, l'officina</span><span class="rp-tappa">Oggi, la pizzeria</span></p>
     <svg class="rp-svg" viewBox="40 100 480 280" role="img" aria-labelledby="rp-titolo">
-      <title id="rp-titolo">Uno scooter d'epoca disegnato a linee: la sua ruota davanti si stacca e diventa una pizza</title>
+      <title id="rp-titolo">Una Vespa d'epoca disegnata a linee, con il marchio La Vespa sul cofano: la sua ruota davanti si stacca e diventa una pizza</title>
       <defs>
         <clipPath id="rp-tonda" clipPathUnits="userSpaceOnUse"><circle cx={F.x} cy={F.y} r={R - 1.2} /></clipPath>
+        <clipPath id="rp-stemma" clipPathUnits="userSpaceOnUse"><circle cx="361" cy="264" r="8.6" /></clipPath>
+        <clipPath id="rp-scrivi" clipPathUnits="userSpaceOnUse"><rect class="rp-scrivi" x="371" y="248" width="80" height="32" /></clipPath>
         <radialGradient id="rp-alone"><stop offset="0" stop-color="#ff7a2e" stop-opacity=".3" /><stop offset="1" stop-color="#ff7a2e" stop-opacity="0" /></radialGradient>
         <radialGradient id="rp-officina"><stop offset="0" stop-color="#f2ece1" stop-opacity=".09" /><stop offset=".55" stop-color="#f2ece1" stop-opacity=".03" /><stop offset="1" stop-color="#f2ece1" stop-opacity="0" /></radialGradient>
         <linearGradient id="rp-tono" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b241e" /><stop offset=".55" stop-color="#16120f" /><stop offset="1" stop-color="#0d0a08" /></linearGradient>
@@ -122,6 +126,14 @@ const tagli = [0, 45, 90, 135, 180, 225, 270, 315].map((g) => {
             {p.dettagli?.map(([l, d]) => <path class={`tr ${l}`} pathLength="1" d={d} />)}
           </g>
         ))}
+        <!-- il marchio della pizzeria sul cofano, come nell'intestazione del sito: la mascotte nel tondo e la scritta -->
+        <g class="rp-marchio" transform="rotate(-2 400 266)">
+          <g class="rp-stemma">
+            <circle cx="361" cy="264" r="9.4" class="rp-stemma-fondo" />
+            <image href={url("img/logo/mascotte-96.webp")} x="352.4" y="255.4" width="17.2" height="17.2" clip-path="url(#rp-stemma)" />
+          </g>
+          <text class="rp-scritta" x="374" y="270.5" clip-path="url(#rp-scrivi)">La Vespa</text>
+        </g>
         <circle class="rp-faro" cx="183" cy="172.5" r="15" fill="url(#rp-faro)" />
       </g>
 
@@ -164,6 +176,8 @@ const tagli = [0, 45, 90, 135, 180, 225, 270, 315].map((g) => {
   .rp-ruota .tr.f2 { stroke-width: calc(var(--sw, calc(var(--tratto) * 1px)) * .6); }
   .rp-taglio { fill: none; stroke: rgba(20, 12, 6, .6); stroke-width: var(--sw, 1px); stroke-linecap: round; }
   .rp-fascio, .rp-faro, .rp-alone { opacity: 0; }
+  .rp-stemma-fondo { fill: var(--lime); stroke: var(--crema-2); stroke-width: .6; }
+  .rp-scritta { font: italic 600 17px var(--serif); fill: var(--crema); letter-spacing: -.005em; }
 
   .rp-tappe { display: grid; margin: 0; font-size: .9375rem; letter-spacing: .02em; color: var(--crema-2); }
   .rp-tappa { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 12px; }
@@ -231,6 +245,8 @@ const tagli = [0, 45, 90, 135, 180, 225, 270, 315].map((g) => {
     gsap.set([suolo, ...contorni, ...dettagli, ...riflessi, ...tagli], { strokeDasharray: "1 2", strokeDashoffset: 1.02, autoRound: false });
     gsap.set(toni, { opacity: 0 });
     gsap.set(".rp-officina", { opacity: 0 });
+    gsap.set(".rp-scrivi", { attr: { width: 0 } });
+    gsap.set(".rp-stemma", { scale: 0.4, opacity: 0, transformOrigin: "50% 50%" });
     const parole = SplitText.create(frase, { type: "words", wordsClass: "rp-parola" });
 
     const tl = gsap.timeline({
@@ -245,12 +261,16 @@ const tagli = [0, 45, 90, 135, 180, 225, 270, 315].map((g) => {
       .to(dettagli, { strokeDashoffset: 0, duration: 0.7, stagger: 0.03, ease: "power1.inOut" }, 1.6)
       .to(toni, { opacity: 1, duration: 0.9 }, 2.8)
       .to(riflessi, { strokeDashoffset: 0, duration: 0.6, stagger: 0.05, ease: "power1.inOut" }, 3.0)
+      // il marchio: lo stemma si posa sul cofano e la scritta si scrive da sinistra
+      .to(".rp-stemma", { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2)" }, 3.1)
+      .to(".rp-scrivi", { attr: { width: 80 }, duration: 0.9, ease: "power1.inOut" }, 3.3)
       // 2. accende il faro e il fanalino, resta un momento così
       .to(".rp-fascio, .rp-faro", { opacity: 1, duration: 0.6 }, 3.9)
       .to(".rp-stop", { fill: colore("--brace", "#ff7a2e"), duration: 0.5 }, 3.9)
       // 3. lo scooter svanisce come un ricordo (le linee si cancellano e scivola appena avanti); resta la ruota
       .to(".rp-fascio, .rp-faro", { opacity: 0, duration: 0.5 }, 5.1)
       .to(toni, { opacity: 0, duration: 0.6 }, 5.1)
+      .to(".rp-marchio", { opacity: 0, duration: 0.5 }, 5.1)
       .to(delloScooter, { strokeDashoffset: -1.02, duration: 0.6, stagger: 0.012, ease: "power1.in" }, 5.1)
       .to(".rp-scooter", { x: 36, duration: 1.2, ease: "power1.in" }, 5.1)
       .to(".rp-scooter", { autoAlpha: 0, duration: 0.1 }, 6.2)
