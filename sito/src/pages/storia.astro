@@ -209,7 +209,7 @@ const corta = (t: string) => t.split(":")[0].trim();
   .prosa-grande em { font-style: normal; color: var(--brace-2); }
 
   .citazione { margin: clamp(80px, 13vw, 170px) 0 0; padding-block: var(--sp-blocco); border-block: 1px solid var(--filo); }
-  .citazione-testo { margin: 0; font: italic 500 clamp(2.6rem, 11.5vw, 9.5rem)/.98 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
+  .citazione-testo { margin: 0; font: italic 500 clamp(1.9rem, 6.8vw, 5.2rem)/1.04 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
 
   /* ---- 3. Tappe ---- */
   .tappe { padding-block: var(--sp-sezione) var(--sp-stretto); }
@@ -220,15 +220,15 @@ const corta = (t: string) => t.split(":")[0].trim();
   .tappa-n { margin: 0; font-size: .875rem; color: var(--muto); }
   .tappa-titolo { margin: 0; font-weight: 400; }
   .tappa-vis { display: block; }
-  .tappa-piccolo { display: block; font: italic 400 clamp(1.5rem, 5vw, 2.6rem)/1.1 var(--serif); color: var(--crema-2); }
-  .tappa-grande { display: block; width: fit-content; font-size: 42vw; line-height: .84; font-weight: 500; letter-spacing: -.045em; color: var(--crema); }
-  .tappa-grande.parola { font: italic 500 38vw/.9 var(--serif); letter-spacing: -.03em; color: var(--brace-2); padding-right: .08em; }
+  .tappa-piccolo { display: block; font: italic 400 clamp(1.2rem, 4vw, 2rem)/1.1 var(--serif); color: var(--crema-2); }
+  .tappa-grande { display: block; width: fit-content; font-size: 25vw; line-height: .86; font-weight: 500; letter-spacing: -.045em; color: var(--crema); }
+  .tappa-grande.parola { font: italic 500 22vw/.92 var(--serif); letter-spacing: -.03em; color: var(--brace-2); padding: 0 .08em .12em 0; }
   .tappa-testo { margin: 0; max-width: 30ch; font-size: clamp(1.0625rem, 1.4vw, 1.3rem); color: var(--crema-2); text-wrap: pretty; }
   @media (min-width: 900px) {
     .tappa { grid-template-columns: 72px minmax(0, 1fr) minmax(0, 20rem); column-gap: 32px; align-items: end; }
     .tappa-n { align-self: start; padding-top: 10px; }
-    .tappa-grande { font-size: min(19vw, 18rem); }
-    .tappa-grande.parola { font-size: min(17vw, 16rem); }
+    .tappa-grande { font-size: min(11vw, 10rem); }
+    .tappa-grande.parola { font-size: min(10vw, 9rem); }
     .tappa-testo { padding-bottom: 1.4em; }
   }
 

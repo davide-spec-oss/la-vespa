@@ -1,84 +1,145 @@
 ---
 /* "La ruota che diventa pizza" (sezione 4 di Storia, "Dove una volta si riparavano le Vespe"; scelta del titolare il
    13 dicembre 2026, al posto delle foto del banco e del logo).
-   Uno scooter d'epoca disegnato a linee (nostro, generico: niente marchi) si disegna mentre si scorre; poi se ne va
-   e resta la ruota davanti, che rotola al centro, cresce e diventa la pizza vera (img/3d/pizza: la stessa della Home):
-   i raggi diventano i tagli delle fette. Alla fine una riga: "Dal 2012 qui gira un'altra ruota."
-   Senza JavaScript si vede lo scooter disegnato e la riga. */
+   Uno scooter d'epoca di profilo, disegnato a linee come un'illustrazione tecnica (nostro, generico: niente marchi né
+   scritte), si disegna mentre si scorre, accende il faro e poi svanisce; resta la ruota davanti, che rotola al centro,
+   cresce e diventa la pizza vera (img/3d/pizza: la stessa della Home), poi si tagliano le fette e compare la riga
+   "Dal 2012 qui gira un'altra ruota." Senza JavaScript si vedono lo scooter disegnato e la riga.
+   Misure: 1 unità ≈ 5 mm (ruote da 10 pollici, passo ≈ 1,2 m, sella a ≈ 78 cm da terra); il suolo è a y = 360. */
 import { url } from "../../lib/dati";
 
-/* un cerchio come tracciato (così si può "disegnare" con stroke-dashoffset anche dove pathLength sui cerchi non va) */
-const tondo = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
-const F = { x: 136, y: 318 };   // centro della ruota davanti
-const P = { x: 454, y: 318 };   // centro della ruota dietro (tutto il retro è poi spostato di 36 a sinistra)
-const R = 42;
-const raggi = [0, 60, 120, 180, 240, 300].map((g) => {
-  const a = (g * Math.PI) / 180;
-  return `M${(F.x + 8 * Math.cos(a)).toFixed(1)} ${(F.y + 8 * Math.sin(a)).toFixed(1)}L${(F.x + 21 * Math.cos(a)).toFixed(1)} ${(F.y + 21 * Math.sin(a)).toFixed(1)}`;
-});
+type Punto = { x: number; y: number };
+type Linea = [string, string];   // [livello, tracciato]: f1 contorni, f2 dettagli, f3 riflessi
+type Pannello = { d: string; tono?: boolean; livello?: string; classe?: string; dettagli?: Linea[] };
+
+const F: Punto = { x: 136, y: 318 };   // centro della ruota davanti (diventerà la pizza)
+const P: Punto = { x: 372, y: 318 };   // centro della ruota dietro
+const R = 42;                          // raggio della gomma
+
+const n = (v: number) => +v.toFixed(1);
+const tondo = (cx: number, cy: number, r: number) => `M${n(cx - r)} ${n(cy)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+const ellisse = (cx: number, cy: number, rx: number, ry: number) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0`;
+const polare = (c: Punto, r: number, gradi: number): Punto => {
+  const a = (gradi * Math.PI) / 180;
+  return { x: n(c.x + r * Math.cos(a)), y: n(c.y + r * Math.sin(a)) };
+};
+
+/* ruota con cerchione scomponibile: battistrada, cerchio, flangia, cinque bulloni, mozzo e dado */
+const dettagliRuota = (c: Punto): Linea[] => [
+  ["f2", tondo(c.x, c.y, 37)],
+  ["f1", tondo(c.x, c.y, 26)],
+  ["f2", tondo(c.x, c.y, 22.5)],
+  ...[0, 1, 2, 3, 4].map((k): Linea => { const b = polare(c, 15.5, -90 + 72 * k); return ["f2", tondo(b.x, b.y, 1.8)]; }),
+  ["f2", tondo(c.x, c.y, 8)],
+  ["f2", tondo(c.x, c.y, 3)]
+];
+const ruotaDietro: Linea[] = [["f1", tondo(P.x, P.y, R)], ...dettagliRuota(P)];
+
+/* la carrozzeria, dal fondo verso chi guarda: ogni pannello ha un fondo pieno (copre quel che sta dietro), un tono
+   che dà volume e il contorno che si disegna; poi i suoi dettagli */
+const pannelli: Pannello[] = [
+  { // scudo per le gambe e pedana, un pezzo solo
+    d: "M206 184C198 214 186 250 180 284C177 300 182 318 194 326L304 326L302 312L244 312C235 312 229 306 228 296C225 266 225 222 230 186Z",
+    tono: true,
+    dettagli: [["f2", "M248 319H298"], ["f2", "M219 196C214 226 212 262 216 300"], ["f3", "M203 196C196 224 188 256 184 280"]] },
+  { // scocca: la gobba sotto la sella e la coda
+    d: "M296 312C300 290 301 262 312 247C317 241 321 239 328 239L444 236C462 238 476 252 476 268C476 286 464 296 448 298L324 312L310 326L296 326Z",
+    tono: true,
+    dettagli: [["f2", "M282 326L279 333H301L298 326"]] },
+  { // cofano del motore, bombato, con la modanatura
+    d: "M322 312C312 292 316 263 342 249C374 231 432 231 454 258C466 274 462 296 444 302C410 309 356 312 322 312Z",
+    tono: true,
+    dettagli: [["f2", "M332 286C368 279 420 277 455 282"], ["f2", "M333 290C369 283 420 281 454 286"],
+      ["f2", "M336 302C329 290 332 272 345 262"], ["f3", "M350 248C378 236 426 236 446 254"]] },
+  { // sella lunga, con la cinghia
+    d: "M314 237C313 224 320 213 338 211L420 207C434 206 444 212 444 222C444 231 437 235 427 235L326 239C318 239 314 239 314 237Z",
+    tono: true,
+    dettagli: [["f2", "M322 230L436 226"], ["f2", "M378 209V236.5M383 208.8V236.3"], ["f3", "M328 215C340 212 380 210 424 208.5"]] },
+  { d: "M467 244h6q4 0 4 4v4q0 4 -4 4h-6Z", livello: "f2", classe: "rp-stop" },   // fanalino dietro
+  { // specchietto tondo sul suo stelo
+    d: ellisse(230, 124, 6, 8), livello: "f2", tono: true,
+    dettagli: [["f2", "M222 159C222 149 224 141 228 132"]] },
+  { // manopola e leva
+    d: "M236 166.8L264 169.8C267.5 170.2 267.5 176.8 264 177.2L236 179.2Z", livello: "f2",
+    dettagli: [["f2", "M246 168V178.4M252 168.6V178M258 169.2V177.6"], ["f2", "M238 182C248 188 258 188 266 183"]] },
+  { // manubrio carenato, con il contachilometri
+    d: "M192 161C206 156 228 158 240 165C244 168 244 176 239 180C226 184 206 185 196 184C189 183 186 177 187 171C187 166 189 162 192 161Z",
+    tono: true,
+    dettagli: [["f2", "M208 158C210 151 222 150 226 157"], ["f3", "M196 163C210 159 226 160 236 166"]] },
+  { // faro (si accende prima di andare via)
+    d: "M192 161.5C184 163 181 168 181 173C181 178 184 182 191 183.5Z", classe: "rp-lente",
+    dettagli: [["f2", "M188.5 163C186.5 168 186.5 178 189 182.5"]] },
+  { // parafango davanti, con la costola
+    d: "M87.1 307.6A50 50 0 0 1 175.4 287.2L171.5 290.3A45 45 0 0 0 92 308.6Z",
+    tono: true,
+    dettagli: [["f3", "M91.4 301.8A47.5 47.5 0 0 1 167.8 282.7"]] }
+];
+/* il braccio della forcella sta davanti alla ruota: va in un gruppo a parte, sopra la ruota */
+const forcella: Pannello = {
+  d: "M173 289C177 290 179 293 178 296L172 309C171 312 168 314 165 315L142 322C138 323 134 321 134 317C134 314 136 312 139 311L162 303L168 292C169 290 171 288 173 289Z",
+  tono: true,
+  dettagli: [["f2", tondo(170, 303, 2)]]
+};
+
+/* i tagli delle fette, dal centro verso il bordo */
 const tagli = [0, 45, 90, 135, 180, 225, 270, 315].map((g) => {
-  const a = (g * Math.PI) / 180;
-  return { x: (F.x + (R - 1.5) * Math.cos(a)).toFixed(1), y: (F.y + (R - 1.5) * Math.sin(a)).toFixed(1) };
+  const p = polare(F, R - 1.5, g);
+  return `M${F.x} ${F.y}L${p.x} ${p.y}`;
 });
 ---
 <div class="rp" data-ruota-pizza>
   <div class="rp-palco">
     <p class="rp-tappe" aria-hidden="true"><span class="rp-tappa">Una volta, l'officina</span><span class="rp-tappa">Oggi, la pizzeria</span></p>
-    <svg class="rp-svg" viewBox="70 100 480 280" role="img" aria-labelledby="rp-titolo">
+    <svg class="rp-svg" viewBox="40 100 480 280" role="img" aria-labelledby="rp-titolo">
       <title id="rp-titolo">Uno scooter d'epoca disegnato a linee: la sua ruota davanti si stacca e diventa una pizza</title>
       <defs>
-        <clipPath id="rp-tonda" clipPathUnits="userSpaceOnUse"><circle cx={F.x} cy={F.y} r={R - 1.5} /></clipPath>
-        <radialGradient id="rp-alone"><stop offset="0" stop-color="#ff7a2e" stop-opacity=".28" /><stop offset="1" stop-color="#ff7a2e" stop-opacity="0" /></radialGradient>
+        <clipPath id="rp-tonda" clipPathUnits="userSpaceOnUse"><circle cx={F.x} cy={F.y} r={R - 1.2} /></clipPath>
+        <radialGradient id="rp-alone"><stop offset="0" stop-color="#ff7a2e" stop-opacity=".3" /><stop offset="1" stop-color="#ff7a2e" stop-opacity="0" /></radialGradient>
+        <radialGradient id="rp-officina"><stop offset="0" stop-color="#f2ece1" stop-opacity=".09" /><stop offset=".55" stop-color="#f2ece1" stop-opacity=".03" /><stop offset="1" stop-color="#f2ece1" stop-opacity="0" /></radialGradient>
+        <linearGradient id="rp-tono" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b241e" /><stop offset=".55" stop-color="#16120f" /><stop offset="1" stop-color="#0d0a08" /></linearGradient>
+        <linearGradient id="rp-suolo" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="520" y2="0">
+          <stop offset="0" stop-color="#f2ece1" stop-opacity="0" /><stop offset=".2" stop-color="#f2ece1" stop-opacity=".32" />
+          <stop offset=".8" stop-color="#f2ece1" stop-opacity=".32" /><stop offset="1" stop-color="#f2ece1" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="rp-fascio" gradientUnits="userSpaceOnUse" x1="182" y1="0" x2="40" y2="0"><stop offset="0" stop-color="#ffb36b" stop-opacity=".34" /><stop offset="1" stop-color="#ffb36b" stop-opacity="0" /></linearGradient>
+        <radialGradient id="rp-faro"><stop offset="0" stop-color="#ffe3bd" stop-opacity=".95" /><stop offset=".4" stop-color="#ffb36b" stop-opacity=".45" /><stop offset="1" stop-color="#ffb36b" stop-opacity="0" /></radialGradient>
       </defs>
 
-      <circle class="rp-alone" cx="310" cy="240" r="260" fill="url(#rp-alone)" />
-      <path class="tr rp-suolo" pathLength="1" d="M70 360H550" />
+      <!-- la luce dell'officina, il bagliore della pizza e il pavimento -->
+      <ellipse class="rp-officina" cx="280" cy="250" rx="250" ry="170" fill="url(#rp-officina)" />
+      <circle class="rp-alone" cx="280" cy="240" r="270" fill="url(#rp-alone)" />
+      <path class="tr rp-suolo" pathLength="1" d="M40 360H520" />
 
       <!-- lo scooter, senza la ruota davanti -->
       <g class="rp-scooter">
-        <g transform="translate(-36 0)">
-        <!-- ruota dietro: quasi tutta nascosta dal cofano -->
-        <path class="tr" pathLength="1" d={tondo(P.x, P.y, R)} />
-        <path class="tr sottile" pathLength="1" d={tondo(P.x, P.y, 33)} />
-        <path class="tr sottile" pathLength="1" d={tondo(P.x, P.y, 7)} />
-        <!-- cofano: la "pancia" dietro, con l'arco sopra la ruota; pieno del colore del fondo così copre la ruota -->
-        <path class="tr pieno" pathLength="1" d="M356 338C342 300 344 262 382 242C424 220 514 222 550 258C572 280 576 310 560 328L508 328C506 296 484 274 454 274C424 274 402 296 400 328Z" />
-        <path class="tr sottile" pathLength="1" d="M392 268C428 252 506 252 540 280" />
-        <path class="tr sottile" pathLength="1" d="M560 262h9v16h-9" />
-        <!-- sella -->
-        <path class="tr pieno" pathLength="1" d="M376 238C380 214 446 206 506 214C520 216 524 230 512 236C470 244 414 246 376 238Z" />
-        <path class="tr sottile" pathLength="1" d="M420 243v-6M468 241v-6" />
-        </g>
-        <!-- pedana -->
-        <path class="tr" pathLength="1" d="M214 338H322" />
-        <path class="tr sottile" pathLength="1" d="M236 329H316M250 333.5H304" />
-        <!-- scudo davanti -->
-        <path class="tr pieno" pathLength="1" d="M182 176C164 228 172 302 214 338L236 329C208 296 200 236 204 176Z" />
-        <path class="tr sottile" pathLength="1" d="M178 250h10M176 262h11M177 274h11" />
-        <!-- forcella, parafango, manubrio e faro -->
-        <path class="tr" pathLength="1" d={`M${F.x} ${F.y}L178 236`} />
-        <path class="tr pieno" pathLength="1" d="M86 306C88 270 112 254 140 254C170 254 188 272 190 300L180 302C176 280 160 266 140 266C118 266 100 280 98 306Z" />
-        <path class="tr" pathLength="1" d="M190 176L196 138" />
-        <path class="tr" pathLength="1" d="M158 134C182 126 214 124 240 126" />
-        <path class="tr" pathLength="1" d="M226 125.5h20" />
-        <path class="tr pieno" pathLength="1" d="M168 150C162 134 172 118 194 118C214 118 222 132 218 146C206 154 180 156 168 150Z" />
-        <path class="tr sottile" pathLength="1" d={tondo(180, 139, 8)} />
+        <path class="rp-fascio" d="M182 166L30 102L30 238L182 181Z" fill="url(#rp-fascio)" />
+        <g>{ruotaDietro.map(([l, d]) => <path class={`tr ${l}`} pathLength="1" d={d} />)}</g>
+        {pannelli.map((p) => (
+          <g>
+            <path class:list={["fondo", p.classe]} d={p.d} />
+            {p.tono && <path class="tono" d={p.d} />}
+            <path class={`tr ${p.livello ?? "f1"}`} pathLength="1" d={p.d} />
+            {p.dettagli?.map(([l, d]) => <path class={`tr ${l}`} pathLength="1" d={d} />)}
+          </g>
+        ))}
+        <circle class="rp-faro" cx="183" cy="172.5" r="15" fill="url(#rp-faro)" />
       </g>
 
       <!-- la ruota davanti: diventerà la pizza -->
       <g class="rp-ruota">
         <image class="rp-pizza" data-href={url("img/3d/pizza.webp")} x={F.x - R} y={F.y - R} width={2 * R} height={2 * R}
           clip-path="url(#rp-tonda)" preserveAspectRatio="xMidYMid slice" opacity="0" />
-        <g class="rp-tagli">
-          {tagli.map((p) => <line class="rp-taglio" x1={F.x} y1={F.y} x2={p.x} y2={p.y} data-x2={p.x} data-y2={p.y} />)}
-        </g>
-        <g class="rp-mozzo">
-          <path class="tr ruota" pathLength="1" d={tondo(F.x, F.y, 33)} />
-          <path class="tr ruota" pathLength="1" d={tondo(F.x, F.y, 22)} />
-          <path class="tr ruota" pathLength="1" d={tondo(F.x, F.y, 6)} />
-          {raggi.map((d) => <path class="tr ruota sottile" pathLength="1" d={d} />)}
-        </g>
-        <path class="tr ruota gomma" pathLength="1" d={tondo(F.x, F.y, R)} />
+        <g class="rp-tagli">{tagli.map((d) => <path class="rp-taglio" pathLength="1" d={d} />)}</g>
+        <g class="rp-mozzo">{dettagliRuota(F).map(([l, d]) => <path class={`tr ${l}`} pathLength="1" d={d} />)}</g>
+        <path class="tr f1 gomma" pathLength="1" d={tondo(F.x, F.y, R)} />
+      </g>
+
+      <!-- il braccio della forcella, davanti alla ruota -->
+      <g class="rp-scooter">
+        <path class="fondo" d={forcella.d} />
+        <path class="tono" d={forcella.d} />
+        <path class="tr f1" pathLength="1" d={forcella.d} />
+        {forcella.dettagli?.map(([l, d]) => <path class={`tr ${l}`} pathLength="1" d={d} />)}
       </g>
     </svg>
     <p class="rp-frase">Dal 2012 qui gira <em>un'altra ruota.</em></p>
@@ -88,33 +149,34 @@ const tagli = [0, 45, 90, 135, 180, 225, 270, 315].map((g) => {
 <style>
   .rp { margin-top: clamp(24px, 5vw, 56px); }
   .rp-palco { position: relative; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: clamp(20px, 4vh, 40px); padding: var(--h-header) var(--margine) calc(var(--h-barra) + 24px); }
+    gap: clamp(16px, 3.4vh, 36px); padding: var(--h-header) var(--margine) calc(var(--h-barra) + 24px); }
   .rp-svg { display: block; width: min(100%, 980px); height: auto; max-height: 58svh; overflow: visible; }
   /* --tratto: spessore delle linee in unità del disegno (sul telefono il disegno è piccolo: linee più grosse) */
-  .rp-svg { --tratto: 2.7; }
-  @media (min-width: 900px) { .rp-svg { --tratto: 1.8; } }
+  .rp-svg { --tratto: 2.5; }
+  @media (min-width: 900px) { .rp-svg { --tratto: 1.5; } }
   .rp-svg .tr { fill: none; stroke: var(--crema); stroke-width: calc(var(--tratto) * 1px); stroke-linecap: round; stroke-linejoin: round; }
-  .rp-svg .tr.sottile { stroke: var(--crema-2); stroke-width: calc(var(--tratto) * .7px); }
-  .rp-svg .tr.pieno { fill: var(--nero); }
-  .rp-svg .rp-suolo { stroke: var(--filo-forte); stroke-width: 1; }
-  .rp-svg .tr.ruota { stroke: var(--brace-2); }
-  .rp-svg .tr.ruota.sottile { stroke: var(--brace-2); opacity: .7; }
-  .rp-svg .rp-ruota .tr { stroke-width: inherit; }
-  .rp-svg .rp-ruota .tr.sottile { stroke-width: calc(var(--sw, 1.7px) * .7); }
-  .rp-taglio { stroke: rgba(20, 12, 6, .55); stroke-width: inherit; stroke-linecap: round; }
-  .rp-alone { opacity: 0; }
+  .rp-svg .tr.f2 { stroke: var(--crema-2); stroke-width: calc(var(--tratto) * .6px); }
+  .rp-svg .tr.f3 { stroke: var(--crema); stroke-width: calc(var(--tratto) * .5px); opacity: .5; }
+  .rp-svg .fondo { fill: var(--nero); }
+  .rp-svg .tono { fill: url(#rp-tono); }
+  .rp-svg .rp-suolo { stroke: url(#rp-suolo); stroke-width: 1; }
+  .rp-ruota .tr { stroke-width: var(--sw, calc(var(--tratto) * 1px)); }
+  .rp-ruota .tr.f2 { stroke-width: calc(var(--sw, calc(var(--tratto) * 1px)) * .6); }
+  .rp-taglio { fill: none; stroke: rgba(20, 12, 6, .6); stroke-width: var(--sw, 1px); stroke-linecap: round; }
+  .rp-fascio, .rp-faro, .rp-alone { opacity: 0; }
+
   .rp-tappe { display: grid; margin: 0; font-size: .9375rem; letter-spacing: .02em; color: var(--crema-2); }
   .rp-tappa { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 12px; }
   .rp-tappa::before { content: ""; width: 28px; height: 1px; background: var(--lime); }
   .rp-tappa + .rp-tappa { opacity: 0; }
-  .rp-frase { margin: 0; max-width: 18ch; text-align: center; font: italic 400 clamp(1.9rem, 7.4vw, 4.4rem)/1.08 var(--serif);
+  .rp-frase { margin: 0; max-width: 18ch; text-align: center; font: italic 400 clamp(1.7rem, 6.6vw, 3.6rem)/1.1 var(--serif);
     letter-spacing: -.01em; text-wrap: balance; }
   .rp-frase em { font-style: italic; color: var(--brace-2); }
   @media (min-width: 900px) { .rp-palco { padding-bottom: 48px; } }
 </style>
 
 <script>
-  import { scena, gsap, ridotto } from "../../scripts/movimento";
+  import { scena, gsap, SplitText, ridotto } from "../../scripts/movimento";
 
   scena("storia", () => {
     const radice = document.querySelector<HTMLElement>("[data-ruota-pizza]");
@@ -123,9 +185,13 @@ const tagli = [0, 45, 90, 135, 180, 225, 270, 315].map((g) => {
     const svg = radice.querySelector<SVGSVGElement>(".rp-svg")!;
     const ruota = svg.querySelector<SVGGElement>(".rp-ruota")!;
     const pizza = svg.querySelector<SVGImageElement>(".rp-pizza")!;
-    const tratti = gsap.utils.toArray<SVGPathElement>(".tr", svg);
-    const tagli = gsap.utils.toArray<SVGLineElement>(".rp-taglio", svg);
+    const gomma = svg.querySelector<SVGPathElement>(".gomma")!;
+    const suolo = svg.querySelector<SVGPathElement>(".rp-suolo")!;
+    const tagli = gsap.utils.toArray<SVGPathElement>(".rp-taglio", svg);
+    const toni = svg.querySelectorAll(".tono");
     const frase = radice.querySelector<HTMLElement>(".rp-frase")!;
+    const css = getComputedStyle(document.documentElement);
+    const colore = (nome: string, riserva: string) => css.getPropertyValue(nome).trim() || riserva;
 
     // la foto della pizza arriva solo quando la sezione si avvicina
     const vicino = new IntersectionObserver(([e]) => {
@@ -135,54 +201,76 @@ const tagli = [0, 45, 90, 135, 180, 225, 270, 315].map((g) => {
     }, { rootMargin: "150% 0px" });
     vicino.observe(radice);
 
+    // le linee si disegnano da sinistra a destra, in tre passate: contorni, dettagli, riflessi
+    const daSinistra = (sel: string) => gsap.utils.toArray<SVGGraphicsElement>(sel, svg)
+      .map((el) => ({ el, x: el.getBBox().x })).sort((a, b) => a.x - b.x).map((o) => o.el);
+    const contorni = daSinistra(".tr.f1"), dettagli = daSinistra(".tr.f2"), riflessi = daSinistra(".tr.f3");
+    const delloScooter = [...riflessi, ...dettagli, ...contorni].filter((el) => !ruota.contains(el));
+
     // sul telefono il disegno ha più spazio in alto (alla fine la pizza ci sta senza coprire le scritte) e la ruota
     // cresce di più; si ricalcola a ogni cambio di misura (rotazione del telefono), insieme allo spessore delle linee
     const stretto = () => matchMedia("(max-width: 899px)").matches;
-    let tratto = 1.7;
+    let tratto = 1.5;
     const inquadra = () => {
-      svg.setAttribute("viewBox", stretto() ? "70 40 480 400" : "70 100 480 280");
-      tratto = parseFloat(getComputedStyle(svg).getPropertyValue("--tratto")) || 1.7;
+      svg.setAttribute("viewBox", stretto() ? "40 30 480 420" : "40 100 480 280");
+      tratto = parseFloat(getComputedStyle(svg).getPropertyValue("--tratto")) || 1.5;
     };
     inquadra();
     const grande = () => { inquadra(); return stretto() ? 4.4 : 3; };
     // la ruota: posizione, giro e grandezza scritti a mano attorno al suo centro (136, 318); lo spessore delle linee
-    // resta lo stesso mentre cresce
+    // resta lo stesso mentre cresce. Rotola fino al centro del disegno (x 280): 144 unità = 196° su un raggio di 42
     const st = { x: 0, y: 0, r: 0, s: 1 };
     const scrivi = () => {
       ruota.setAttribute("transform", `translate(${136 + st.x} ${318 + st.y}) rotate(${st.r}) scale(${st.s}) translate(-136 -318)`);
-      const w = (tratto / st.s).toFixed(3) + "px";
-      ruota.style.strokeWidth = w;
-      ruota.style.setProperty("--sw", w);
+      ruota.style.setProperty("--sw", (tratto / st.s).toFixed(3) + "px");
     };
 
-    gsap.set(tratti, { strokeDasharray: 1, strokeDashoffset: 1 });
-    gsap.set(tagli, { attr: { x2: 136, y2: 318 } });
-    gsap.set(frase, { autoAlpha: 0, y: 24 });
+    // all'inizio non si vede niente: tratteggio "1 2" spostato di poco più di 1, così non restano puntini
+    // (con un tratto lungo 0 e le punte arrotondate il browser disegnerebbe un pallino all'inizio di ogni linea).
+    // autoRound: false, se no GSAP arrotonda i px all'intero e le linee scattano da 0 a 1 invece di disegnarsi
+    gsap.set([suolo, ...contorni, ...dettagli, ...riflessi, ...tagli], { strokeDasharray: "1 2", strokeDashoffset: 1.02, autoRound: false });
+    gsap.set(toni, { opacity: 0 });
+    gsap.set(".rp-officina", { opacity: 0 });
+    const parole = SplitText.create(frase, { type: "words", wordsClass: "rp-parola" });
 
     const tl = gsap.timeline({
-      defaults: { ease: "none" }, onUpdate: scrivi,
-      scrollTrigger: { trigger: palco, start: "top top", end: () => "+=" + innerHeight * (ridotto ? 1.4 : 2), pin: true,
-        scrub: ridotto ? true : 0.6, invalidateOnRefresh: true, anticipatePin: 1 }
+      defaults: { ease: "none", autoRound: false }, onUpdate: scrivi,
+      scrollTrigger: { trigger: palco, start: "top top", end: () => "+=" + innerHeight * 5, pin: true,
+        scrub: ridotto ? true : 1, invalidateOnRefresh: true, anticipatePin: 1 }
     });
-    // 1. lo scooter si disegna, linea per linea
-    tl.to(tratti, { strokeDashoffset: 0, duration: 1, stagger: 0.07, ease: "power1.inOut" }, 0)
-      // 2. lo scooter se ne va verso destra, la ruota davanti resta e rotola al centro
-      .to(".rp-scooter", { x: 320, autoAlpha: 0, duration: 1.4, ease: "power2.in" }, 3.4)
-      .to(".rp-suolo", { autoAlpha: 0, duration: 0.8 }, 3.8)
-      .to(".rp-tappa:first-child", { autoAlpha: 0, y: -10, duration: 0.5 }, 4.4)
-      .fromTo(".rp-tappa + .rp-tappa", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 4.8)
-      .to(st, { x: 174, r: 238, duration: 1.3, ease: "power1.inOut" }, 3.6)
-      // 3. sale e cresce: i cerchi del mozzo si sciolgono, i raggi diventano tagli, compare la pizza vera
-      .to(st, { y: -78, s: grande, r: 400, duration: 1.6, ease: "power2.inOut" }, 4.9)
-      .to(".rp-mozzo", { autoAlpha: 0, duration: 0.6 }, 5.2)
-      .to(".rp-alone", { autoAlpha: 1, duration: 1.2 }, 5.4)
-      .to(pizza, { attr: { opacity: 1 }, duration: 0.9 }, 5.8)
-      // 4. la riga
-      .to(frase, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power2.out" }, 6.9)
-      .to({}, { duration: 0.6 }, 7.7);
-    tagli.forEach((l, i) => tl.to(l, { attr: { x2: Number(l.dataset.x2), y2: Number(l.dataset.y2) }, duration: 0.5 }, 6.1 + i * 0.06));
+    // 1. l'officina si accende e lo scooter si disegna: prima i contorni, poi i dettagli, poi volumi e riflessi
+    tl.to(suolo, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, 0)
+      .to(".rp-officina", { opacity: 1, duration: 1.6 }, 0.2)
+      .to(contorni, { strokeDashoffset: 0, duration: 1.1, stagger: 0.09, ease: "power1.inOut" }, 0.4)
+      .to(dettagli, { strokeDashoffset: 0, duration: 0.7, stagger: 0.03, ease: "power1.inOut" }, 1.6)
+      .to(toni, { opacity: 1, duration: 0.9 }, 2.8)
+      .to(riflessi, { strokeDashoffset: 0, duration: 0.6, stagger: 0.05, ease: "power1.inOut" }, 3.0)
+      // 2. accende il faro e il fanalino, resta un momento così
+      .to(".rp-fascio, .rp-faro", { opacity: 1, duration: 0.6 }, 3.9)
+      .to(".rp-stop", { fill: colore("--brace", "#ff7a2e"), duration: 0.5 }, 3.9)
+      // 3. lo scooter svanisce come un ricordo (le linee si cancellano e scivola appena avanti); resta la ruota
+      .to(".rp-fascio, .rp-faro", { opacity: 0, duration: 0.5 }, 5.1)
+      .to(toni, { opacity: 0, duration: 0.6 }, 5.1)
+      .to(delloScooter, { strokeDashoffset: -1.02, duration: 0.6, stagger: 0.012, ease: "power1.in" }, 5.1)
+      .to(".rp-scooter", { x: 36, duration: 1.2, ease: "power1.in" }, 5.1)
+      .to(".rp-scooter", { autoAlpha: 0, duration: 0.1 }, 6.2)
+      .to(suolo, { strokeDashoffset: -1.02, duration: 0.8 }, 5.6)
+      .to(".rp-officina", { opacity: 0, duration: 0.8 }, 5.6)
+      .to(".rp-tappa:first-child", { autoAlpha: 0, y: -10, duration: 0.5 }, 5.6)
+      .fromTo(".rp-tappa + .rp-tappa", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 6.1)
+      // 4. la ruota si scalda, rotola al centro, sale e cresce; il cerchione si scioglie e compare la pizza vera
+      .to(gomma, { stroke: colore("--brace-2", "#ffb36b"), duration: 1 }, 5.8)
+      .to(st, { x: 144, r: 196, duration: 1.3, ease: "power1.inOut" }, 6.3)
+      .to(st, { y: -78, s: grande, r: 356, duration: 1.6, ease: "power2.inOut" }, 7.6)
+      .to(".rp-mozzo", { autoAlpha: 0, duration: 0.7 }, 7.8)
+      .to(".rp-alone", { opacity: 1, duration: 1 }, 8.2)
+      .to(pizza, { attr: { opacity: 1 }, duration: 0.9 }, 8.3)
+      // 5. le fette, una alla volta, e la riga parola per parola
+      .to(tagli, { strokeDashoffset: 0, duration: 0.5, stagger: 0.07, ease: "power1.out" }, 9.2)
+      .from(parole.words, { yPercent: 70, autoAlpha: 0, duration: 0.8, stagger: 0.08, ease: "power3.out" }, 10)
+      .to({}, { duration: 0.8 }, 11.3);
     scrivi();
 
-    return () => vicino.disconnect();
+    return () => { vicino.disconnect(); parole.revert(); };
   });
 </script>
