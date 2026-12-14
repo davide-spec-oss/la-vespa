@@ -12,7 +12,7 @@ import Ordine from "../components/home/Ordine.astro";
 import Formati from "../components/home/Formati.astro";
 import Feste from "../components/Feste.astro";
 import "../components/home/palco.css";
-import { INFO, MENU, FOTO, url, vociListino } from "../lib/dati";
+import { INFO, MENU, FOTO, url, euro, vociListino } from "../lib/dati";
 import { riepilogo, GIORNI } from "../lib/orari";
 import { immagine } from "../components/novita/aiuti";   // misure vere dei JPEG (width/height e srcset), solo in build
 
@@ -20,6 +20,20 @@ const r = riepilogo(INFO.orari);
 const foto = FOTO.galleria.filter((f) => f.vetrina !== false).slice(0, 8);
 const tel = `tel:${INFO.telefonoLink}`;
 const nFormati = ((MENU.formati as unknown[] | undefined) || []).length || 3;
+
+/* 6. di stagione: la carta delle pizze di stagione (data/menu.js) con una foto vera di stagione che non sta già
+   nella fila "Dal banco"; zucca e radicchio sottolineati nei loro colori, come nel Menu e in Novità */
+const S = MENU.stagione;
+const piano = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+const saporiS = (S.ingredienti || []).map((x) => piano(x).split(" ")[0]);
+const sapore = (x: string) => saporiS.find((s) => piano(x).includes(s));
+const pizzeS = (S.pizze || []).filter((p) => p.nome);
+const inFila = new Set(foto.map((f) => f.file));
+const fotoS = FOTO.galleria.filter((f) => f.stagione && f.vetrina !== false && !inFila.has(f.file))[0]
+  || FOTO.galleria.find((f) => f.stagione && f.vetrina !== false);
+const imgS = fotoS ? immagine(fotoS.file) : null;
+const elenco = (v: string[]) => v.length < 2 ? v.join("") : `${v.slice(0, -1).join(", ")} e ${v[v.length - 1]}`;
+const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* le quattro cose della pizza (dai cartellini di "Strato per strato" del sito attuale) */
 const fatti = [
@@ -123,18 +137,51 @@ const dati3d = {
     <a class="btn btn-vuoto" href={url("menu.html")} data-magnete data-entra>Sfoglia il listino</a>
   </section>
 
-  <!-- 6. Di stagione: gli ingredienti scorrono come un titolo di testa -->
-  <section class="stagione" aria-labelledby="titolo-stagione">
-    <div class="wrap">
-      <p class="occhiello">Di stagione · {MENU.stagione.nome}</p>
+  <!-- 6. Di stagione: la carta delle pizze di stagione, come una pagina del listino, con una foto vera.
+       Prima qui c'era un nastro di parole enormi che andava di lato con lo scorrimento: a scatti e fuori tono. -->
+  <section class="stagione wrap" aria-labelledby="titolo-stagione">
+    <div class="stagione-testa">
+      <p class="occhiello">Di stagione · {S.nome}</p>
       <h2 class="titolo-2" id="titolo-stagione" data-righe>Le pizze <em>di stagione</em></h2>
+      {S.ingredienti.length > 0 && (
+        <ul class="sapori" aria-label="Ingredienti di stagione" data-entra>
+          {S.ingredienti.map((i) => <li data-sapore={sapore(i)}>{maiuscola(i)}</li>)}
+        </ul>
+      )}
+      {fotoS && imgS && (
+        <figure class="stagione-foto" data-entra="0.1">
+          <img src={imgS.src} srcset={imgS.srcset} width={imgS.w} height={imgS.h} sizes="(min-width: 900px) 38vw, 100vw"
+            alt={fotoS.testo} loading="lazy" decoding="async">
+          <figcaption>{fotoS.testo}</figcaption>
+        </figure>
+      )}
     </div>
-    <div class="nastro" aria-hidden="true">
-      <p class="nastro-riga">{/* quattro giri: con poche voci metà nastro deve restare più larga dello schermo */}
-      {Array.from({ length: 4 }, () => MENU.stagione.ingredienti).flat().map((g) => <span>{g}<i>✦</i></span>)}</p>
-    </div>
-    <div class="wrap stagione-piede">
-      <p class="lede" data-entra>Cambiano con il periodo: al telefono ti diciamo quelle disponibili.</p>
+    {pizzeS.length > 0 && (
+      <ol class="carta" aria-label="Pizze di stagione">
+        {pizzeS.map((p) => (
+          <li class="carta-voce" data-carta>
+            <p class="carta-riga">
+              <span class="carta-nome">{p.nome}</span>
+              <span class="carta-puntini" aria-hidden="true"></span>
+              {typeof p.prezzo === "number" && <span class="carta-prezzo cifre">{euro(p.prezzo)} €</span>}
+            </p>
+            {(p.ingredienti?.length || p.tag?.includes("piccante")) && (
+              <p class="carta-ingr">
+                {(p.ingredienti || []).map((g, k) => (
+                  <>{k > 0 && ", "}{sapore(g) ? <span class="di-stagione" data-sapore={sapore(g)}>{g}</span> : g}</>
+                ))}
+                {p.tag?.includes("piccante") && <span class="carta-piccante"> · piccante</span>}
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    )}
+    <div class="stagione-piede">
+      <p class="lede" data-entra>
+        {S.ingredienti.length > 0 ? `${maiuscola(elenco(S.ingredienti))} si aggiungono anche a qualsiasi pizza.` : ""}
+        {" Cambiano con il periodo: al telefono ti diciamo quelle disponibili."}
+      </p>
       <a class="btn btn-vuoto" href={url("novita.html")} data-magnete data-entra="0.1">Guarda le novità</a>
     </div>
   </section>
@@ -301,12 +348,36 @@ const dati3d = {
   .numeri-griglia :global(.rullo-nastro span) { display: block; height: 1em; line-height: 1em; text-align: center; }
 
   /* ---- 6. Stagione ---- */
-  .stagione { padding-block: var(--sp-sezione); overflow: clip; }
-  .nastro { margin: clamp(36px, 6vw, 80px) 0; border-block: 1px solid var(--filo); padding: clamp(14px, 2vw, 26px) 0; }
-  .nastro-riga { display: flex; width: max-content; margin: 0; font: italic 500 clamp(3.6rem, 13vw, 11rem)/1 var(--serif); letter-spacing: -.02em; will-change: transform; }
-  .nastro-riga span { display: inline-flex; align-items: center; gap: .35em; padding-right: .35em; }
-  .nastro-riga i { font-style: normal; font-size: .3em; color: var(--lime); }
+  .stagione { display: grid; gap: clamp(36px, 6vw, 64px) clamp(40px, 6vw, 96px); padding-block: var(--sp-sezione); }
+  .sapori { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; margin: 26px 0 0; padding: 0; font: italic 500 1.25rem/1.2 var(--serif); }
+  .sapori li { display: inline-flex; align-items: center; gap: 10px; }
+  .sapori li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--brace-2); }
+  .sapori li[data-sapore="radicchio"]::before { background: #c0628e; }   /* viola radicchio tardivo, come nel Menu e in Novità */
+  .stagione-foto { position: relative; margin: 32px 0 0; aspect-ratio: 16 / 11; overflow: clip; border-radius: 4px; background: var(--nero-3); }
+  .stagione-foto img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.88) saturate(.95); }
+  .stagione-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 58%, rgba(11, 9, 7, .8)); pointer-events: none; }
+  .stagione-foto figcaption { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1; font-size: .8125rem; color: var(--crema-2); }
+  /* la carta: righe come nel listino del Menu (nome, puntini, prezzo; ingredienti sotto) */
+  .carta { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--filo); align-self: start; }
+  .carta-voce { padding: 18px 0 17px; border-bottom: 1px solid var(--filo); }
+  .carta-riga { display: flex; align-items: last baseline; gap: 10px; margin: 0; }
+  .carta-nome { min-width: 0; font: italic 500 clamp(1.3rem, 4.6vw, 1.75rem)/1.15 var(--serif); letter-spacing: -.01em; color: var(--crema); }
+  .carta-puntini { flex: 1 1 20px; min-width: 20px; height: 1em; transform-origin: 0 50%;
+    background: radial-gradient(circle at 1.5px 1.5px, var(--filo-forte) 1px, transparent 1.4px) 0 calc(100% - 4px) / 7px 3px repeat-x; }
+  .carta-prezzo { flex: none; font-size: 1.1875rem; font-weight: 600; white-space: nowrap; }
+  .carta-ingr { margin: 6px 0 0; max-width: 52ch; font-size: .9375rem; color: var(--crema-2); }
+  .carta-piccante { color: var(--brace-2); }
+  .di-stagione { color: var(--crema); border-bottom: 1px solid var(--brace-2); }
+  .di-stagione[data-sapore="radicchio"] { border-bottom-color: #c0628e; }
   .stagione-piede { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+  .stagione-piede .lede { max-width: 46ch; }
+  @media (min-width: 900px) {
+    .stagione { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .stagione-testa { position: sticky; top: calc(var(--h-header) + 32px); align-self: start; }
+    .stagione-foto { aspect-ratio: 4 / 3; }
+    .carta { margin-top: 8px; }
+    .stagione-piede { grid-column: 1 / -1; }
+  }
 
   /* ---- 8. Forno ---- */
   .forno { position: relative; overflow: clip; }
@@ -441,9 +512,16 @@ const dati3d = {
       ScrollTrigger.create({ trigger: el, start: "top 88%", once: true, onEnter: gira, onEnterBack: gira });
     });
 
-    /* 6. Nastro degli ingredienti: va di lato con lo scorrimento */
-    gsap.fromTo(".nastro-riga", { xPercent: 0 }, { xPercent: -50, ease: "none",
-      scrollTrigger: { trigger: ".nastro", start: "top bottom", end: "bottom top", scrub: ridotto ? true : 0.5 } });
+    /* 6. Di stagione: le righe della carta entrano una dopo l'altra, una volta sola (niente legato allo scorrimento:
+       il nastro di prima andava a scatti), e i puntini si allungano fino al prezzo, come nel Menu */
+    const carta = gsap.utils.toArray<HTMLElement>("[data-carta]");
+    if (carta.length) {
+      gsap.set(carta, { autoAlpha: 0, y: 18 });
+      ScrollTrigger.batch(carta, { start: "top 92%", once: true, onEnter: (els) => {
+        gsap.to(els, { autoAlpha: 1, y: 0, duration: dur(0.9), ease: "expo.out", stagger: 0.07, overwrite: true });
+        gsap.from(els.map((e) => e.querySelector(".carta-puntini")), { scaleX: 0, duration: dur(1.1), ease: "power3.out", stagger: 0.07, delay: 0.1 });
+      } });
+    }
 
     /* 8. Forno: la foto si avvicina mentre si scende */
     gsap.fromTo(".forno-foto img", { scale: 1.16 }, { scale: 1, ease: "none",

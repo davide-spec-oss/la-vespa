@@ -318,18 +318,32 @@ function ritocca(mat: THREE.MeshStandardMaterial) {
 }
 
 // i modelli veri (glb), uno alla volta nell'ordine dell'arco: ognuno sostituisce il suo disegno appena è pronto
+// una pausa tra un pezzo di lavoro e l'altro: la pagina resta libera di scorrere (niente blocchi lunghi)
+const respira = () => new Promise<void>((r) => ("requestIdleCallback" in window ? requestIdleCallback(() => r(), { timeout: 150 }) : setTimeout(r, 16)));
+
+// i modelli veri: si scaricano tutti insieme e si montano uno alla volta, con una pausa tra l'uno e l'altro.
+// Restituisce le voci il cui modello non è arrivato (per loro si disegna il modello di ripiego)
 async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: () => boolean, condensa?: THREE.Texture,
   prepara?: (o: THREE.Object3D) => void) {
   const conGlb = pezzi.filter((p) => p.d.glb);
-  if (!conGlb.length) return;
-  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
-    import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/libs/meshopt_decoder.module.js")]);
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  for (const { d, perno } of conGlb) {
-    if (finito()) return;
+  const mancano: typeof pezzi = [];
+  if (!conGlb.length) return mancano;
+  let carica: (u: string) => Promise<THREE.Group>;
+  try {
+    const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+      import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/libs/meshopt_decoder.module.js")]);
+    MeshoptDecoder.useWorkers?.(2);                 // la decompressione in due worker, fuori dalla pagina
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    carica = (u) => loader.loadAsync(u).then((g) => g.scene);
+  } catch { return conGlb; }
+  const arrivi = conGlb.map((p) => carica(p.d.glb!).catch((e) => { console.warn("Modello 3D non caricato, resta il disegno:", p.d.glb, e); return null; }));
+  for (let k = 0; k < conGlb.length; k++) {
+    const { d, perno } = conGlb[k];
+    const m = await arrivi[k];
+    if (finito()) { if (m) libera(m); continue; }
+    if (!m) { mancano.push(conGlb[k]); continue; }
+    await respira();
     try {
-      const m = (await loader.loadAsync(d.glb!)).scene;
-      if (finito()) { libera(m); return; }
       const box = new THREE.Box3().setFromObject(m), dim = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
       m.position.set(-c.x, -box.min.y, -c.z);                     // centrato, con la base a terra
       const giro = new THREE.Group(); giro.add(m); giro.rotation.y = THREE.MathUtils.degToRad(d.glbGira || 0);
@@ -338,12 +352,15 @@ async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: (
       m.traverse((o) => { const x = o as THREE.Mesh; if (x.isMesh) { x.renderOrder = 2; ritocca(x.material as THREE.MeshStandardMaterial); } });
       if (condensa) perno.userData.gocce = rugiada(m, condensa, dim.y, (mat) => mat.name === "etichetta", true);
       const vecchio = perno.children[0];
-      perno.remove(vecchio); libera(vecchio); perno.add(w);
+      if (vecchio) { perno.remove(vecchio); libera(vecchio); }
+      perno.add(w);
       prepara?.(w);
     } catch (e) {
-      console.warn("Modello 3D non caricato, resta il disegno:", d.glb, e);
+      console.warn("Modello 3D non montato, resta il disegno:", d.glb, e);
+      mancano.push(conGlb[k]);
     }
   }
+  return mancano;
 }
 
 function modello(d: Voce3D, renderer: THREE.WebGLRenderer) {
@@ -476,6 +493,7 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
   renderer.setClearColor(0x000000, 0);
 
   await Promise.all(["italic 600 100px Fraunces", "600 30px Archivo", "400 30px Archivo"].map((f) => document.fonts.load(f).catch(() => null)));
+  await respira();
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -484,7 +502,9 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
   libera(ambiente.s); ambiente.geo.dispose();
   scene.environment = envTex;
   pmrem.dispose();
+  await respira();
   const condensa = trama_condensa();
+  await respira();
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
 
   // luce principale bianca, due controluce del colore della voce davanti
@@ -497,14 +517,21 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
   const anello = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.66, 96), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
   anello.rotation.x = -Math.PI / 2; scene.add(anello);
 
-  const pezzi = voci.map((d, i) => {
-    const perno = new THREE.Group();
+  // il modello disegnato (con le etichette dipinte su tela) solo per chi non ha il modello vero: prima si
+  // disegnavano tutti e poi si buttavano all'arrivo dei glb. Era il lavoro che fermava la pagina per qualche
+  // istante, e la voce cambiava aspetto sotto gli occhi (la Corona disegnata, poi quella vera)
+  const disegna = (d: Voce3D, perno: THREE.Group) => {
     const m = modello(d, renderer);
     perno.userData.gocce = rugiada(m, condensa, m.userData.alto);
     perno.add(m);
+    return m;
+  };
+  const pezzi = voci.map((d, i) => {
+    const perno = new THREE.Group();
     scene.add(perno);
     return { d, perno, fase: i * 1.7, piega: (caso(i + 5) - 0.5) * 0.9, piegaX: (caso(i + 9) - 0.5) * 0.5, giro: 0 };
   });
+  for (const p of pezzi) if (!p.d.glb) { await respira(); disegna(p.d, p.perno); }
   const n = pezzi.length;
   const tinta = new THREE.Color(tintaDi(voci[0])), tintaMeta = tinta.clone();
   const bianco = new THREE.Color(0xffffff);
@@ -651,9 +678,6 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
     renderer.forceContextLoss();
   }
 
-  misuraBox();
-  aggiorna(0, 0.016);
-  renderer.render(scene, camera);
   // ogni modello va subito sulla scheda grafica (trame e shader): altrimenti ci andava la prima volta che entrava
   // nell'inquadratura, cioè mentre l'arco girava verso di lui, e quel fotogramma lungo si vedeva come uno scatto
   const prepara = (o: THREE.Object3D) => {
@@ -664,7 +688,12 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
     });
     renderer.compileAsync(o, camera, scene).catch(() => {});
   };
-  pezzi.forEach((p) => prepara(p.perno));
-  modelliVeri(pezzi, () => finito, condensa, prepara).then(sveglia);   // i glb arrivano dopo, senza bloccare l'avvio
+  pezzi.forEach((p) => { if (!p.d.glb) prepara(p.perno); });
+  // la scena si mostra solo con i modelli veri già al loro posto; per quelli che non arrivano, il disegno
+  const mancano = await modelliVeri(pezzi, () => finito, condensa, prepara);
+  for (const p of mancano) { await respira(); if (finito) break; prepara(disegna(p.d, p.perno)); }
+  misuraBox();
+  aggiorna(0, 0.016);
+  renderer.render(scene, camera);
   return { vai, vaiA, vicino: (si: boolean) => { vicino = si; sveglia(); }, ferma };
 }

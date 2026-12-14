@@ -1256,7 +1256,7 @@ const [testaS, codaS] = accento(S.nome || "");
         if (v.some((x) => x.boundingClientRect.bottom > 0 && x.boundingClientRect.top < innerHeight)) { carica(); return; }
         const libera = (f: () => void) => "requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 1);
         setTimeout(() => libera(() => { if (!finito) carica(); }), 900);
-      }, { rootMargin: "1200px 0px" });
+      }, { rootMargin: "2400px 0px" });   // con largo anticipo: ora la preparazione va a piccoli pezzi e non ferma la pagina
       io.observe(sez);
       signal.addEventListener("abort", () => { finito = true; io.disconnect(); ctrl?.ferma(); ctrl = null; });
     }
