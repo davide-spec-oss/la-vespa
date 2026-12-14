@@ -933,7 +933,7 @@ const [testaS, codaS] = accento(S.nome || "");
 </style>
 
 <script>
-  import { scena, gsap, ScrollTrigger, ridotto, dur, scorri, scorriA } from "../scripts/movimento";
+  import { scena, gsap, ScrollTrigger, ridotto, dur, scorri, scorriA, cambiaAltezza } from "../scripts/movimento";
   import type { Comandi, Voce3D } from "../scripts/bere3d/scena";
 
   const piano = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -1241,8 +1241,9 @@ const [testaS, codaS] = accento(S.nome || "");
           if (!c) return;
           if (finito) { c.ferma(); return; }
           ctrl = c;
-          palco.hidden = false;
-          sez.classList.add("bere--3d");
+          // le carte lasciano il posto al palco 3D (circa 1500 px più basso sul telefono): se si è già più giù,
+          // per esempio dopo "Vedi i formati", la pagina non deve saltare in avanti
+          cambiaAltezza(sez, () => { palco.hidden = false; sez.classList.add("bere--3d"); });
           ScrollTrigger.refresh();
           gsap.from(box, { opacity: 0, duration: dur(1.2), ease: "power2.out" });
         })

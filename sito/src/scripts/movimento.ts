@@ -19,6 +19,23 @@ export const dur = (s: number) => (ridotto ? s * 0.6 : s);
 let lenis: Lenis | null = null;
 export const scorri = (dove: string | HTMLElement | number) =>
   lenis ? lenis.scrollTo(dove as never, { offset: -8 }) : (typeof dove === "number" ? scrollTo(0, dove) : (typeof dove === "string" ? document.querySelector(dove) : dove)?.scrollIntoView());
+/* cambiaAltezza(el, fn): un pezzo di pagina cambia altezza (per esempio Bibite e birre quando arrivano le bottiglie 3D).
+   Se quel pezzo è già passato (sta sopra lo schermo, o ne occupa al più la metà alta), il contenuto sotto salirebbe o scenderebbe di colpo: lo scorrimento
+   morbido (Lenis) tiene il numero e non il contenuto, e Safari su iPhone non ha l'ancoraggio del browser.
+   Qui si tiene fermo quello che si sta guardando, uguale su tutti i telefoni. */
+export function cambiaAltezza(el: HTMLElement, fn: () => void) {
+  // "passato": dopo un salto con lo scorrimento morbido il fondo resta qualche pixel sotto il bordo dello schermo
+  const r = el.getBoundingClientRect(), sopra = r.top < 0 && r.bottom <= innerHeight * 0.5, h0 = el.offsetHeight;
+  const html = document.documentElement;
+  if (sopra) html.style.overflowAnchor = "none";   // niente doppia correzione dove l'ancoraggio c'è (Chrome)
+  fn();
+  const d = el.offsetHeight - h0;
+  if (sopra && d) {
+    const y = scrollY + d;
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo({ top: y, behavior: "instant" });
+  }
+  if (sopra) requestAnimationFrame(() => html.style.removeProperty("overflow-anchor"));
+}
 // un piccolo spostamento morbido fino a y (anche senza Lenis, cioè con "riduci movimento": è breve e guidato dal tocco)
 export const scorriA = (y: number) => (lenis ? lenis.scrollTo(y, { duration: 0.6 }) : scrollTo({ top: y, behavior: "smooth" }));
 

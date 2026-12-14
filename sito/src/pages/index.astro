@@ -393,7 +393,11 @@ const dati3d = {
   }
 
   /* ---- 9. Pizze in fila ---- */
-  .pizze-palco { position: relative; height: 100svh; overflow: clip; display: flex; flex-direction: column; justify-content: center; gap: clamp(24px, 4vh, 48px); }
+  /* la sezione è alta quanto la corsa della fila (--corsa, dallo script) e il palco resta fermo con sticky: lo tiene
+     il browser, al passo con il dito. Prima lo fissava ScrollTrigger (pin) dallo script: sul telefono il fermo
+     arrivava un attimo dopo il dito e la pagina dava uno strattone entrando nella sezione */
+  .pizze { height: calc(100svh + var(--corsa, 0px)); }
+  .pizze-palco { position: sticky; top: 0; height: 100svh; overflow: clip; display: flex; flex-direction: column; justify-content: center; gap: clamp(24px, 4vh, 48px); }
   .pizze-testa { flex: none; }
   .pizze-fila { display: flex; gap: clamp(14px, 2vw, 28px); margin: 0; padding: 0 var(--margine); list-style: none; width: max-content; will-change: transform; }
   /* la foto si stringe sui telefoni bassi (barra del browser aperta), così titolo, foto e descrizione stanno sopra la barra "Chiama" */
@@ -540,14 +544,19 @@ const dati3d = {
     prendi.observe(fila.closest(".pizze") || fila);
     ac.signal.addEventListener("abort", () => prendi.disconnect());
     const distanza = () => Math.max(0, fila.scrollWidth - innerWidth);
+    const sezPizze = fila.closest<HTMLElement>(".pizze")!;
+    const corsa = () => sezPizze.style.setProperty("--corsa", distanza() + "px");
+    corsa();
+    ScrollTrigger.addEventListener("refreshInit", corsa);
+    ac.signal.addEventListener("abort", () => ScrollTrigger.removeEventListener("refreshInit", corsa));
     const lato = gsap.to(fila, { x: () => -distanza(), ease: "none",
-      scrollTrigger: { trigger: ".pizze-palco", start: "top top", end: () => "+=" + distanza(), pin: true, scrub: ridotto ? true : 0.6, invalidateOnRefresh: true, anticipatePin: 1 } });
+      scrollTrigger: { trigger: sezPizze, start: "top top", end: () => "+=" + distanza(), scrub: ridotto ? true : 0.6, invalidateOnRefresh: true } });
     gsap.utils.toArray<HTMLElement>(".pizza-foto img").forEach((img) => {
       gsap.fromTo(img, { xPercent: -8 }, { xPercent: 8, ease: "none",
         scrollTrigger: { trigger: img.closest(".pizza"), containerAnimation: lato, start: "left right", end: "right left", scrub: true } });
     });
     gsap.to(".pizze-avanzamento span", { scaleX: 1, ease: "none",
-      scrollTrigger: { trigger: ".pizze-palco", start: "top top", end: () => "+=" + distanza(), scrub: true } });
+      scrollTrigger: { trigger: sezPizze, start: "top top", end: () => "+=" + distanza(), scrub: true } });
 
     /* 10. Locale: l'insegna scorre piano dentro la cornice */
     gsap.fromTo(".locale-foto img", { yPercent: -10 }, { yPercent: 0, ease: "none",
