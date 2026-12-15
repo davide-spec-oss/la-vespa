@@ -1159,13 +1159,26 @@ const [testaS, codaS] = accento(S.nome || "");
     }
 
     /* 3. Da bere: le carte salgono, il filo delle sagome si disegna, il liquido sale */
+    /* le animazioni delle carte si preparano quando la fila si avvicina, e solo se le carte restano: con il 3D
+       (quasi sempre sul telefono) le carte lasciano il posto alle bottiglie. Prepararle all'apertura della pagina
+       leggeva lo stile di ogni carta e sagoma: un quarto del lavoro di avvio del Menu sul telefono */
+    const vicina = new IntersectionObserver((voci) => voci.forEach((v) => {
+      if (!v.isIntersecting) return;
+      vicina.unobserve(v.target);
+      const fila = v.target as HTMLElement;
+      if (fila.closest(".bere--3d")) return;
+      ctxCarte.add(() => {
+        gsap.timeline({ scrollTrigger: { trigger: fila, start: "top 86%", toggleActions: "play none none none" } })
+          .from(fila.querySelectorAll(".sorso"), { y: 50 * passo, autoAlpha: 0, duration: dur(1.1), ease: "expo.out", stagger: 0.09 })
+          .from(fila.querySelectorAll(".sorso-alone"), { opacity: 0, scale: 0.6, duration: dur(1.4), ease: "power2.out", stagger: 0.09 }, 0.15)
+          .from(fila.querySelectorAll(".sagoma-filo"), { strokeDashoffset: 1, duration: dur(1.6), ease: "power2.inOut", stagger: 0.09 }, 0.15)
+          .from(fila.querySelectorAll(".sagoma-liquido"), { attr: { y: 286 }, duration: dur(1.5), ease: "power3.out", stagger: 0.09 }, 0.45);
+      });
+    }), { rootMargin: "0px 0px 60% 0px" });
+    const ctxCarte = gsap.context(() => {});
+    signal.addEventListener("abort", () => { vicina.disconnect(); ctxCarte.revert(); });
     gsap.utils.toArray<HTMLElement>(".fila").forEach((fila) => {
-      const carte = fila.querySelectorAll(".sorso");
-      gsap.timeline({ scrollTrigger: { trigger: fila, start: "top 86%", toggleActions: "play none none none" } })
-        .from(carte, { y: 50 * passo, autoAlpha: 0, duration: dur(1.1), ease: "expo.out", stagger: 0.09 })
-        .from(fila.querySelectorAll(".sorso-alone"), { opacity: 0, scale: 0.6, duration: dur(1.4), ease: "power2.out", stagger: 0.09 }, 0.15)
-        .from(fila.querySelectorAll(".sagoma-filo"), { strokeDashoffset: 1, duration: dur(1.6), ease: "power2.inOut", stagger: 0.09 }, 0.15)
-        .from(fila.querySelectorAll(".sagoma-liquido"), { attr: { y: 286 }, duration: dur(1.5), ease: "power3.out", stagger: 0.09 }, 0.45);
+      vicina.observe(fila);
 
       // telefono: la linea sotto la fila dice quanto si è scorso; la fila prende il fuoco (tastiera) solo se scorre davvero
       const linea = fila.parentElement?.querySelector<HTMLElement>("[data-fila-linea]");

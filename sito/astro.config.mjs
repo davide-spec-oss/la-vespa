@@ -28,5 +28,6 @@ export default defineConfig({
   server: { port: 4321, host: true },
   devToolbar: { enabled: false },
   // three.js (~590 kB) si scarica solo vicino alle scene 3D: niente avviso per quel pezzo
-  vite: { build: { chunkSizeWarningLimit: 700 } }
+  // SITO_DEBUG=1: script non compressi, per leggere i nomi delle funzioni nei profili delle prove
+  vite: { build: { chunkSizeWarningLimit: 700, ...(process.env.SITO_DEBUG ? { minify: false } : {}) } }
 });

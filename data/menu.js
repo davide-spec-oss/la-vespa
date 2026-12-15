@@ -220,7 +220,7 @@ window.MENU = {
       glb: "img/3d/modelli/zotler-gold.glb" },
     { marca: "Zötler", nome: "Pils", stile: "Pils", gradi: 4.9, formato: "50 cl", prezzo: 3.8,
       colore: "Giallo paglierino", gusto: "Secca e luppolata, finale amaro", con: "Capricciosa, salumi, fritti",
-      storia: "La famiglia Zötler fa birra a Rettenberg, ai piedi delle Alpi bavaresi. La Pils segue lo stile nato nel 1842 a Plzeň, in Boemia, da cui prende il nome.",
+      storia: "La famiglia Zötler fa birra a Rettenberg, ai piedi delle Alpi bavaresi. La Pils segue lo stile nato nel 1842 a Pilsen, in Boemia, da cui prende il nome.",
       vetro: "#4A2A10", etichetta: "#EFE6C8", scritta: "#2A3550", tappo: "#C9A23A", liquido: "#E8C25A", tinta: "#C2A24A",
       glb: "img/3d/modelli/zotler-pils.glb" },
     { marca: "Zötler", nome: "Hefeweizen hell", stile: "Birra di frumento chiara, non filtrata", gradi: 5.2, formato: "50 cl", prezzo: 3.8,

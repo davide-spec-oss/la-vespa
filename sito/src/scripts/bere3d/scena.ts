@@ -334,7 +334,13 @@ async function modelliVeri(pezzi: { d: Voce3D; perno: THREE.Group }[], finito: (
       import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/libs/meshopt_decoder.module.js")]);
     MeshoptDecoder.useWorkers?.(2);                 // la decompressione in due worker, fuori dalla pagina
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    carica = (u) => loader.loadAsync(u).then((g) => g.scene);
+    // i file si scaricano con priorità bassa: sul telefono con rete lenta passano prima le foto e i testi della pagina
+    // (prima partivano tutti insieme, 2,3 MB, e rallentavano il resto del Menu)
+    const base = location.href;
+    carica = (u) => fetch(new URL(u, base).href, { priority: "low" } as RequestInit)
+      .then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.arrayBuffer(); })
+      .then((b) => loader.parseAsync(b, new URL("./", new URL(u, base)).href))
+      .then((g) => g.scene);
   } catch { return conGlb; }
   const arrivi = conGlb.map((p) => carica(p.d.glb!).catch((e) => { console.warn("Modello 3D non caricato, resta il disegno:", p.d.glb, e); return null; }));
   for (let k = 0; k < conGlb.length; k++) {
