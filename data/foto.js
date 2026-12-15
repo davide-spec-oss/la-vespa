@@ -16,8 +16,8 @@ window.FOTO = {
     // foto del 5/12/2026. Porcini confermati dal cliente (15/12/2026).
     { file: "img/pizze/radicchio-pancetta-funghi.jpg", testo: "Radicchio tardivo, pancetta e porcini", stagione: true },
     { file: "img/pizze/mezza-e-mezza.jpg", testo: "Mezza e mezza: crudo, zucca e noci da una parte, salsiccia e radicchio dall'altra", stagione: true },
-    // DA CONFERMARE con il titolare: la foto mostra asparagi bianchi, non pomodorini. vetrina: false = non compare nelle griglie, solo in "Tutte le foto".
-    { file: "img/pizze/burrata-gamberi-pesto.jpg", testo: "Burrata, code di gambero, asparagi bianchi e pesto", vetrina: false },
+    // bufala, gamberi, pesto e asparagi: confermata dal cliente (15/12/2026)
+    { file: "img/pizze/burrata-gamberi-pesto.jpg", testo: "Bufala, code di gambero, pesto e asparagi" },
     { file: "img/pizze/zucca-salsiccia-cipolla.jpg", testo: "Zucca, salsiccia e cipolla caramellata", stagione: true },
     { file: "img/pizze/chiodini-radicchio-salsiccia.jpg", testo: "Finferli, radicchio e salsiccia", stagione: true },
     { file: "img/pizze/crudo-porcini-asporto.jpg", testo: "Speck, finferli e granola di nocciole, pronta nella scatola" },

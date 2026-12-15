@@ -100,7 +100,7 @@ window.MENU = {
       pizze: [
         { nome: "Insalata di mare", prezzo: 9.00 },
         { nome: "Code di gambero cipolla porcini", prezzo: 12.50 },
-        { nome: "Burrata, code di gambero, pomodorini, pesto", prezzo: 13.00 }, // foto tolta: mostra asparagi, DA CONFERMARE
+        { nome: "Bufala, code di gambero, pesto, asparagi", prezzo: 13.00, foto: "img/pizze/burrata-gamberi-pesto.jpg" }, // confermata dal cliente (15/12/2026)
         { nome: "Insalata di mare, code di gambero, salmone", prezzo: 14.00 }
       ]
     },
