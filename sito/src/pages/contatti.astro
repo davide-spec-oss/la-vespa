@@ -123,6 +123,8 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
               <button class="btn btn-crema" type="button" data-mappa-carica>Mostra la mappa</button>
               <a class="btn btn-vuoto" href={percorso}>Come arrivare</a>
             </div>
+            <p class="mappa-avviso">Caricando la mappa, Google riceve il tuo indirizzo IP e può usare cookie propri.
+              <a href={url("privacy.html#cookie")}>Informativa</a></p>
           </div>
         </div>
         <iframe id="mappa" class="mappa" title="Mappa della pizzeria La Vespa" data-src={mappaSrc} loading="lazy"
@@ -240,6 +242,7 @@ const INSEGNA = (FOTO.locale as Record<string, string> | undefined)?.insegna || 
   .mappa-indirizzo { margin: 0; font: italic 500 clamp(2rem, 8vw, 3.6rem)/1 var(--serif); letter-spacing: -.01em; }
   .mappa-indirizzo span { display: block; margin-top: 10px; font: 400 1rem/1.4 var(--sans); color: var(--crema-2); letter-spacing: 0; }
   .mappa-azioni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .mappa-avviso { margin: 10px 0 0; font-size: .82rem; color: var(--muto); max-width: 46ch; }
   .btn-crema { background: var(--crema); color: var(--nero); }
   @media (hover: hover) { .btn-crema:hover { background: #fff; } }
   /* La mappa non riceve dito né rotella finché non la si attiva (.attiva sulla cornice): così non blocca lo scorrimento */

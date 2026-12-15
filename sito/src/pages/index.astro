@@ -86,6 +86,9 @@ const dati3d = {
           <source src={url("img/forno/forno-fuoco-16x9.mp4")} type="video/mp4" media="(min-aspect-ratio: 1/1)">
           <source src={url("img/forno/forno-fuoco-9x16.mp4")} type="video/mp4">
         </video>
+        <button class="video-pausa" type="button" aria-label="Metti in pausa il video" aria-pressed="false" data-video-pausa>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="vp-pausa" d="M8 5h3v14H8zM13 5h3v14h-3z"/><path class="vp-play" d="M8 5l11 7-11 7z"/></svg>
+        </button>
       </div>
       <div class="film-velo"></div>
       <div class="film-buio" aria-hidden="true"></div>
@@ -451,6 +454,7 @@ const dati3d = {
 
 <script>
   import { scena, gsap, ScrollTrigger, SplitText, ridotto, dur, telefono } from "../scripts/movimento";
+  import { pausaVideo } from "../scripts/pausa-video";
   import { avvia3d, strati, scatola, formati } from "../scripts/home3d/regia";
 
   scena("home", () => {
@@ -464,7 +468,8 @@ const dati3d = {
        Se il telefono blocca l'avvio automatico (risparmio energetico), parte al primo tocco. */
     const video = document.querySelector<HTMLVideoElement>(".film-video");
     if (video) {
-      const vai = () => { video.play().catch(() => {}); };
+      const fermo = pausaVideo(video, ac.signal);      // pulsante Pausa (WCAG 2.2.2): il fuoco parte acceso
+      const vai = () => { if (!fermo()) video.play().catch(() => {}); };
       const io = new IntersectionObserver(([e]) => (e.isIntersecting ? vai() : video.pause()), { threshold: 0.05 });
       io.observe(video);
       addEventListener("touchstart", vai, { once: true, passive: true, signal: ac.signal });

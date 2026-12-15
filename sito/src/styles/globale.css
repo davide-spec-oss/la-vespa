@@ -36,7 +36,17 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--nero); }
+/* pulsante Pausa dei video che partono da soli */
+.video-pausa { position: absolute; right: 16px; bottom: calc(var(--h-barra) + 16px); z-index: 3; width: 44px; height: 44px;
+  display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--crema) 35%, transparent); border-radius: 50%;
+  background: color-mix(in srgb, var(--nero) 70%, transparent); color: var(--crema); cursor: pointer; }
+.video-pausa svg { width: 18px; height: 18px; fill: currentColor; }
+.video-pausa .vp-play, .video-pausa[aria-pressed="true"] .vp-pausa { display: none; }
+.video-pausa[aria-pressed="true"] .vp-play { display: inline; }
+.video-pausa--sotto { position: static; margin: 12px auto 0; }
+@media (min-width: 900px) { .video-pausa { bottom: 24px; right: 24px; } .video-pausa--sotto { margin-top: 12px; } }
+html { -webkit-text-size-adjust: 100%; background: var(--nero);
+  scroll-padding-block: var(--h-header) calc(var(--h-barra) + 12px); }   /* col Tab nulla finisce sotto intestazione o barra */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 body {

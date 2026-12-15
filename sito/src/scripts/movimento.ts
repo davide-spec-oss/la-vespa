@@ -148,14 +148,24 @@ function indice(segnale: AbortSignal) {
   const html = document.documentElement;
   const bottone = document.querySelector<HTMLButtonElement>(".apri-indice");
   if (!bottone) return;
-  const chiudi = () => { html.removeAttribute("data-indice-aperto"); bottone.setAttribute("aria-expanded", "false"); lenis?.start(); };
+  // con l'indice aperto la pagina sotto è inerte (il Tab resta nell'indice); chiudendo, il fuoco torna al pulsante
+  const sotto = () => document.querySelectorAll<HTMLElement>("main, .piede, .barra");
+  const chiudi = (rimetti = false) => {
+    const era = html.hasAttribute("data-indice-aperto");
+    html.removeAttribute("data-indice-aperto"); bottone.setAttribute("aria-expanded", "false"); lenis?.start();
+    sotto().forEach((el) => { el.inert = false; });
+    if (era && rimetti) bottone.focus();
+  };
   bottone.addEventListener("click", () => {
     const apri = !html.hasAttribute("data-indice-aperto");
-    if (apri) { html.setAttribute("data-indice-aperto", ""); bottone.setAttribute("aria-expanded", "true"); lenis?.stop(); }
-    else chiudi();
+    if (apri) {
+      html.setAttribute("data-indice-aperto", ""); bottone.setAttribute("aria-expanded", "true"); lenis?.stop();
+      sotto().forEach((el) => { el.inert = true; });
+      document.querySelector<HTMLElement>(".indice a")?.focus({ preventScroll: true });
+    } else chiudi(true);
   }, { signal: segnale });
-  addEventListener("keydown", (e) => { if (e.key === "Escape") chiudi(); }, { signal: segnale });
-  document.querySelectorAll(".indice a").forEach((a) => a.addEventListener("click", chiudi, { signal: segnale }));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") chiudi(true); }, { signal: segnale });
+  document.querySelectorAll(".indice a").forEach((a) => a.addEventListener("click", () => chiudi(), { signal: segnale }));
   chiudi();
 }
 

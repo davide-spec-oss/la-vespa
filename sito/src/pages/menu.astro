@@ -125,7 +125,7 @@ const [testaS, codaS] = accento(S.nome || "");
 ---
 <Base pagina="menu" og={{ img: "img/og/menu.jpg", alt: "Menu e prezzi della Vespa: una pizza appena sfornata sulla pala" }}
   titolo="Menu e prezzi – La Vespa, pizzeria da asporto"
-  descrizione={`Il listino della pizzeria La Vespa di Mottinello Nuovo: pizze ${elenco(MENU.categorie.map((c) => breve(c.nome).toLowerCase()))}, con i prezzi. Formati da ${elenco(formati.map((f) => f.cm))} cm.`}>
+  descrizione={`Il listino della Vespa a Mottinello Nuovo: pizze ${elenco(MENU.categorie.map((c) => breve(c.nome).toLowerCase()))}, con i prezzi. Formati da ${elenco(formati.map((f) => f.cm))} cm.`}>
   <link slot="testa" rel="preload" as="image" href={url(copertina.file)}
     imagesrcset={`${url(copertina.mini)} 800w, ${url(copertina.file)} 1600w`} imagesizes="100vw">
 

@@ -51,7 +51,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
 ---
 <Base pagina="novita" og={{ img: "img/og/novita.jpg", alt: "Le pizze di stagione della Vespa: radicchio tardivo, pancetta e funghi" }}
   titolo="Novità di stagione – La Vespa, pizzeria da asporto"
-  descrizione="Le pizze di stagione della Vespa, pizzeria da asporto in Via Statue 147 a Mottinello Nuovo: ingredienti del periodo e prodotti del territorio. Si ordinano al telefono o alla cassa.">
+  descrizione="Le pizze di stagione della Vespa, pizzeria da asporto a Mottinello Nuovo: ingredienti del periodo e prodotti del territorio. Si ordinano al telefono o alla cassa.">
 
   <!-- 1. Apertura: la ruota delle pizze di stagione gira piano, la stagione al centro -->
   <section class="testa-n" aria-labelledby="titolo-novita">
@@ -141,6 +141,9 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
           {filmato.largo && <source src={filmato.largo} type="video/mp4" media="(min-width: 900px)" />}
           <source src={filmato.alto} type="video/mp4" />
         </video>
+        <button class="video-pausa video-pausa--sotto" type="button" aria-label="Metti in pausa il video" aria-pressed="false" data-video-pausa>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="vp-pausa" d="M8 5h3v14H8zM13 5h3v14h-3z"/><path class="vp-play" d="M8 5l11 7-11 7z"/></svg>
+        </button>
       </div>
     </section>
   )}
@@ -331,6 +334,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
 
 <script>
   import { scena, gsap, ScrollTrigger, SplitText, ridotto, dur, telefono } from "../scripts/movimento";
+  import { pausaVideo } from "../scripts/pausa-video";
   import type { OrariConFeste } from "../lib/orari";
   import { quando as quandoComune } from "../components/pagine/tempo";
 
@@ -340,9 +344,11 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
     if (!v) return;
     // sul computer gira il video 16:9 (HyperFrames): anche la locandina deve essere 16:9
     if (v.dataset.posterLargo && matchMedia("(min-width: 900px)").matches) v.poster = v.dataset.posterLargo;
-    const io = new IntersectionObserver(([e]) => { e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.35 });
+    const ac = new AbortController();
+    const fermo = pausaVideo(v, ac.signal);
+    const io = new IntersectionObserver(([e]) => { e.isIntersecting && !fermo() ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.35 });
     io.observe(v);
-    return () => io.disconnect();
+    return () => { io.disconnect(); ac.abort(); };
   });
 
   /* "stasera / domani / martedì" in minuscolo, a metà frase: la funzione comune (conosce anche i giorni chiusi per le feste) */

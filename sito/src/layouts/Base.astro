@@ -50,7 +50,7 @@ const anno = new Date().getFullYear();
   <meta property="og:site_name" content="Pizzeria La Vespa">
   <meta property="og:locale" content="it_IT">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href={new URL(Astro.url.pathname.replace(/index.html$/, ""), Astro.site).href}>
+  {pagina !== "404" && <link rel="canonical" href={new URL(Astro.url.pathname.replace(/index.html$/, ""), Astro.site).href}>}
   {pagina === "home" && <script type="application/ld+json" set:html={JSON.stringify(scheda(Astro.site!))} />}
   <link rel="sitemap" href={url("sitemap.xml")}>
   <ClientRouter fallback="swap" />
