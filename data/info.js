@@ -5,7 +5,7 @@
 window.INFO = {
   // true finché il sito è in prova: mostra l'etichetta "Anteprima" e le schede d'esempio.
   // Mettere false prima di pubblicare.
-  anteprima: true,
+  anteprima: false,
   nome: "Pizzeria La Vespa",
   titolare: "Daniel Dalla Rizza",
   ragioneSociale: "Pizzeria La Vespa di Dalla Rizza Daniel",  // come nei dati fiscali (va nel piè di pagina con la P. IVA)
