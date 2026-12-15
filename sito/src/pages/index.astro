@@ -374,7 +374,8 @@ const dati3d = {
     .stagione-testa { position: sticky; top: calc(var(--h-header) + 32px); align-self: start; }
     .stagione-foto { aspect-ratio: 4 / 3; }
     .carta { margin-top: 8px; }
-    .stagione-piede { grid-column: 1 / -1; }
+    /* nella colonna della carta: a sinistra il titolo con la foto resta agganciato fino in fondo e ci passerebbe sopra */
+    .stagione-piede { grid-column: 2; }
   }
 
   /* ---- 8. Forno ---- */
