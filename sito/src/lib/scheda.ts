@@ -15,6 +15,12 @@ export function scheda(site: URL) {
     fasce.set(k, [...(fasce.get(k) || []), GIORNI[+g]]);
   }
   const social = Object.values(INFO.social || {}).filter(Boolean);
+  /* stesso indirizzo di "Apri in Maps" della pagina Contatti */
+  const query = INFO.mappaQuery || [INFO.nome, INFO.indirizzo, INFO.citta].filter(Boolean).join(", ");
+  /* giorni di chiusura per le feste (data/info.js → feste.chiuso): finché il periodo non è passato.
+     Per schema.org un giorno chiuso è opens = closes = 00:00 */
+  const oggi = new Date().toISOString().slice(0, 10);
+  const chiusi = INFO.feste && INFO.feste.al >= oggi ? INFO.feste.chiuso.filter((d) => d >= oggi) : [];
   return {
     "@context": "https://schema.org",
     "@type": "Restaurant",
@@ -42,6 +48,9 @@ export function scheda(site: URL) {
       const [opens, closes] = k.split("-");
       return { "@type": "OpeningHoursSpecification", dayOfWeek: giorni, opens, closes };
     }),
+    ...(chiusi.length ? { specialOpeningHoursSpecification: chiusi.map((d) => (
+      { "@type": "OpeningHoursSpecification", validFrom: d, validThrough: d, opens: "00:00", closes: "00:00" })) } : {}),
+    hasMap: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query),
     ...(social.length ? { sameAs: social } : {})
   };
 }
