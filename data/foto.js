@@ -26,11 +26,11 @@ window.FOTO = {
     { file: "img/pizze/salmone-rucola.jpg", testo: "Salmone e rucola" },
     { file: "img/pizze/crudo-zucca-noci.jpg", testo: "Crudo, zucca e noci", stagione: true },
     { file: "img/pizze/champignon-salamino-ricotta.jpg", testo: "Champignon, salamino, ricotta e mandorle" },
-    { file: "img/pizze/salame-salsiccia-cipolla.jpg", testo: "Soppressa, salsiccia e cipolla rossa" },
+    { file: "img/pizze/salame-salsiccia-cipolla.jpg", testo: "Soppressa, salsiccia e cipolla caramellata" },
     { file: "img/pizze/prosciutto-cotto.jpg", testo: "Prosciutto cotto" },
     { file: "img/pizze/salamino-funghi.jpg", testo: "Salamino e finferli" },
-    // DA CONFERMARE: la foto mostra pomodori secchi, olive e cipolla rossa (niente radicchio). Tolto stagione: true.
-    { file: "img/pizze/radicchio-cipolla-scaglie.jpg", testo: "Pomodori secchi, olive, cipolla rossa e scaglie di formaggio" }
+    // la foto mostra pomodori secchi, olive e cipolla (caramellata, confermato dal cliente 15/12/2026; niente radicchio). Tolto stagione: true.
+    { file: "img/pizze/radicchio-cipolla-scaglie.jpg", testo: "Pomodori secchi, olive, cipolla caramellata e scaglie di formaggio" }
   ],
 
   // la pizza che appare negli oggetti 3D: foto vista dall'alto, ritagliata quadrata
