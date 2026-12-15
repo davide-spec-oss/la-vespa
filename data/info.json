@@ -1,0 +1,82 @@
+{
+  "anteprima": false,
+  "nome": "Pizzeria La Vespa",
+  "titolare": "Daniel Dalla Rizza",
+  "ragioneSociale": "Pizzeria La Vespa di Dalla Rizza Daniel",
+  "piva": "04535730263",
+  "telefono": "049 944 0407",
+  "telefonoLink": "+390499440407",
+  "whatsapp": "",
+  "email": "pizzerialavespa@gmail.com",
+  "indirizzo": "Via Statue, 147",
+  "citta": "35015 Galliera Veneta (PD)",
+  "mappaQuery": "Pizzeria La Vespa, Via Statue 147, Galliera Veneta",
+  "servizi": [
+    "Asporto",
+    "Consegna a domicilio"
+  ],
+  "social": {
+    "facebook": "",
+    "instagram": ""
+  },
+  "orari": [
+    {
+      "giorno": "lunedì",
+      "chiuso": true,
+      "apre": "",
+      "chiude": ""
+    },
+    {
+      "giorno": "martedì",
+      "chiuso": false,
+      "apre": "18:00",
+      "chiude": "22:00"
+    },
+    {
+      "giorno": "mercoledì",
+      "chiuso": false,
+      "apre": "18:00",
+      "chiude": "22:00"
+    },
+    {
+      "giorno": "giovedì",
+      "chiuso": false,
+      "apre": "18:00",
+      "chiude": "22:00"
+    },
+    {
+      "giorno": "venerdì",
+      "chiuso": false,
+      "apre": "18:00",
+      "chiude": "22:00"
+    },
+    {
+      "giorno": "sabato",
+      "chiuso": false,
+      "apre": "17:30",
+      "chiude": "22:00"
+    },
+    {
+      "giorno": "domenica",
+      "chiuso": false,
+      "apre": "17:30",
+      "chiude": "22:00"
+    }
+  ],
+  "avviso": "",
+  "feste": {
+    "dal": "2026-12-21",
+    "al": "2027-01-06",
+    "testo": "Feste: chiuso il 25 dicembre e dal 28 dicembre al 1° gennaio; chiuso anche lunedì 21 dicembre e lunedì 4 gennaio. Gli altri giorni siamo aperti con l'orario di sempre.",
+    "chiuso": [
+      "2026-12-21",
+      "2026-12-25",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-04"
+    ]
+  }
+}

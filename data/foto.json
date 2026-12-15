@@ -1,0 +1,137 @@
+{
+  "galleria": [
+    {
+      "file": "img/pizze/radicchio-pancetta-funghi.jpg",
+      "testo": "Radicchio tardivo, pancetta e porcini",
+      "stagione": true,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/mezza-e-mezza.jpg",
+      "testo": "Mezza e mezza: crudo, zucca e noci da una parte, salsiccia e radicchio dall'altra",
+      "stagione": true,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/burrata-gamberi-pesto.jpg",
+      "testo": "Bufala, code di gambero, pesto e asparagi",
+      "stagione": false,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/zucca-salsiccia-cipolla.jpg",
+      "testo": "Zucca, salsiccia e cipolla caramellata",
+      "stagione": true,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/chiodini-radicchio-salsiccia.jpg",
+      "testo": "Finferli, radicchio e salsiccia",
+      "stagione": true,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/crudo-porcini-asporto.jpg",
+      "testo": "Speck, finferli e granola di nocciole, pronta nella scatola",
+      "stagione": false,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/pomodoro-acciughe.jpg",
+      "testo": "Pomodorini freschi, acciughe e ricotta",
+      "stagione": false,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/speck-zucca-rosmarino.jpg",
+      "testo": "Pancetta, zucca e rosmarino",
+      "stagione": true,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/salmone-rucola.jpg",
+      "testo": "Salmone e rucola",
+      "stagione": false,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/crudo-zucca-noci.jpg",
+      "testo": "Crudo, zucca e noci",
+      "stagione": true,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/champignon-salamino-ricotta.jpg",
+      "testo": "Champignon, salamino, ricotta e mandorle",
+      "stagione": false,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/salame-salsiccia-cipolla.jpg",
+      "testo": "Soppressa, salsiccia e cipolla caramellata",
+      "stagione": false,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/prosciutto-cotto.jpg",
+      "testo": "Prosciutto cotto",
+      "stagione": false,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/salamino-funghi.jpg",
+      "testo": "Salamino e finferli",
+      "stagione": false,
+      "vetrina": true
+    },
+    {
+      "file": "img/pizze/radicchio-cipolla-scaglie.jpg",
+      "testo": "Pomodori secchi, olive, cipolla caramellata e scaglie di formaggio",
+      "stagione": false,
+      "vetrina": true
+    }
+  ],
+  "pizza3d": "img/3d/pizza.jpg",
+  "strati3d": {
+    "impasto": "img/3d/strati/impasto.jpg",
+    "pomodoro": "img/3d/strati/pomodoro.jpg",
+    "mozzarella": "img/3d/strati/mozzarella.jpg",
+    "condimenti": "img/3d/strati/condimenti.jpg"
+  },
+  "scatola": "img/3d/scatola.jpg",
+  "logo": "img/logo/logo.png",
+  "logoPiccolo": "img/logo/logo-200.png",
+  "mascotte": "img/logo/mascotte.png",
+  "mascottePiccola": "img/logo/mascotte-96.png",
+  "locale": {
+    "bancone": "img/locale/bancone.jpg",
+    "bancone2": "img/locale/bancone-2.jpg",
+    "insegna": "img/locale/insegna.jpg",
+    "bancoCucina": "img/locale/banco-cucina.jpg",
+    "banconeSera": "img/locale/bancone-sera.jpg",
+    "banconeSera2": "img/locale/bancone-sera-2.jpg"
+  },
+  "forno": {
+    "fuoco": "img/forno/forno-fuoco.jpg",
+    "verticale": "img/forno/forno-verticale.jpg",
+    "sala": "img/forno/forno-sala.jpg"
+  },
+  "copertina": {
+    "file": "img/forno/forno-video.jpg",
+    "testo": "Il forno a legna della Vespa, acceso",
+    "posizione": "56% 50%"
+  },
+  "grandi": {},
+  "video": {
+    "copertina": {
+      "mp4": "",
+      "poster": ""
+    },
+    "forno": {
+      "mp4": "img/forno/forno-video.mp4?v=20261207b",
+      "mini": "img/forno/forno-video-mini.mp4?v=20261207b"
+    }
+  },
+  "clip": {},
+  "pizza3dGrande": ""
+}

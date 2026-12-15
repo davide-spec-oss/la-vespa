@@ -1,0 +1,357 @@
+# Pannello di modifica del sito (Pages CMS, https://app.pagescms.org).
+# Il titolare cambia da qui pizze, prezzi, stagione, foto, bibite, orari e feste; a ogni salvataggio il sito
+# si ricostruisce e si pubblica da solo (1-2 minuti). Se un dato è sbagliato la pubblicazione si ferma
+# e online resta la versione di prima (controlli in sito/src/lib/dati.ts).
+# Grafica, animazioni, modelli 3D e pagine nuove non si cambiano da qui.
+
+media:
+  - name: pizze
+    label: Foto delle pizze
+    input: img/pizze
+    output: /img/pizze
+    extensions: [jpg, jpeg]
+    rename: safe
+    maxsize: 20MB
+
+settings:
+  content:
+    merge: true          # i dati tecnici non mostrati nei moduli restano com'erano
+  commit:
+    templates:
+      update: 'Pannello: aggiornato {path}'
+      create: 'Pannello: creato {path}'
+      delete: 'Pannello: cancellato {path}'
+      rename: 'Pannello: rinominato {oldPath} in {newPath}'
+
+content:
+  # ---------------------------------------------------------------- pizze di stagione
+  - name: stagione
+    label: Pizze di stagione
+    type: file
+    path: data/menu.json
+    fields:
+      - name: stagione
+        label: Stagione
+        type: object
+        fields:
+          - name: nome
+            label: Nome della stagione
+            type: string
+            required: true
+            description: 'Per esempio "Autunno e inverno" o "Primavera".'
+          - name: ingredienti
+            label: Ingredienti di stagione da aggiungere a qualsiasi pizza
+            type: string
+            list: true
+            description: 'Uno per riga, per esempio "zucca". Lascia vuoto se non ce ne sono.'
+          - name: nota
+            label: Nota sotto gli ingredienti di stagione
+            type: text
+          - name: pizze
+            label: Pizze di stagione
+            type: object
+            description: 'Compaiono in Home, in cima al Menu e nella pagina Novità.'
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{nome}'
+            fields:
+              - name: nome
+                label: Nome
+                type: string
+                required: true
+              - name: ingredienti
+                label: Ingredienti
+                type: string
+                list: true
+                description: 'Uno per riga, nell''ordine in cui vanno scritti.'
+              - name: prezzo
+                label: Prezzo (€)
+                type: number
+                required: true
+                options: { min: 0, max: 999 }
+                description: 'Con il punto per i centesimi: 12.50'
+              - name: foto
+                label: Foto (facoltativa)
+                type: image
+                options: { media: pizze }
+                description: 'Solo foto vere delle vostre pizze, in JPG.'
+              - name: tag
+                label: Segni
+                type: select
+                options:
+                  multiple: true
+                  values:
+                    - { value: vegetariana, label: Vegetariana }
+                    - { value: piccante, label: Piccante }
+
+  # ---------------------------------------------------------------- menu
+  - name: menu
+    label: Menu e prezzi
+    type: file
+    path: data/menu.json
+    fields:
+      - name: categorie
+        label: Categorie del menu
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{nome}'
+        fields:
+          - name: id
+            label: Codice
+            type: string
+            required: true
+            pattern: { regex: '^[a-z0-9-]+$', message: 'Solo lettere minuscole, numeri e trattini, senza spazi' }
+            description: 'Breve e senza spazi, per esempio "classiche". Non cambiarlo per le categorie che ci sono già.'
+          - name: nome
+            label: Nome della categoria
+            type: string
+            required: true
+          - name: pizze
+            label: Pizze
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{nome}'
+            fields:
+              - name: nome
+                label: Nome
+                type: string
+                required: true
+              - name: ingredienti
+                label: Ingredienti
+                type: string
+                list: true
+              - name: prezzo
+                label: Prezzo (€)
+                type: number
+                required: true
+                options: { min: 0, max: 999 }
+                description: 'Con il punto per i centesimi: 7.50'
+              - name: tag
+                label: Segni
+                type: select
+                options:
+                  multiple: true
+                  values:
+                    - { value: vegetariana, label: Vegetariana }
+                    - { value: piccante, label: Piccante }
+              - name: stagionale
+                label: Anche tra le pizze di stagione
+                type: boolean
+              - name: foto
+                label: Foto (facoltativa)
+                type: image
+                options: { media: pizze }
+      - name: formati
+        label: Formati (classica, battuta, famiglia)
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{nome}'
+        fields:
+          - name: id
+            label: Codice
+            type: string
+            readonly: true
+          - name: nome
+            label: Nome
+            type: string
+            required: true
+          - name: cm
+            label: Diametro (cm)
+            type: number
+            required: true
+            options: { min: 20, max: 80 }
+          - name: persone
+            label: Per quante persone
+            type: string
+          - name: prezzo
+            label: Prezzi (testo)
+            type: string
+          - name: aggiunte
+            label: Aggiunte (testo)
+            type: string
+      - name: impasti
+        label: Impasti
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{nome}'
+        fields:
+          - name: nome
+            label: Nome
+            type: string
+            required: true
+          - name: nota
+            label: Nota
+            type: string
+          - name: prezzo
+            label: Supplemento (€)
+            type: number
+            options: { min: 0, max: 99 }
+      - name: consegna
+        label: Consegna a domicilio
+        type: object
+        list: true
+        fields:
+          - name: quando
+            label: Quando
+            type: string
+            required: true
+          - name: prezzo
+            label: Costo (testo)
+            type: string
+            required: true
+      - name: note
+        label: Note in fondo al menu
+        type: text
+        list: true
+
+  # ---------------------------------------------------------------- bibite e birre
+  - name: bere
+    label: Bibite e birre
+    type: file
+    path: data/menu.json
+    fields:
+      - name: bibite
+        label: Bibite
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{nome} · {formato}'
+        fields:
+          - { name: nome, label: Nome, type: string, required: true }
+          - { name: formato, label: Formato, type: string, description: 'Per esempio "Lattina 33 cl".' }
+          - { name: prezzo, label: Prezzo (€), type: number, options: { min: 0, max: 99 }, description: 'Vuoto = "Prezzo al telefono".' }
+          - { name: sotto, label: Riga sotto il nome, type: string, description: 'Per esempio "Zero zuccheri".' }
+          - name: forma
+            label: Forma del modello 3D
+            type: select
+            options:
+              values:
+                - { value: lattina, label: Lattina }
+                - { value: bottiglia, label: Bottiglia }
+          - { name: corpo, label: Colore principale, type: string, description: 'Codice colore, per esempio #C8202C. Serve al modello disegnato finché non c''è quello vero.' }
+          - { name: scritta, label: Colore della scritta, type: string }
+          - { name: etichetta, label: Colore dell'etichetta, type: string }
+          - { name: tappo, label: Colore del tappo, type: string }
+          - { name: liquido, label: Colore del liquido, type: string }
+          - { name: snella, label: Lattina snella, type: boolean, hidden: true }
+          - { name: foto3d, label: Etichetta 3D, type: string, hidden: true }
+          - { name: glb, label: Modello 3D, type: string, hidden: true }
+          - { name: glbGira, label: Rotazione del modello, type: number, hidden: true }
+      - name: birre
+        label: Birre
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{marca} {nome} · {formato}'
+        fields:
+          - { name: marca, label: Marca, type: string, required: true }
+          - { name: nome, label: Nome, type: string, required: true }
+          - { name: stile, label: Stile, type: string }
+          - { name: gradi, label: Gradi alcolici, type: number, options: { min: 0, max: 20 } }
+          - { name: formato, label: Formato, type: string, description: 'Per esempio "33 cl".' }
+          - { name: prezzo, label: Prezzo (€), type: number, options: { min: 0, max: 99 }, description: 'Vuoto = "Prezzo al telefono".' }
+          - { name: colore, label: Colore (una riga), type: string }
+          - { name: gusto, label: Gusto (una riga), type: string }
+          - { name: con, label: Con quali pizze (una riga), type: string }
+          - { name: storia, label: Due righe sulla birra, type: text }
+          - { name: vetro, label: Colore del vetro, type: string, description: 'Codice colore, per esempio #4A2A10.' }
+          - { name: etichetta, label: Colore dell'etichetta, type: string }
+          - { name: scritta, label: Colore della scritta, type: string }
+          - { name: tappo, label: Colore del tappo, type: string }
+          - { name: liquido, label: Colore della birra, type: string }
+          - { name: tinta, label: Colore della luce di fondo, type: string }
+          - { name: foto3d, label: Etichetta 3D, type: string, hidden: true }
+          - { name: glb, label: Modello 3D, type: string, hidden: true }
+          - { name: glbGira, label: Rotazione del modello, type: number, hidden: true }
+
+  # ---------------------------------------------------------------- foto
+  - name: foto
+    label: Foto delle pizze
+    type: file
+    path: data/foto.json
+    fields:
+      - name: galleria
+        label: Foto
+        type: object
+        description: 'Le foto in alto compaiono per prime. Solo foto vere delle vostre pizze.'
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{testo}'
+        fields:
+          - name: file
+            label: Foto
+            type: image
+            required: true
+            options: { media: pizze }
+          - name: testo
+            label: Didascalia
+            type: string
+            required: true
+            description: 'Gli ingredienti, per esempio "Zucca, salsiccia e cipolla caramellata".'
+          - name: stagione
+            label: È una pizza di stagione
+            type: boolean
+            default: false
+          - name: vetrina
+            label: Mostrala nelle pagine (se no solo in "Tutte le foto")
+            type: boolean
+            default: true
+
+  # ---------------------------------------------------------------- orari e contatti
+  - name: info
+    label: Orari, feste e contatti
+    type: file
+    path: data/info.json
+    fields:
+      - name: orari
+        label: Orari di apertura
+        type: object
+        list: { min: 7, max: 7 }
+        fields:
+          - { name: giorno, label: Giorno, type: string, readonly: true }
+          - { name: chiuso, label: Chiuso tutto il giorno, type: boolean }
+          - { name: apre, label: Apre alle, type: string, description: 'Come 18:00' }
+          - { name: chiude, label: Chiude alle, type: string, description: 'Come 22:00' }
+      - name: avviso
+        label: Avviso straordinario
+        type: text
+        description: 'Per ferie o chiusure improvvise. Vuoto = nessun avviso.'
+      - name: feste
+        label: Calendario delle feste
+        type: object
+        fields:
+          - { name: dal, label: Avviso visibile dal, type: string, description: 'Data come 2026-12-21' }
+          - { name: al, label: Avviso visibile fino al, type: string, description: 'Data come 2027-01-06: il giorno dopo sparisce da solo' }
+          - { name: testo, label: Testo dell'avviso, type: text }
+          - { name: chiuso, label: Giorni di chiusura, type: string, list: true, description: 'Una data per riga, come 2026-12-25' }
+      - { name: telefono, label: Telefono (come si legge), type: string, required: true }
+      - { name: telefonoLink, label: Telefono per la chiamata, type: string, required: true, description: 'Con il prefisso: +390499440407' }
+      - { name: whatsapp, label: WhatsApp, type: string }
+      - { name: email, label: Email, type: string }
+      - name: social
+        label: Social
+        type: object
+        fields:
+          - { name: facebook, label: Facebook (link), type: string }
+          - { name: instagram, label: Instagram (link), type: string }
+      - { name: indirizzo, label: Indirizzo, type: string, required: true }
+      - { name: citta, label: Città, type: string, required: true }
+      - { name: mappaQuery, label: Ricerca sulla mappa, type: string }
+      - { name: servizi, label: Servizi, type: string, list: true }
+      - { name: nome, label: Nome della pizzeria, type: string, required: true }
+      - { name: titolare, label: Titolare, type: string }
+      - { name: ragioneSociale, label: Ragione sociale, type: string }
+      - { name: piva, label: Partita IVA, type: string }
+      - { name: anteprima, label: Anteprima, type: boolean, hidden: true }

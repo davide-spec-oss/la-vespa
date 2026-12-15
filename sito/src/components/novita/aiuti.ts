@@ -10,7 +10,9 @@ const radice = path.resolve(process.cwd(), "..");
 /* larghezza e altezza di un JPEG, senza librerie: si cerca il segmento SOF */
 export function misura(file: string): { w: number; h: number } | null {
   try {
-    const b = fs.readFileSync(path.join(radice, file.split("?")[0]));
+    // prima la copia in public/ (le foto dal telefono lì sono già raddrizzate e ridotte), poi l'originale
+    const f = file.split("?")[0], pub = path.join(process.cwd(), "public", f);
+    const b = fs.readFileSync(fs.existsSync(pub) ? pub : path.join(radice, f));
     if (b[0] !== 0xff || b[1] !== 0xd8) return null;
     let i = 2;
     while (i + 9 < b.length) {
