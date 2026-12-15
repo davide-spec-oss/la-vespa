@@ -621,8 +621,23 @@ export async function avvia(box: HTMLElement, voci: Voce3D[], opz: Opzioni = {})
   /* ciclo: solo a schermo e con la scheda del browser in vista */
   let vivo = false, visibile = false, finito = false, ultimo = 0;
   let trascina: { x: number; y: number; m: number; mosso: boolean; id: number } | null = null;
+  /* risoluzione dinamica: se la mediana di 30 fotogrammi supera 24 ms (telefono che non regge), meno pixel,
+     a passi di 0,25 fino a 1. Non risale, così non oscilla */
+  let tempi: number[] = [];
+  const controlla = (passo: number) => {
+    if (passo > 0 && passo < 250) tempi.push(passo);
+    if (tempi.length < 30) return;
+    const m = tempi.sort((a, b) => a - b)[15];
+    tempi = [];
+    const pr = renderer.getPixelRatio();
+    if (m > 24 && pr > 1) {
+      renderer.setPixelRatio(Math.max(1, pr - 0.25));
+      renderer.setSize(largo, alto, false);
+    }
+  };
   function ciclo(now: number) {
     if (!vivo || finito) return;
+    controlla(now - ultimo);
     const dt = Math.min(0.05, (now - ultimo) / 1000 || 0.016);
     ultimo = now;
     aggiorna(now / 1000, dt);

@@ -137,10 +137,16 @@ const macchia = (g, x, y, rx, ry, rot, colore, sfuma) => {
    esposizione e cielo (luce diffusa) cambiano per scena: strati sta sul fondo scuro, scatola e formati sulla carta.
    Sui telefoni (puntatore grossolano) meno pixel e ombre più leggere. */
 const motori = new Set();
+/* risoluzione dinamica, comune a tutte le scene della pagina: se i fotogrammi arrivano lenti mentre una scena si muove
+   (telefono che non regge), si disegna con meno pixel, a passi di 0,25 fino a 1. Non risale: niente altalena.
+   La scena dopo parte già dal livello trovato. */
+const qualita = { massimo: 2, ora: 0 };
 function motore(canvas, fov, { esposizione = 0.88, cielo = 0.4 } = {}) {
   const tocco = matchMedia("(pointer: coarse)").matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tocco ? 1.5 : 2));
+  if (!qualita.ora) qualita.ora = Math.min(window.devicePixelRatio || 1, tocco ? 1.5 : 2);
+  let pr = qualita.ora;
+  renderer.setPixelRatio(pr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = esposizione;
@@ -155,12 +161,24 @@ function motore(canvas, fov, { esposizione = 0.88, cielo = 0.4 } = {}) {
   let raf = 0, fino = 0, visibile = true, spento = false;
   const passi = [], misure = [];
   const disegna = () => renderer.render(scene, camera);
-  const ciclo = () => {
+  // tempi tra un fotogramma e l'altro mentre la scena gira di continuo: se la mediana di 24 supera 24 ms, meno pixel
+  let prima = 0, tempi = [];
+  const controlla = (adesso) => {
+    if (prima && adesso - prima < 250) tempi.push(adesso - prima);
+    prima = adesso;
+    if (tempi.length < 24) return;
+    const m = tempi.sort((a, b) => a - b)[12];
+    tempi = [];
+    if (m > 24 && qualita.ora > 1) qualita.ora = Math.max(1, qualita.ora - 0.25);
+    if (qualita.ora !== pr) { pr = qualita.ora; renderer.setPixelRatio(pr); misura(); }
+  };
+  const ciclo = (adesso) => {
     raf = 0;
-    if (spento || !visibile) return;   // fuori schermo non si disegna
+    if (spento || !visibile) { prima = 0; return; }   // fuori schermo non si disegna
+    controlla(adesso);
     passi.forEach((f) => f());
     disegna();
-    if (performance.now() < fino) raf = requestAnimationFrame(ciclo);
+    if (performance.now() < fino) raf = requestAnimationFrame(ciclo); else prima = 0;
   };
   const sveglia = (ms = 600) => {
     fino = Math.max(fino, performance.now() + ms);
@@ -1263,7 +1281,10 @@ async function stratiFoto() {
 
 // uno strato ritagliato: superficie in rilievo + una copia più scura sotto, che fa da spessore
 function lastra(F, colore, alfa, altezza, { spessore = 0.012, rough = 0.6, clear = 0.1, clearRough = 0.5, bump = null, sotto = 0x8a8a8a, volo = null, quota = null } = {}) {
-  const n = volo ? 256 : 160, K = F.K, geo = new THREE.PlaneGeometry(2, 2, n, n);
+  // sul telefono una griglia più rada: i bordi dei pezzi li fa la trama (alphaMap), la griglia porta solo le quote.
+  // 256² punti, disegnati sopra, sotto e nell'ombra, erano 600 mila triangoli a fotogramma mentre si scorre
+  const leggero = matchMedia("(pointer: coarse)").matches;
+  const n = volo ? (leggero ? 160 : 256) : (leggero ? 112 : 160), K = F.K, geo = new THREE.PlaneGeometry(2, 2, n, n);
   geo.rotateX(-Math.PI / 2);
   const p = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) {

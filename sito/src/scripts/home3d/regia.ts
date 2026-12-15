@@ -123,7 +123,11 @@ export function scatola(segnale: AbortSignal) {
       }
     } else if (fuori && inVista) { inVista = false; vai(0); }
   };
-  addEventListener("scroll", controlla, { passive: true, signal: segnale });
+  // il browser avvisa quando la quota visibile passa una soglia (ogni 5%): prima controlla() girava a ogni evento di
+  // scorrimento e rileggeva la posizione della scena, un ricalcolo dell'impaginazione per passo sul telefono
+  const soglie = new IntersectionObserver(() => controlla(), { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+  soglie.observe(el);
+  segnale.addEventListener("abort", () => soglie.disconnect());
   addEventListener("resize", controlla, { passive: true, signal: segnale });
   let giu: [number, number] | null = null;      // un trascinamento (per girarla) non conta come tocco
   el.addEventListener("pointerdown", (e) => { giu = [e.clientX, e.clientY]; }, { signal: segnale });

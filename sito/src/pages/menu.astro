@@ -740,7 +740,9 @@ const [testaS, codaS] = accento(S.nome || "");
     color: color-mix(in srgb, var(--b-tinta) 55%, #fff); opacity: .2; filter: blur(2.5px); }
   .b3-freccia { position: absolute; top: 50%; z-index: 2; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; translate: 0 -50%;
     border: 1px solid var(--filo-forte); border-radius: 50%; color: var(--crema); cursor: pointer;
-    background: color-mix(in srgb, var(--nero) 55%, transparent); backdrop-filter: blur(6px); transition: background-color .2s var(--ease); }
+    background: color-mix(in srgb, var(--nero) 72%, transparent); transition: background-color .2s var(--ease); }
+  /* la sfocatura dietro le frecce solo sul computer: sul telefono andava ricalcolata a ogni fotogramma della scena 3D */
+  @media (hover: hover) and (pointer: fine) { .b3-freccia { background: color-mix(in srgb, var(--nero) 55%, transparent); backdrop-filter: blur(6px); } }
   @media (hover: hover) { .b3-freccia:hover { background: var(--nero-3); } }
   .b3-freccia svg { width: 20px; height: 20px; }
   .b3-freccia[data-dir="-1"] { left: var(--margine); }

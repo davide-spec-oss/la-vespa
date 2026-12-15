@@ -18,7 +18,9 @@ export const dur = (s: number) => (ridotto ? s * 0.6 : s);
 
 let lenis: Lenis | null = null;
 export const scorri = (dove: string | HTMLElement | number) =>
-  lenis ? lenis.scrollTo(dove as never, { offset: -8 }) : (typeof dove === "number" ? scrollTo(0, dove) : (typeof dove === "string" ? document.querySelector(dove) : dove)?.scrollIntoView());
+  // senza Lenis (telefono, riduci movimento) lo scorrimento nativo del browser: morbido, tranne con "riduci movimento"
+  lenis ? lenis.scrollTo(dove as never, { offset: -8 }) : (typeof dove === "number" ? scrollTo({ top: dove, behavior: ridotto ? "auto" : "smooth" })
+    : (typeof dove === "string" ? document.querySelector(dove) : dove)?.scrollIntoView({ behavior: ridotto ? "auto" : "smooth" }));
 /* cambiaAltezza(el, fn): un pezzo di pagina cambia altezza (per esempio Bibite e birre quando arrivano le bottiglie 3D).
    Se quel pezzo è già passato (sta sopra lo schermo, o ne occupa al più la metà alta), il contenuto sotto salirebbe o scenderebbe di colpo: lo scorrimento
    morbido (Lenis) tiene il numero e non il contenuto, e Safari su iPhone non ha l'ancoraggio del browser.
@@ -75,9 +77,13 @@ function avviaScena(fn: Scena) {
   ctx?.add(() => { const fine = fn(); if (typeof fine === "function") pulizie.push(fine); });
 }
 
+/* scorrimento morbido solo con mouse e rotella. Sui dispositivi solo touch Lenis non ammorbidisce niente (si scorre col
+   dito, in modo nativo) ma restava acceso: a ogni passo rileggeva la posizione della pagina e obbligava il browser a
+   rifare l'impaginazione, mentre ScrollTrigger veniva aggiornato due volte. Sul telefono ora lo scorrimento è solo nativo. */
+const soloTouch = matchMedia("(hover: none) and (pointer: coarse)").matches;
 function avviaLenis() {
-  if (ridotto || lenis) return;
-  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, autoRaf: false });   // sul telefono resta lo scorrimento nativo
+  if (ridotto || lenis || soloTouch) return;
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, autoRaf: false });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((t) => lenis!.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
