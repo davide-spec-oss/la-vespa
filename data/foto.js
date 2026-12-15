@@ -13,15 +13,15 @@
    ========================================================= */
 window.FOTO = {
   galleria: [
-    // foto del 5/12/2026. DA CONFERMARE con il titolare il nome e i funghi (sembrano porcini).
-    { file: "img/pizze/radicchio-pancetta-funghi.jpg", testo: "Radicchio tardivo, pancetta e funghi", stagione: true },
+    // foto del 5/12/2026. Porcini confermati dal cliente (15/12/2026).
+    { file: "img/pizze/radicchio-pancetta-funghi.jpg", testo: "Radicchio tardivo, pancetta e porcini", stagione: true },
     { file: "img/pizze/mezza-e-mezza.jpg", testo: "Mezza e mezza: crudo, zucca e noci da una parte, salsiccia e radicchio dall'altra", stagione: true },
     // DA CONFERMARE con il titolare: la foto mostra asparagi bianchi, non pomodorini. vetrina: false = non compare nelle griglie, solo in "Tutte le foto".
     { file: "img/pizze/burrata-gamberi-pesto.jpg", testo: "Burrata, code di gambero, asparagi bianchi e pesto", vetrina: false },
-    { file: "img/pizze/zucca-salsiccia-cipolla.jpg", testo: "Zucca, salsiccia e cipolla rossa", stagione: true },
+    { file: "img/pizze/zucca-salsiccia-cipolla.jpg", testo: "Zucca, salsiccia e cipolla caramellata", stagione: true },
     { file: "img/pizze/chiodini-radicchio-salsiccia.jpg", testo: "Finferli, radicchio e salsiccia", stagione: true },
-    { file: "img/pizze/crudo-porcini-asporto.jpg", testo: "Crudo e finferli, pronta nella scatola" },
-    { file: "img/pizze/pomodoro-acciughe.jpg", testo: "Pomodoro fresco e acciughe" },
+    { file: "img/pizze/crudo-porcini-asporto.jpg", testo: "Speck, finferli e granola di nocciole, pronta nella scatola" },
+    { file: "img/pizze/pomodoro-acciughe.jpg", testo: "Pomodorini freschi, acciughe e ricotta" },
     { file: "img/pizze/speck-zucca-rosmarino.jpg", testo: "Pancetta, zucca e rosmarino", stagione: true },
     { file: "img/pizze/salmone-rucola.jpg", testo: "Salmone e rucola" },
     { file: "img/pizze/crudo-zucca-noci.jpg", testo: "Crudo, zucca e noci", stagione: true },

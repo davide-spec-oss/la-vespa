@@ -181,10 +181,6 @@ const dati3d = {
       </ol>
     )}
     <div class="stagione-piede">
-      <p class="lede" data-entra>
-        {S.ingredienti.length > 0 ? `${maiuscola(elenco(S.ingredienti))} si aggiungono anche a qualsiasi pizza.` : ""}
-        {" Cambiano con il periodo: al telefono ti diciamo quelle disponibili."}
-      </p>
       <a class="btn btn-vuoto" href={url("novita.html")} data-magnete data-entra="0.1">Guarda le novità</a>
     </div>
   </section>
@@ -373,7 +369,6 @@ const dati3d = {
   .di-stagione { color: var(--crema); border-bottom: 1px solid var(--brace-2); }
   .di-stagione[data-sapore="radicchio"] { border-bottom-color: #c0628e; }
   .stagione-piede { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
-  .stagione-piede .lede { max-width: 46ch; }
   @media (min-width: 900px) {
     .stagione { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
     .stagione-testa { position: sticky; top: calc(var(--h-header) + 32px); align-self: start; }
