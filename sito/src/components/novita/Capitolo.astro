@@ -60,6 +60,7 @@ const GLIFI: Record<string, [string, string]> = { vegetariana: ["V", "Vegetarian
 
     <div class="cap-testo">
       <p class="cap-n cifre"><b>{due(i + 1)}</b><span aria-hidden="true"> / </span><span class="sr"> di </span>{due(n)}<span class="cap-filo" aria-hidden="true"><i></i></span></p>
+      {voce.pizza?.numero && <p class="cap-stag">Stagionale {voce.pizza.numero}</p>}
       <h3 class="cap-nome" id={`cap-${i}`}>{voce.nome}</h3>
       {voce.descr && <p class="cap-descr">{voce.descr}</p>}
       <p class="cap-piede">
@@ -144,6 +145,7 @@ const GLIFI: Record<string, [string, string]> = { vegetariana: ["V", "Vegetarian
   .cap-n b { font-weight: 600; color: var(--crema); }
   .cap-filo { flex: 1; max-width: 140px; height: 1px; margin-left: 14px; background: var(--filo); }
   .cap-filo i { display: block; height: 100%; background: var(--crema); transform-origin: 0 50%; }
+  .cap-stag { margin: 0 0 6px; font-size: .8125rem; font-weight: 600; letter-spacing: .04em; color: var(--brace-2); }
   .cap-nome { margin: 0; max-width: 15ch; font: italic 500 clamp(1.8rem, 7.2vw, 3.6rem)/1.02 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
   .cap-descr { margin: 12px 0 0; max-width: 40ch; font-size: .9375rem; color: var(--crema-2); text-wrap: pretty; }
   .cap-piede { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; font-size: .875rem; color: var(--muto); }

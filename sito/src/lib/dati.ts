@@ -26,7 +26,7 @@ export interface Info {
   social: { facebook: string; instagram: string }; orari: Orari; avviso: string;
   feste?: { dal: string; al: string; testo: string; chiuso: string[] };
 }
-export interface Pizza { nome: string; ingredienti?: string[]; prezzo: number | null; tag?: string[]; foto?: string; confermare?: boolean }
+export interface Pizza { nome: string; ingredienti?: string[]; prezzo: number | null; tag?: string[]; foto?: string; confermare?: boolean; numero?: number }
 export interface Categoria { id: string; nome: string; pizze: Pizza[]; [k: string]: unknown }
 export interface Menu {
   stagione: { nome: string; ingredienti: string[]; nota: string; pizze: Pizza[] };
@@ -68,6 +68,10 @@ const asciuga = (p: Pizza): Pizza => {
 const menuFile = pulisci(leggi("menu.json")) as Menu;
 menuFile.stagione.pizze = (menuFile.stagione.pizze || []).map(asciuga);
 menuFile.categorie.forEach((c) => { c.pizze = (c.pizze || []).map(asciuga); });
+/* numero delle pizze di stagione ("Stagionale 1", "Stagionale 2"…): prima quelle della stagione, poi quelle del listino
+   segnate stagionali, nello stesso ordine di Menu e Novità. Si ordina al telefono dicendo il numero. */
+[...menuFile.stagione.pizze, ...menuFile.categorie.flatMap((c) => c.pizze.filter((p) => (p as Pizza & { stagionale?: boolean }).stagionale))]
+  .forEach((p, i) => { p.numero = i + 1; });
 export const MENU: Menu = menuFile;
 export const FOTO = pulisci(leggi("foto.json")) as { galleria: Foto[]; [k: string]: unknown };
 

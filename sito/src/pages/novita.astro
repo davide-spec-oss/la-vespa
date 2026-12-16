@@ -109,6 +109,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
         <ol class="carta-elenco">
           {senzaFoto.map((p) => (
             <li class="carta-voce" data-entra>
+              {p.numero && <p class="num-stag">Stagionale {p.numero}</p>}
               <div class="carta-riga">
                 <h3 class="carta-nome">{p.nome}</h3>
                 {(p.tag || []).filter((t) => GLIFI[t]).map((t) => <span class="glifo" title={GLIFI[t][1]}><span aria-hidden="true">{GLIFI[t][0]}</span><span class="sr">{GLIFI[t][1]}</span></span>)}
@@ -271,6 +272,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   .carta { padding-block: var(--sp-stretto) var(--sp-blocco); }
   .carta-elenco { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--filo); }
   .carta-voce { padding: 20px 0 18px; border-bottom: 1px solid var(--filo); }
+  .num-stag { margin: 0 0 4px; font-size: .8125rem; font-weight: 600; letter-spacing: .04em; color: var(--brace-2); }
   .carta-riga { display: flex; align-items: baseline; gap: 10px; }
   .carta-nome { margin: 0; font: italic 500 clamp(1.5rem, 5vw, 2.4rem)/1.1 var(--serif); }
   .carta-puntini { flex: 1; min-width: 24px; border-bottom: 1px dotted var(--filo-forte); transform: translateY(-.3em); }

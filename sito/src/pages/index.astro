@@ -163,6 +163,7 @@ const dati3d = {
       <ol class="carta" aria-label="Pizze di stagione">
         {pizzeS.map((p) => (
           <li class="carta-voce" data-carta>
+            {p.numero && <p class="num-stag">Stagionale {p.numero}</p>}
             <p class="carta-riga">
               <span class="carta-nome">{p.nome}</span>
               <span class="carta-puntini" aria-hidden="true"></span>
@@ -362,6 +363,7 @@ const dati3d = {
   /* la carta: righe come nel listino del Menu (nome, puntini, prezzo; ingredienti sotto) */
   .carta { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--filo); align-self: start; }
   .carta-voce { padding: 18px 0 17px; border-bottom: 1px solid var(--filo); }
+  .num-stag { margin: 0 0 2px; font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: var(--brace-2); }
   .carta-riga { display: flex; align-items: last baseline; gap: 10px; margin: 0; }
   .carta-nome { min-width: 0; font: italic 500 clamp(1.3rem, 4.6vw, 1.75rem)/1.15 var(--serif); letter-spacing: -.01em; color: var(--crema); }
   .carta-puntini { flex: 1 1 20px; min-width: 20px; height: 1em; transform-origin: 0 50%;
