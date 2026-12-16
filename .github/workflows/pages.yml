@@ -17,6 +17,13 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  # DOMINIO DEL SITO: l'unica riga da cambiare quando pizzerialavespa.it è collegato (GUIDA_PASSI_FINALI.md, passo 2).
+  # Vuota: il sito resta su https://davide-spec-oss.github.io/la-vespa/ (indirizzo e base li dà GitHub Pages).
+  # Con il dominio, scrivi: DOMINIO: "pizzerialavespa.it"  -> https://pizzerialavespa.it/ con base "/".
+  # Da qui derivano tutti gli indirizzi completi: canonical, og:url e og:image, sitemap.xml, robots.txt, dati per Google.
+  DOMINIO: ""
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,8 +39,8 @@ jobs:
       - name: Installa e costruisci
         working-directory: sito
         env:
-          SITO_URL: ${{ steps.pages.outputs.origin }}
-          SITO_BASE: ${{ steps.pages.outputs.base_path }}
+          SITO_URL: ${{ env.DOMINIO != '' && format('https://{0}', env.DOMINIO) || steps.pages.outputs.origin }}
+          SITO_BASE: ${{ env.DOMINIO != '' && '/' || steps.pages.outputs.base_path }}
         run: |
           npm ci
           npm run build

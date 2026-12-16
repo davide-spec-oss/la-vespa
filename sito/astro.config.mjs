@@ -5,7 +5,9 @@ import { picture } from "./scripts/picture.mjs";
 import { tipografia } from "./scripts/tipografia.mjs";
 
 /* Indirizzo del sito. Su GitHub Pages li passa l'azione .github/workflows/pages.yml
-   (es. SITO_URL=https://nome.github.io, SITO_BASE=/la-vespa). In locale il sito sta alla radice. */
+   (oggi SITO_URL=https://davide-spec-oss.github.io, SITO_BASE=/la-vespa). Per passare al dominio si cambia
+   solo la riga DOMINIO in cima a quel file: diventano https://pizzerialavespa.it e "/". In locale il sito sta alla radice.
+   Tutti gli indirizzi completi (canonical, og:, sitemap, robots, dati per Google) e i percorsi derivano da qui. */
 const SITO_URL = process.env.SITO_URL || "http://localhost:4321";
 const SITO_BASE = process.env.SITO_BASE || "/";
 
