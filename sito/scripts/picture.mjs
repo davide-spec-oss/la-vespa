@@ -23,7 +23,7 @@ export async function picture(dist, base = "/") {
   for (const nome of readdirSync(dist).filter((f) => f.endsWith(".html"))) {
     const p = join(dist, nome);
     const html = readFileSync(p, "utf8");
-    const nuovo = html.replace(/(<picture\b[\s\S]*?<\/picture>)|<img\b[^>]*>/gi, (tag, giaPicture) => {
+    const conPicture = html.replace(/(<picture\b[\s\S]*?<\/picture>)|<img\b[^>]*>/gi, (tag, giaPicture) => {
       if (giaPicture) return tag;
       const attr = (k) => (tag.match(new RegExp(`\\s${k}="([^"]*)"`, "i")) || [])[1];
       const src = attr("src"), srcset = attr("srcset"), sizes = attr("sizes");
@@ -35,6 +35,21 @@ export async function picture(dist, base = "/") {
       const sz = sizes ? ` sizes="${sizes}"` : "";
       n++;
       return `<picture><source type="image/avif" srcset="${set("avif")}"${sz}><source type="image/webp" srcset="${set("webp")}"${sz}>${tag}</picture>`;
+    });
+    const nuovo = conPicture.replace(/<link\b[^>]*\brel="preload"[^>]*\bas="image"[^>]*>/gi, (tag) => {
+      // la foto di apertura precaricata: se è diventata <picture>, il preload del JPG la farebbe scaricare due volte
+      // (il telefono poi usa l'AVIF). Si precarica l'AVIF; i browser senza AVIF ignorano il preload (type).
+      if (/\stype="/i.test(tag)) return tag;
+      const attr = (k) => (tag.match(new RegExp(`\\s${k}="([^"]*)"`, "i")) || [])[1];
+      const href = attr("href"), iset = attr("imagesrcset");
+      // solo se quella foto è davvero in un <picture> della pagina (i poster dei video, per esempio, restano JPG)
+      if (!href || !conPicture.includes(`<source type="image/avif" srcset="${leggera(href, "avif")}`) &&
+        !conPicture.includes(` ${leggera(href, "avif")} `) && !conPicture.includes(`, ${leggera(href, "avif")} `)) return tag;
+      const voci = iset ? iset.split(",").map((s) => s.trim()).filter(Boolean) : [];
+      if (!haTutte([href, ...voci.map((v) => v.split(/\s+/)[0])])) return tag;
+      let t = tag.replace(/\shref="[^"]*"/i, ` href="${leggera(href, "avif")}"`);
+      if (iset) t = t.replace(/\simagesrcset="[^"]*"/i, ` imagesrcset="${voci.map((v) => { const [u, ...d] = v.split(/\s+/); return [leggera(u, "avif"), ...d].join(" "); }).join(", ")}"`);
+      return t.replace(/^<link\b/i, '<link type="image/avif"');
     });
     const colorato = await coloriMedi(nuovo, file);
     if (colorato !== html) writeFileSync(p, colorato);

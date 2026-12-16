@@ -356,6 +356,9 @@ const dati3d = {
   .stagione-foto img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.88) saturate(.95); }
   .stagione-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 58%, rgba(11, 9, 7, .8)); pointer-events: none; }
   .stagione-foto figcaption { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1; font-size: .8125rem; color: var(--crema-2); }
+  /* sul telefono la foto è più bassa e la sfumatura sotto la didascalia più chiara: sui punti chiari della pizza
+     il contrasto scendeva fino a 2,9:1. Un'ombra scura stretta la tiene leggibile */
+  @media (max-width: 899px) { .stagione-foto figcaption { text-shadow: 0 1px 3px rgba(11, 9, 7, .9), 0 0 8px rgba(11, 9, 7, .6); } }
   /* la carta: righe come nel listino del Menu (nome, puntini, prezzo; ingredienti sotto) */
   .carta { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--filo); align-self: start; }
   .carta-voce { padding: 18px 0 17px; border-bottom: 1px solid var(--filo); }
