@@ -199,6 +199,16 @@ a, button, summary, label, [role="button"] { -webkit-tap-highlight-color: transp
 .barra-stato { flex: 1; min-width: 0; font-size: 0.8125rem; line-height: 1.25; color: var(--crema-2); }
 .barra-stato b { display: block; font-weight: 600; color: var(--crema); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .barra .btn { min-height: 54px; padding: 0 22px; }
+/* lo stato (aperto, chiuso, quando riapre) è quel che conta: va a capo (2 righe) invece di finire in "…";
+   i servizi restano su una riga. Sotto i 380 px i servizi lasciano il posto allo stato (fino a 3 righe). */
+.barra-stato { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra-stato b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+@media (max-width: 379px) {
+  .barra { gap: 10px; padding-left: 14px; }
+  .barra .btn { padding: 0 16px; }
+  .barra-stato { font-size: 0; }
+  .barra-stato b { font-size: 0.8125rem; -webkit-line-clamp: 3; }
+}
 @media (min-width: 900px) { .barra { display: none; } }
 
 /* pallino dello stato: lime se aperto */
@@ -257,6 +267,9 @@ a, button, summary, label, [role="button"] { -webkit-tap-highlight-color: transp
 
 /* "Preferenze cookie" nel piè di pagina: sembra un link, è un bottone (apre il riquadro dei cookie) */
 .piede-pref { padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* "Privacy e cookie" e "Preferenze cookie" sono alti 14–20 px: un'area di tocco più alta (almeno 24 px, WCAG 2.5.8)
+   con il margine negativo uguale, così righe e aspetto non cambiano */
+.piede-legale a, .piede-legale .piede-pref { display: inline-block; padding-block: 6px; margin-block: -6px; }
 @media (hover: hover) { .piede-pref:hover, .piede-legale a:hover { color: var(--crema); } }
 
 /* <picture> aggiunto in build (scripts/picture.mjs) per le versioni AVIF/WebP: non deve cambiare l'impaginazione */
