@@ -14,9 +14,13 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 // i video di stagione fatti con Remotion (9:16, telefono) e HyperFrames (16:9, computer): vedi la cartella video/
 const video = (f: string) => existsSync(resolve(process.cwd(), "../img/video", f));
-const filmato = video("stagione-9x16.mp4") ? { alto: url("img/video/stagione-9x16.mp4"), poster: url("img/video/stagione-9x16.jpg"),
+// locandina: la versione WebP (circa 40% più leggera, la crea scripts/risorse.mjs in public/ prima della build) se c'è,
+// altrimenti il JPG
+const locandina = (nome: string) => existsSync(resolve(process.cwd(), "public/img/video", `${nome}.webp`)) ? url(`img/video/${nome}.webp`)
+  : video(`${nome}.jpg`) ? url(`img/video/${nome}.jpg`) : null;
+const filmato = video("stagione-9x16.mp4") ? { alto: url("img/video/stagione-9x16.mp4"), poster: locandina("stagione-9x16"),
   largo: video("stagione-16x9.mp4") ? url("img/video/stagione-16x9.mp4") : null,
-  posterLargo: video("stagione-16x9.jpg") ? url("img/video/stagione-16x9.jpg") : null } : null;
+  posterLargo: locandina("stagione-16x9") } : null;
 
 const tel = `tel:${INFO.telefonoLink}`;
 const r = riepilogo(INFO.orari);
@@ -136,7 +140,7 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
           <h2 class="titolo-2" id="titolo-filmato" data-righe>Le foto <em>del periodo</em></h2>
           <p class="filmato-nota">Le pizze di stagione fotografate al banco, una dopo l'altra.</p>
         </div>
-        <video class={`filmato-video${filmato.largo ? " ha-largo" : ""}`} muted loop playsinline preload="metadata" poster={filmato.poster} data-poster-largo={filmato.largo ? filmato.posterLargo : undefined}
+        <video class={`filmato-video${filmato.largo ? " ha-largo" : ""}`} muted loop playsinline preload="metadata" data-poster={filmato.poster} data-poster-largo={filmato.largo ? filmato.posterLargo : undefined}
           aria-label="Video: le pizze di stagione della Pizzeria La Vespa">
           {filmato.largo && <source src={filmato.largo} type="video/mp4" media="(min-width: 900px)" />}
           <source src={filmato.alto} type="video/mp4" />
@@ -342,13 +346,20 @@ const SPOSTA = [0, 12, 4, 16, 8, 2, 10];
   scena("novita", () => {
     const v = document.querySelector<HTMLVideoElement>(".filmato-video");
     if (!v) return;
-    // sul computer gira il video 16:9 (HyperFrames): anche la locandina deve essere 16:9
-    if (v.dataset.posterLargo && matchMedia("(min-width: 900px)").matches) v.poster = v.dataset.posterLargo;
+    // la locandina arriva solo quando il video si avvicina (sta in fondo alla pagina: chi non scorre non la scarica),
+    // già nel formato giusto: sul computer gira il video 16:9 (HyperFrames), quindi anche la locandina è 16:9
+    const locandina = v.dataset.posterLargo && matchMedia("(min-width: 900px)").matches ? v.dataset.posterLargo : v.dataset.poster;
+    const vicino = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      if (locandina) v.poster = locandina;
+      vicino.disconnect();
+    }, { rootMargin: "800px 0px" });
+    vicino.observe(v);
     const ac = new AbortController();
     const fermo = pausaVideo(v, ac.signal);
     const io = new IntersectionObserver(([e]) => { e.isIntersecting && !fermo() ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.35 });
     io.observe(v);
-    return () => { io.disconnect(); ac.abort(); };
+    return () => { io.disconnect(); vicino.disconnect(); ac.abort(); };
   });
 
   /* "stasera / domani / martedì" in minuscolo, a metà frase: la funzione comune (conosce anche i giorni chiusi per le feste) */
