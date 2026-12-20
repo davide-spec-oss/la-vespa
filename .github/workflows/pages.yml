@@ -22,7 +22,7 @@ env:
   # Vuota: il sito resta su https://davide-spec-oss.github.io/la-vespa/ (indirizzo e base li dà GitHub Pages).
   # Con il dominio, scrivi: DOMINIO: "pizzerialavespa.it"  -> https://pizzerialavespa.it/ con base "/".
   # Da qui derivano tutti gli indirizzi completi: canonical, og:url e og:image, sitemap.xml, robots.txt, dati per Google.
-  DOMINIO: ""
+  DOMINIO: "pizzerialavespa.it"
 
 jobs:
   build:
