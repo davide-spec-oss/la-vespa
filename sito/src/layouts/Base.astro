@@ -22,6 +22,9 @@ const voci = [
 ];
 const tel = `tel:${INFO.telefonoLink}`;
 const anno = new Date().getFullYear();
+/* statistiche delle visite: Cloudflare Web Analytics, senza cookie e senza dati personali (Privacy, punto statistiche).
+   Solo sul sito pubblicato su pizzerialavespa.it: le prove sul computer non contano come visite. */
+const statistiche = Astro.site?.hostname === "pizzerialavespa.it";
 ---
 <!doctype html>
 <html lang="it">
@@ -55,6 +58,7 @@ const anno = new Date().getFullYear();
   <link rel="sitemap" href={url("sitemap.xml")}>
   <ClientRouter fallback="swap" />
   <slot name="testa" />
+  {statistiche && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6baa06bd11634220abce917ef30d7e9a"}'></script>}
 </head>
 <body>
   <a class="salta" href="#contenuto">Vai al contenuto</a>
@@ -101,6 +105,9 @@ const anno = new Date().getFullYear();
         <div><h2>Ordina</h2><p><a href={tel} class="cifre">{INFO.telefono}</a></p></div>
         <div><h2>Dove</h2><p>{INFO.indirizzo}<br>{INFO.citta}</p></div>
         <div><h2>Orari</h2><p>{r.apertura}<br>{r.chiuso}</p></div>
+        {(INFO.social?.instagram || INFO.social?.facebook) && (
+          <div><h2>Seguici</h2><p>{[["Instagram", INFO.social.instagram], ["Facebook", INFO.social.facebook]].filter(([, u]) => u).map(([n, u], i) => <>{i > 0 && " · "}<a href={u} rel="noopener">{n}</a></>)}</p></div>
+        )}
         <div><h2>Pagine</h2><p>{voci.slice(1).map((v, i) => <>{i > 0 && " · "}<a href={url(v.href)}>{v.nome}</a></>)}</p></div>
       </div>
       <div class="piede-fondo">

@@ -223,7 +223,7 @@ a, button, summary, label, [role="button"] { -webkit-tap-highlight-color: transp
 .piede-griglia p { margin: 0; }
 @media (hover: hover) { .piede-griglia a:hover { color: var(--lime); } }
 .piede-fondo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--filo); font-size: 0.8125rem; color: var(--muto); }
-@media (min-width: 900px) { .piede { padding-bottom: 48px; } .piede-griglia { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 900px) { .piede { padding-bottom: 48px; } .piede-griglia { grid-template-columns: repeat(5, auto); justify-content: space-between; } }
 
 /* ---------- Apertura: sipario col bagliore del forno (solo la prima pagina della visita) ---------- */
 .sipario { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: var(--nero); }
